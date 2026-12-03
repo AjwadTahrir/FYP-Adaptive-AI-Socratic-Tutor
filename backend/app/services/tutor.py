@@ -126,12 +126,12 @@ def start_session(db: DB, participant: Participant) -> tuple[Session, dict]:
 
 # ---------------------------------------------------------------- helpers
 
-def _aware(dt: datetime) -> datetime:
+def aware(dt: datetime) -> datetime:
     return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)   # SQLite drops the timezone
 
 
 def time_up(sess: Session) -> bool:
-    return now() - _aware(sess.started_at) >= timedelta(minutes=settings.session_minutes)
+    return now() - aware(sess.started_at) >= timedelta(minutes=settings.session_minutes)
 
 
 def active_policy(db: DB) -> pe.PolicyConfig:

@@ -147,6 +147,7 @@ class WebcamWindow(Base):
 
 class TestAttempt(Base):
     __tablename__ = "test_attempts"
+    __test__ = False          # not a pytest test class
     attempt_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     participant_id: Mapped[str] = mapped_column(ForeignKey("participants.participant_id", ondelete="CASCADE"), index=True)
     test_type: Mapped[str] = mapped_column(String(8))     # pre | post | delayed

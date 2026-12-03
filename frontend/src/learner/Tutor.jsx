@@ -3,6 +3,7 @@
 // tutor message was shown and when the learner submitted (response-time signal).
 import { useEffect, useRef, useState } from "react";
 import { ErrorBox, Loading, RichText, useAction } from "../ui.jsx";
+import { useWebcam } from "../webcam/useWebcam.js";
 
 export default function Tutor({ api, onDone }) {
   const [session, setSession] = useState(null);
@@ -37,6 +38,7 @@ export default function Tutor({ api, onDone }) {
 
   useEffect(() => { chatEnd.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [messages, checkinDue]);
 
+  const camera = useWebcam({ api, sessionId: session?.session_id, enabled: webcamOn, active: !over });
   const remaining = useCountdown(session?.ends_at);
   useEffect(() => {
     if (session && remaining === 0 && !over) {
@@ -93,8 +95,8 @@ export default function Tutor({ api, onDone }) {
     setOver("ended");
   }
   async function webcamOff() {
-    const ok = await act.run(() => api.webcamOff(session.session_id));
-    if (ok) setWebcamOn(false);
+    setWebcamOn(false);                       // the camera stops now, whatever the server says
+    await act.run(() => api.webcamOff(session.session_id));
   }
 
   if (start.error) return <div className="page"><ErrorBox error={start.error} /><button onClick={() => window.location.reload()}>Try again</button></div>;
@@ -117,13 +119,16 @@ export default function Tutor({ api, onDone }) {
             </>
           ) : <p>No more problems.</p>}
           <div className="small" style={{ marginTop: 16 }}>
-            {webcamOn ? (
+            {webcamOn && (camera === "on" || camera === "starting") ? (
               <div className="row">
-                <span><span className="dot" aria-hidden="true" />Webcam on (stays in your browser)</span>
+                <span><span className="dot" aria-hidden="true" />
+                  {camera === "on" ? "Webcam on (video stays in your browser)" : "Starting the webcam..."}</span>
                 <button className="link" onClick={webcamOff}>Turn off</button>
               </div>
             ) : (
-              <span className="muted"><span className="dot off" aria-hidden="true" />Webcam off</span>
+              <span className="muted"><span className="dot off" aria-hidden="true" />
+                {camera === "error" ? "Webcam unavailable: the session continues without it"
+                  : camera === "not_used" ? "Webcam not in use" : "Webcam off"}</span>
             )}
           </div>
         </aside>

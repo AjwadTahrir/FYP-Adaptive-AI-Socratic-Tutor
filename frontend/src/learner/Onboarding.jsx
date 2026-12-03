@@ -136,7 +136,8 @@ export function Profile() {
         <fieldset className="field" style={{ border: "none", padding: 0, margin: "0 0 14px" }}>
           <legend style={{ fontWeight: 600 }}>Webcam (optional)</legend>
           <p className="small muted">
-            The webcam would only be used inside your browser to estimate confusion every 10 seconds. No video or
+            The webcam would only be used inside your browser. Every 10 seconds it estimates how likely you look confused
+            or distracted, and how much of the time your face was in view; only those three numbers are sent. No video or
             images leave your computer, and you can switch it off at any time.
           </p>
           <label className="choice">

@@ -1,0 +1,4 @@
+# ML scripts (ml/). Same MediaPipe version as the frontend's @mediapipe/tasks-vision.
+mediapipe==1.2.3
+numpy
+pytest

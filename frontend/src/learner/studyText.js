@@ -14,7 +14,7 @@ export const INFO_SHEET = [
   },
   {
     heading: "The webcam is optional",
-    body: "If you allow it, the webcam is used only inside your browser to estimate, every 10 seconds, how likely it is that you look confused. Only these numbers are sent to the study; no video or images ever leave your computer. You can turn the webcam off at any time with one click. Saying no to the webcam does not affect anything else in the study.",
+    body: "If you allow it, the webcam is used only inside your browser to estimate, every 10 seconds, how likely it is that you look confused or distracted, and how much of the time your face was in view. Only these numbers are sent to the study; no video or images ever leave your computer. You can turn the webcam off at any time with one click. Saying no to the webcam does not affect anything else in the study.",
   },
   {
     heading: "The AI tutor",

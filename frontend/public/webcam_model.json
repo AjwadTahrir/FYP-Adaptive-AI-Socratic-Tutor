@@ -1,0 +1,4 @@
+{
+  "status": "untrained",
+  "about": "Placeholder. ml/train_classifier.py replaces this file with the trained model. While it says untrained, the browser does not turn the camera on and sends nothing."
+}

@@ -173,6 +173,18 @@ def test_webcam_windows_and_off_switch(client, factory):
         assert sigs[0].webcam_conf == 0.7 and sigs[1].webcam_conf is None
 
 
+def test_webcam_window_without_face_leaves_c_missing(client, factory):
+    """The browser sends face_ratio only when too few frames had a face: no probabilities, so c is missing."""
+    code, sid = _in_session(client, webcam_consent=True)
+    t0 = 1_700_000_000_000
+    win = {"window_start": t0, "window_end": t0 + 10_000, "confusion_prob": None, "disengaged_prob": None, "face_ratio": 0.1}
+    assert client.post(f"/sessions/{sid}/webcam", headers=H(code), json=win).status_code == 201
+    turn = {"kind": "reply", "message": "I think brackets", "client_shown_at": t0, "client_submitted_at": t0 + 5000}
+    client.post(f"/sessions/{sid}/turns", headers=H(code), json=turn)
+    with factory() as s:
+        assert s.scalars(select(Signal)).one().webcam_conf is None
+
+
 def test_session_belongs_to_participant(client):
     code, sid = _in_session(client)
     other = join(client)

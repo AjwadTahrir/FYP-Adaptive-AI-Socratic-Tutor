@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "about": "Webcam features, shared by the browser (frontend/src/webcam/features.js) and training (ml/features.py). Change both sides together and bump the version; a model trained on another version is not used.",
+  "fps": 5,
+  "window_seconds": 10,
+  "min_face_frames": 10,
+  "std": "population (divide by n)",
+  "blendshapes": [
+    "browDownLeft", "browDownRight", "browInnerUp", "browOuterUpLeft", "browOuterUpRight",
+    "eyeSquintLeft", "eyeSquintRight", "eyeBlinkLeft", "eyeBlinkRight",
+    "eyeLookDownLeft", "eyeLookDownRight",
+    "mouthPressLeft", "mouthPressRight", "mouthFrownLeft", "mouthFrownRight", "mouthPucker",
+    "jawOpen", "noseSneerLeft", "noseSneerRight"
+  ],
+  "blendshape_stats": ["mean", "std"],
+  "head_pose": {
+    "angles": ["pitch", "yaw", "roll"],
+    "stats": ["mean", "std", "absmean"],
+    "units": "degrees",
+    "from": "top-left 3x3 rotation R of the facial transformation matrix, read row-major (R[row][col])",
+    "formulas": {
+      "pitch": "atan2(R[2][1], R[2][2])",
+      "yaw": "asin(clip(-R[2][0], -1, 1))",
+      "roll": "atan2(R[1][0], R[0][0])"
+    },
+    "matrix_layout_js": "column_major",
+    "matrix_layout_note": "MediaPipe JS returns the 4x4 matrix as a flat array of 16 numbers. The translation (large negative z, the face's distance from the camera in cm) is at index 14 if column-major and at index 11 if row-major. See ml/check_parity.md."
+  },
+  "face_ratio": "frames with a face / frames processed in the window",
+  "feature_order": "for each blendshape in order: <name>_mean, <name>_std; then for each angle: <angle>_mean, <angle>_std, <angle>_absmean; then face_ratio",
+  "window_without_enough_face": "if fewer than min_face_frames frames have a face, no features are computed: the browser sends face_ratio only, with no probabilities"
+}

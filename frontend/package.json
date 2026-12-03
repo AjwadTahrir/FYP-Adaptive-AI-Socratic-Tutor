@@ -5,10 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "predev": "node scripts/setup-mediapipe.mjs",
     "build": "vite build",
-    "preview": "vite preview"
+    "prebuild": "node scripts/setup-mediapipe.mjs --model",
+    "preview": "vite preview",
+    "test": "node --test src/webcam/features.test.mjs",
+    "setup:mediapipe": "node scripts/setup-mediapipe.mjs --model"
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "1.2.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

@@ -1,0 +1,1491 @@
+{
+ "spec_version": 1,
+ "feature_names": [
+  "browDownLeft_mean",
+  "browDownLeft_std",
+  "browDownRight_mean",
+  "browDownRight_std",
+  "browInnerUp_mean",
+  "browInnerUp_std",
+  "browOuterUpLeft_mean",
+  "browOuterUpLeft_std",
+  "browOuterUpRight_mean",
+  "browOuterUpRight_std",
+  "eyeSquintLeft_mean",
+  "eyeSquintLeft_std",
+  "eyeSquintRight_mean",
+  "eyeSquintRight_std",
+  "eyeBlinkLeft_mean",
+  "eyeBlinkLeft_std",
+  "eyeBlinkRight_mean",
+  "eyeBlinkRight_std",
+  "eyeLookDownLeft_mean",
+  "eyeLookDownLeft_std",
+  "eyeLookDownRight_mean",
+  "eyeLookDownRight_std",
+  "mouthPressLeft_mean",
+  "mouthPressLeft_std",
+  "mouthPressRight_mean",
+  "mouthPressRight_std",
+  "mouthFrownLeft_mean",
+  "mouthFrownLeft_std",
+  "mouthFrownRight_mean",
+  "mouthFrownRight_std",
+  "mouthPucker_mean",
+  "mouthPucker_std",
+  "jawOpen_mean",
+  "jawOpen_std",
+  "noseSneerLeft_mean",
+  "noseSneerLeft_std",
+  "noseSneerRight_mean",
+  "noseSneerRight_std",
+  "pitch_mean",
+  "pitch_std",
+  "pitch_absmean",
+  "yaw_mean",
+  "yaw_std",
+  "yaw_absmean",
+  "roll_mean",
+  "roll_std",
+  "roll_absmean",
+  "face_ratio"
+ ],
+ "frames": [
+  {
+   "blendshapes": [
+    {
+     "categoryName": "browDownLeft",
+     "score": 0.058
+    },
+    {
+     "categoryName": "browDownRight",
+     "score": 0.5074
+    },
+    {
+     "categoryName": "browInnerUp",
+     "score": 0.0375
+    },
+    {
+     "categoryName": "browOuterUpLeft",
+     "score": 0.4336
+    },
+    {
+     "categoryName": "browOuterUpRight",
+     "score": 0.0699
+    },
+    {
+     "categoryName": "eyeSquintLeft",
+     "score": 0.0907
+    },
+    {
+     "categoryName": "eyeSquintRight",
+     "score": 0.4245
+    },
+    {
+     "categoryName": "eyeBlinkLeft",
+     "score": 0.8269
+    },
+    {
+     "categoryName": "eyeBlinkRight",
+     "score": 0.1238
+    },
+    {
+     "categoryName": "eyeLookDownLeft",
+     "score": 0.2232
+    },
+    {
+     "categoryName": "eyeLookDownRight",
+     "score": 0.6274
+    },
+    {
+     "categoryName": "mouthPressLeft",
+     "score": 0.9477
+    },
+    {
+     "categoryName": "mouthPressRight",
+     "score": 0.5771
+    },
+    {
+     "categoryName": "mouthFrownLeft",
+     "score": 0.3967
+    },
+    {
+     "categoryName": "mouthFrownRight",
+     "score": 0.9763
+    },
+    {
+     "categoryName": "mouthPucker",
+     "score": 0.0466
+    },
+    {
+     "categoryName": "jawOpen",
+     "score": 0.8585
+    },
+    {
+     "categoryName": "noseSneerLeft",
+     "score": 0.2896
+    },
+    {
+     "categoryName": "noseSneerRight",
+     "score": 0.1443
+    },
+    {
+     "categoryName": "_neutral",
+     "score": 0.5
+    }
+   ],
+   "matrix_rows": [
+    [
+     0.8807460414927307,
+     -0.006509805373536348,
+     -0.47354411919997874,
+     -2.5653822799947434
+    ],
+    [
+     0.06974984199388982,
+     0.9907845270626667,
+     0.11610762453445994,
+     0.21529202584013518
+    ],
+    [
+     0.4684243481467551,
+     -0.1352909581871841,
+     0.8730836080789062,
+     -46.343110830874146
+    ],
+    [
+     0,
+     0,
+     0,
+     1
+    ]
+   ],
+   "angles": {
+    "pitch": -8.808361758341881,
+    "yaw": -27.932066086039846,
+    "roll": 4.528034191195612
+   }
+  },
+  {
+   "blendshapes": [
+    {
+     "categoryName": "browDownLeft",
+     "score": 0.3724
+    },
+    {
+     "categoryName": "browDownRight",
+     "score": 0.5477
+    },
+    {
+     "categoryName": "browInnerUp",
+     "score": 0.0628
+    },
+    {
+     "categoryName": "browOuterUpLeft",
+     "score": 0.0596
+    },
+    {
+     "categoryName": "browOuterUpRight",
+     "score": 0.206
+    },
+    {
+     "categoryName": "eyeSquintLeft",
+     "score": 0.6804
+    },
+    {
+     "categoryName": "eyeSquintRight",
+     "score": 0.4276
+    },
+    {
+     "categoryName": "eyeBlinkLeft",
+     "score": 0.3141
+    },
+    {
+     "categoryName": "eyeBlinkRight",
+     "score": 0.5856
+    },
+    {
+     "categoryName": "eyeLookDownLeft",
+     "score": 0.4532
+    },
+    {
+     "categoryName": "eyeLookDownRight",
+     "score": 0.2998
+    },
+    {
+     "categoryName": "mouthPressLeft",
+     "score": 0.7944
+    },
+    {
+     "categoryName": "mouthPressRight",
+     "score": 0.699
+    },
+    {
+     "categoryName": "mouthFrownLeft",
+     "score": 0.2441
+    },
+    {
+     "categoryName": "mouthFrownRight",
+     "score": 0.5744
+    },
+    {
+     "categoryName": "mouthPucker",
+     "score": 0.5252
+    },
+    {
+     "categoryName": "jawOpen",
+     "score": 0.8751
+    },
+    {
+     "categoryName": "noseSneerLeft",
+     "score": 0.7294
+    },
+    {
+     "categoryName": "noseSneerRight",
+     "score": 0.2879
+    },
+    {
+     "categoryName": "_neutral",
+     "score": 0.5
+    }
+   ],
+   "matrix_rows": [
+    [
+     0.9512765714175875,
+     -0.07036303944863694,
+     -0.3002031434737972,
+     -1.9156417204563752
+    ],
+    [
+     0.15891245988607777,
+     0.9462287658899383,
+     0.28177642324254193,
+     0.48960098197479773
+    ],
+    [
+     0.2642342043811804,
+     -0.3157533298034305,
+     0.9113068198763196,
+     -43.61086531073816
+    ],
+    [
+     0,
+     0,
+     0,
+     1
+    ]
+   ],
+   "angles": {
+    "pitch": -19.110388096081582,
+    "yaw": -15.321454071845253,
+    "roll": 9.48379077360094
+   }
+  },
+  {
+   "blendshapes": [
+    {
+     "categoryName": "browDownLeft",
+     "score": 0.0392
+    },
+    {
+     "categoryName": "browDownRight",
+     "score": 0.6682
+    },
+    {
+     "categoryName": "browInnerUp",
+     "score": 0.7646
+    },
+    {
+     "categoryName": "browOuterUpLeft",
+     "score": 0.573
+    },
+    {
+     "categoryName": "browOuterUpRight",
+     "score": 0.8755
+    },
+    {
+     "categoryName": "eyeSquintLeft",
+     "score": 0.3137
+    },
+    {
+     "categoryName": "eyeSquintRight",
+     "score": 0.6953
+    },
+    {
+     "categoryName": "eyeBlinkLeft",
+     "score": 0.5944
+    },
+    {
+     "categoryName": "eyeBlinkRight",
+     "score": 0.5799
+    },
+    {
+     "categoryName": "eyeLookDownLeft",
+     "score": 0.4562
+    },
+    {
+     "categoryName": "eyeLookDownRight",
+     "score": 0.84
+    },
+    {
+     "categoryName": "mouthPressLeft",
+     "score": 0.9447
+    },
+    {
+     "categoryName": "mouthPressRight",
+     "score": 0.4741
+    },
+    {
+     "categoryName": "mouthFrownLeft",
+     "score": 0.6642
+    },
+    {
+     "categoryName": "mouthFrownRight",
+     "score": 0.0607
+    },
+    {
+     "categoryName": "mouthPucker",
+     "score": 0.7015
+    },
+    {
+     "categoryName": "jawOpen",
+     "score": 0.6471
+    },
+    {
+     "categoryName": "noseSneerLeft",
+     "score": 0.9931
+    },
+    {
+     "categoryName": "noseSneerRight",
+     "score": 0.8219
+    },
+    {
+     "categoryName": "_neutral",
+     "score": 0.5
+    }
+   ],
+   "matrix_rows": [
+    [
+     0.8603526596291544,
+     -0.1675002174500174,
+     -0.48139067110117245,
+     1.5428455773914962
+    ],
+    [
+     -0.03690661147147889,
+     0.9215087460075896,
+     -0.3865999651593531,
+     -2.0880927920369716
+    ],
+    [
+     0.5083612918965542,
+     0.3503788067017133,
+     0.7866406350523406,
+     -45.11036899524194
+    ],
+    [
+     0,
+     0,
+     0,
+     1
+    ]
+   ],
+   "angles": {
+    "pitch": 24.008742374629108,
+    "yaw": -30.55473773960303,
+    "roll": -2.4563153464431835
+   }
+  },
+  null,
+  {
+   "blendshapes": [
+    {
+     "categoryName": "browDownLeft",
+     "score": 0.1171
+    },
+    {
+     "categoryName": "browDownRight",
+     "score": 0.059
+    },
+    {
+     "categoryName": "browInnerUp",
+     "score": 0.7682
+    },
+    {
+     "categoryName": "browOuterUpLeft",
+     "score": 0.1293
+    },
+    {
+     "categoryName": "browOuterUpRight",
+     "score": 0.2476
+    },
+    {
+     "categoryName": "eyeSquintLeft",
+     "score": 0.3909
+    },
+    {
+     "categoryName": "eyeSquintRight",
+     "score": 0.8714
+    },
+    {
+     "categoryName": "eyeBlinkLeft",
+     "score": 0.0806
+    },
+    {
+     "categoryName": "eyeBlinkRight",
+     "score": 0.4492
+    },
+    {
+     "categoryName": "eyeLookDownLeft",
+     "score": 0.5494
+    },
+    {
+     "categoryName": "eyeLookDownRight",
+     "score": 0.8834
+    },
+    {
+     "categoryName": "mouthPressLeft",
+     "score": 0.8193
+    },
+    {
+     "categoryName": "mouthPressRight",
+     "score": 0.864
+    },
+    {
+     "categoryName": "mouthFrownLeft",
+     "score": 0.2784
+    },
+    {
+     "categoryName": "mouthFrownRight",
+     "score": 0.4153
+    },
+    {
+     "categoryName": "mouthPucker",
+     "score": 0.3588
+    },
+    {
+     "categoryName": "jawOpen",
+     "score": 0.8842
+    },
+    {
+     "categoryName": "noseSneerLeft",
+     "score": 0.9577
+    },
+    {
+     "categoryName": "noseSneerRight",
+     "score": 0.1509
+    },
+    {
+     "categoryName": "_neutral",
+     "score": 0.5
+    }
+   ],
+   "matrix_rows": [
+    [
+     0.9834653049134655,
+     -0.05708045366078259,
+     -0.1718656912863751,
+     -2.8646224316664686
+    ],
+    [
+     0.08707268592065866,
+     0.9811735983764946,
+     0.17238537413447622,
+     -0.22982828220140483
+    ],
+    [
+     0.1587902433968368,
+     -0.1844998418936999,
+     0.9699203405141955,
+     -48.31951621093455
+    ],
+    [
+     0,
+     0,
+     0,
+     1
+    ]
+   ],
+   "angles": {
+    "pitch": -10.770223395292538,
+    "yaw": -9.136684604263134,
+    "roll": 5.0595814765256435
+   }
+  },
+  {
+   "blendshapes": [
+    {
+     "categoryName": "browDownLeft",
+     "score": 0.0041
+    },
+    {
+     "categoryName": "browDownRight",
+     "score": 0.4189
+    },
+    {
+     "categoryName": "browInnerUp",
+     "score": 0.3693
+    },
+    {
+     "categoryName": "browOuterUpLeft",
+     "score": 0.5663
+    },
+    {
+     "categoryName": "browOuterUpRight",
+     "score": 0.9531
+    },
+    {
+     "categoryName": "eyeSquintLeft",
+     "score": 0.6905
+    },
+    {
+     "categoryName": "eyeSquintRight",
+     "score": 0.5155
+    },
+    {
+     "categoryName": "eyeBlinkLeft",
+     "score": 0.6176
+    },
+    {
+     "categoryName": "eyeBlinkRight",
+     "score": 0.6762
+    },
+    {
+     "categoryName": "eyeLookDownLeft",
+     "score": 0.054
+    },
+    {
+     "categoryName": "eyeLookDownRight",
+     "score": 0.8995
+    },
+    {
+     "categoryName": "mouthPressLeft",
+     "score": 0.78
+    },
+    {
+     "categoryName": "mouthPressRight",
+     "score": 0.8745
+    },
+    {
+     "categoryName": "mouthFrownLeft",
+     "score": 0.7979
+    },
+    {
+     "categoryName": "mouthFrownRight",
+     "score": 0.3924
+    },
+    {
+     "categoryName": "mouthPucker",
+     "score": 0.399
+    },
+    {
+     "categoryName": "jawOpen",
+     "score": 0.1035
+    },
+    {
+     "categoryName": "noseSneerLeft",
+     "score": 0.6343
+    },
+    {
+     "categoryName": "noseSneerRight",
+     "score": 0.0622
+    },
+    {
+     "categoryName": "_neutral",
+     "score": 0.5
+    }
+   ],
+   "matrix_rows": [
+    [
+     0.9217207521500451,
+     0.23458875377520605,
+     -0.3088672395352912,
+     -0.09022361795186029
+    ],
+    [
+     -0.12953805030216853,
+     0.93681540333183,
+     0.32495660264738996,
+     0.5347410223935336
+    ],
+    [
+     0.36558275202731877,
+     -0.2595091841966611,
+     0.8938703679716178,
+     -47.37253380701462
+    ],
+    [
+     0,
+     0,
+     0,
+     1
+    ]
+   ],
+   "angles": {
+    "pitch": -16.189113575481485,
+    "yaw": -21.44345065443714,
+    "roll": -7.999917489574166
+   }
+  },
+  {
+   "blendshapes": [
+    {
+     "categoryName": "browDownLeft",
+     "score": 0.1513
+    },
+    {
+     "categoryName": "browDownRight",
+     "score": 0.1015
+    },
+    {
+     "categoryName": "browInnerUp",
+     "score": 0.3636
+    },
+    {
+     "categoryName": "browOuterUpLeft",
+     "score": 0.0255
+    },
+    {
+     "categoryName": "browOuterUpRight",
+     "score": 0.8743
+    },
+    {
+     "categoryName": "eyeSquintLeft",
+     "score": 0.6141
+    },
+    {
+     "categoryName": "eyeSquintRight",
+     "score": 0.1486
+    },
+    {
+     "categoryName": "eyeBlinkLeft",
+     "score": 0.2523
+    },
+    {
+     "categoryName": "eyeBlinkRight",
+     "score": 0.3474
+    },
+    {
+     "categoryName": "eyeLookDownLeft",
+     "score": 0.3642
+    },
+    {
+     "categoryName": "eyeLookDownRight",
+     "score": 0.1228
+    },
+    {
+     "categoryName": "mouthPressLeft",
+     "score": 0.8489
+    },
+    {
+     "categoryName": "mouthPressRight",
+     "score": 0.9931
+    },
+    {
+     "categoryName": "mouthFrownLeft",
+     "score": 0.466
+    },
+    {
+     "categoryName": "mouthFrownRight",
+     "score": 0.4838
+    },
+    {
+     "categoryName": "mouthPucker",
+     "score": 0.0859
+    },
+    {
+     "categoryName": "jawOpen",
+     "score": 0.1022
+    },
+    {
+     "categoryName": "noseSneerLeft",
+     "score": 0.3426
+    },
+    {
+     "categoryName": "noseSneerRight",
+     "score": 0.2648
+    },
+    {
+     "categoryName": "_neutral",
+     "score": 0.5
+    }
+   ],
+   "matrix_rows": [
+    [
+     0.904133544299284,
+     0.3070483539904779,
+     -0.29709231290047355,
+     -0.9596780866059396
+    ],
+    [
+     -0.16155390970332764,
+     0.8894251701466467,
+     0.4275782980568328,
+     -2.6845463766583983
+    ],
+    [
+     0.3955285935711649,
+     -0.338591457395704,
+     0.8537639935288144,
+     -49.99766718098643
+    ],
+    [
+     0,
+     0,
+     0,
+     1
+    ]
+   ],
+   "angles": {
+    "pitch": -21.63261920784876,
+    "yaw": -23.298945164306843,
+    "roll": -10.130904366837079
+   }
+  },
+  {
+   "blendshapes": [
+    {
+     "categoryName": "browDownLeft",
+     "score": 0.5432
+    },
+    {
+     "categoryName": "browDownRight",
+     "score": 0.027
+    },
+    {
+     "categoryName": "browInnerUp",
+     "score": 0.5281
+    },
+    {
+     "categoryName": "browOuterUpLeft",
+     "score": 0.9785
+    },
+    {
+     "categoryName": "browOuterUpRight",
+     "score": 0.8633
+    },
+    {
+     "categoryName": "eyeSquintLeft",
+     "score": 0.6962
+    },
+    {
+     "categoryName": "eyeSquintRight",
+     "score": 0.2611
+    },
+    {
+     "categoryName": "eyeBlinkLeft",
+     "score": 0.3667
+    },
+    {
+     "categoryName": "eyeBlinkRight",
+     "score": 0.167
+    },
+    {
+     "categoryName": "eyeLookDownLeft",
+     "score": 0.7719
+    },
+    {
+     "categoryName": "eyeLookDownRight",
+     "score": 0.5326
+    },
+    {
+     "categoryName": "mouthPressLeft",
+     "score": 0.7791
+    },
+    {
+     "categoryName": "mouthPressRight",
+     "score": 0.3297
+    },
+    {
+     "categoryName": "mouthFrownLeft",
+     "score": 0.223
+    },
+    {
+     "categoryName": "mouthFrownRight",
+     "score": 0.8115
+    },
+    {
+     "categoryName": "mouthPucker",
+     "score": 0.9849
+    },
+    {
+     "categoryName": "jawOpen",
+     "score": 0.8526
+    },
+    {
+     "categoryName": "noseSneerLeft",
+     "score": 0.8061
+    },
+    {
+     "categoryName": "noseSneerRight",
+     "score": 0.8183
+    },
+    {
+     "categoryName": "_neutral",
+     "score": 0.5
+    }
+   ],
+   "matrix_rows": [
+    [
+     0.8627190660676759,
+     0.11213126875723117,
+     -0.4930947085603441,
+     2.7059134372482125
+    ],
+    [
+     -0.2200186437440796,
+     0.9612048960529382,
+     -0.16636389094054024,
+     0.1695443702527486
+    ],
+    [
+     0.455310453919447,
+     0.2520153296344366,
+     0.8539207598957372,
+     -48.53397461100909
+    ],
+    [
+     0,
+     0,
+     0,
+     1
+    ]
+   ],
+   "angles": {
+    "pitch": 16.442768906078022,
+    "yaw": -27.08491115788548,
+    "roll": -14.307128368642555
+   }
+  },
+  null,
+  {
+   "blendshapes": [
+    {
+     "categoryName": "browDownLeft",
+     "score": 0.2794
+    },
+    {
+     "categoryName": "browDownRight",
+     "score": 0.2592
+    },
+    {
+     "categoryName": "browInnerUp",
+     "score": 0.6925
+    },
+    {
+     "categoryName": "browOuterUpLeft",
+     "score": 0.9565
+    },
+    {
+     "categoryName": "browOuterUpRight",
+     "score": 0.4472
+    },
+    {
+     "categoryName": "eyeSquintLeft",
+     "score": 0.937
+    },
+    {
+     "categoryName": "eyeSquintRight",
+     "score": 0.988
+    },
+    {
+     "categoryName": "eyeBlinkLeft",
+     "score": 0.955
+    },
+    {
+     "categoryName": "eyeBlinkRight",
+     "score": 0.3646
+    },
+    {
+     "categoryName": "eyeLookDownLeft",
+     "score": 0.2205
+    },
+    {
+     "categoryName": "eyeLookDownRight",
+     "score": 0.2268
+    },
+    {
+     "categoryName": "mouthPressLeft",
+     "score": 0.1967
+    },
+    {
+     "categoryName": "mouthPressRight",
+     "score": 0.2044
+    },
+    {
+     "categoryName": "mouthFrownLeft",
+     "score": 0.6241
+    },
+    {
+     "categoryName": "mouthFrownRight",
+     "score": 0.9003
+    },
+    {
+     "categoryName": "mouthPucker",
+     "score": 0.8404
+    },
+    {
+     "categoryName": "jawOpen",
+     "score": 0.4795
+    },
+    {
+     "categoryName": "noseSneerLeft",
+     "score": 0.653
+    },
+    {
+     "categoryName": "noseSneerRight",
+     "score": 0.7996
+    },
+    {
+     "categoryName": "_neutral",
+     "score": 0.5
+    }
+   ],
+   "matrix_rows": [
+    [
+     0.9280513770857061,
+     -0.08640687697316424,
+     -0.36229061967027115,
+     -0.8666247398702511
+    ],
+    [
+     0.008571368382114523,
+     0.9774143090485977,
+     -0.21115823476982984,
+     -2.8261190955518076
+    ],
+    [
+     0.37235355931343356,
+     0.19286036419854896,
+     0.90783132066911,
+     -49.72062924577936
+    ],
+    [
+     0,
+     0,
+     0,
+     1
+    ]
+   ],
+   "angles": {
+    "pitch": 11.993651018785705,
+    "yaw": -21.86084079747321,
+    "roll": 0.5291617273051656
+   }
+  },
+  {
+   "blendshapes": [
+    {
+     "categoryName": "browDownLeft",
+     "score": 0.1785
+    },
+    {
+     "categoryName": "browDownRight",
+     "score": 0.7891
+    },
+    {
+     "categoryName": "browInnerUp",
+     "score": 0.3325
+    },
+    {
+     "categoryName": "browOuterUpLeft",
+     "score": 0.8008
+    },
+    {
+     "categoryName": "browOuterUpRight",
+     "score": 0.9717
+    },
+    {
+     "categoryName": "eyeSquintLeft",
+     "score": 0.3958
+    },
+    {
+     "categoryName": "eyeSquintRight",
+     "score": 0.4014
+    },
+    {
+     "categoryName": "eyeBlinkLeft",
+     "score": 0.9468
+    },
+    {
+     "categoryName": "eyeBlinkRight",
+     "score": 0.7248
+    },
+    {
+     "categoryName": "eyeLookDownLeft",
+     "score": 0.17
+    },
+    {
+     "categoryName": "eyeLookDownRight",
+     "score": 0.127
+    },
+    {
+     "categoryName": "mouthPressLeft",
+     "score": 0.1512
+    },
+    {
+     "categoryName": "mouthPressRight",
+     "score": 0.9049
+    },
+    {
+     "categoryName": "mouthFrownLeft",
+     "score": 0.8065
+    },
+    {
+     "categoryName": "mouthFrownRight",
+     "score": 0.1462
+    },
+    {
+     "categoryName": "mouthPucker",
+     "score": 0.8265
+    },
+    {
+     "categoryName": "jawOpen",
+     "score": 0.9803
+    },
+    {
+     "categoryName": "noseSneerLeft",
+     "score": 0.6573
+    },
+    {
+     "categoryName": "noseSneerRight",
+     "score": 0.3504
+    },
+    {
+     "categoryName": "_neutral",
+     "score": 0.5
+    }
+   ],
+   "matrix_rows": [
+    [
+     0.9526122658595,
+     -0.27609913404310676,
+     0.12766808181638753,
+     1.6938173045885403
+    ],
+    [
+     0.20758662111688814,
+     0.8968449514014994,
+     0.3906109674329633,
+     1.5008427589827509
+    ],
+    [
+     -0.22234582448812207,
+     -0.3455986130271482,
+     0.9116599876085429,
+     -45.21967255406
+    ],
+    [
+     0,
+     0,
+     0,
+     1
+    ]
+   ],
+   "angles": {
+    "pitch": -20.761075677480996,
+    "yaw": 12.84685201639153,
+    "roll": 12.293314126551689
+   }
+  },
+  {
+   "blendshapes": [
+    {
+     "categoryName": "browDownLeft",
+     "score": 0.9336
+    },
+    {
+     "categoryName": "browDownRight",
+     "score": 0.4338
+    },
+    {
+     "categoryName": "browInnerUp",
+     "score": 0.8717
+    },
+    {
+     "categoryName": "browOuterUpLeft",
+     "score": 0.8262
+    },
+    {
+     "categoryName": "browOuterUpRight",
+     "score": 0.211
+    },
+    {
+     "categoryName": "eyeSquintLeft",
+     "score": 0.2518
+    },
+    {
+     "categoryName": "eyeSquintRight",
+     "score": 0.293
+    },
+    {
+     "categoryName": "eyeBlinkLeft",
+     "score": 0.2405
+    },
+    {
+     "categoryName": "eyeBlinkRight",
+     "score": 0.5864
+    },
+    {
+     "categoryName": "eyeLookDownLeft",
+     "score": 0.2594
+    },
+    {
+     "categoryName": "eyeLookDownRight",
+     "score": 0.419
+    },
+    {
+     "categoryName": "mouthPressLeft",
+     "score": 0.1311
+    },
+    {
+     "categoryName": "mouthPressRight",
+     "score": 0.91
+    },
+    {
+     "categoryName": "mouthFrownLeft",
+     "score": 0.3538
+    },
+    {
+     "categoryName": "mouthFrownRight",
+     "score": 0.4582
+    },
+    {
+     "categoryName": "mouthPucker",
+     "score": 0.5833
+    },
+    {
+     "categoryName": "jawOpen",
+     "score": 0.9043
+    },
+    {
+     "categoryName": "noseSneerLeft",
+     "score": 0.4206
+    },
+    {
+     "categoryName": "noseSneerRight",
+     "score": 0.9177
+    },
+    {
+     "categoryName": "_neutral",
+     "score": 0.5
+    }
+   ],
+   "matrix_rows": [
+    [
+     0.8421784194158979,
+     0.23113689733161302,
+     -0.4871460197538881,
+     2.8253410634265865
+    ],
+    [
+     -0.2189427824250501,
+     0.9722197202415626,
+     0.08278208500270551,
+     0.8980480180429833
+    ],
+    [
+     0.4927469613240829,
+     0.03693981950867365,
+     0.869388222740882,
+     -44.73418952900944
+    ],
+    [
+     0,
+     0,
+     0,
+     1
+    ]
+   ],
+   "angles": {
+    "pitch": 2.433002199338958,
+    "yaw": -29.52129183924397,
+    "roll": -14.572711855316832
+   }
+  },
+  null,
+  {
+   "blendshapes": [
+    {
+     "categoryName": "browDownLeft",
+     "score": 0.0039
+    },
+    {
+     "categoryName": "browDownRight",
+     "score": 0.7992
+    },
+    {
+     "categoryName": "browInnerUp",
+     "score": 0.1723
+    },
+    {
+     "categoryName": "browOuterUpLeft",
+     "score": 0.4735
+    },
+    {
+     "categoryName": "browOuterUpRight",
+     "score": 0.7252
+    },
+    {
+     "categoryName": "eyeSquintLeft",
+     "score": 0.5565
+    },
+    {
+     "categoryName": "eyeSquintRight",
+     "score": 0.326
+    },
+    {
+     "categoryName": "eyeBlinkLeft",
+     "score": 0.5183
+    },
+    {
+     "categoryName": "eyeBlinkRight",
+     "score": 0.5554
+    },
+    {
+     "categoryName": "eyeLookDownLeft",
+     "score": 0.7843
+    },
+    {
+     "categoryName": "eyeLookDownRight",
+     "score": 0.1061
+    },
+    {
+     "categoryName": "mouthPressLeft",
+     "score": 0.5603
+    },
+    {
+     "categoryName": "mouthPressRight",
+     "score": 0.2485
+    },
+    {
+     "categoryName": "mouthFrownLeft",
+     "score": 0.2769
+    },
+    {
+     "categoryName": "mouthFrownRight",
+     "score": 0.7723
+    },
+    {
+     "categoryName": "mouthPucker",
+     "score": 0.5077
+    },
+    {
+     "categoryName": "jawOpen",
+     "score": 0.5617
+    },
+    {
+     "categoryName": "noseSneerLeft",
+     "score": 0.76
+    },
+    {
+     "categoryName": "noseSneerRight",
+     "score": 0.9125
+    },
+    {
+     "categoryName": "_neutral",
+     "score": 0.5
+    }
+   ],
+   "matrix_rows": [
+    [
+     0.9989372141003776,
+     -0.0122437796154115,
+     0.04443570800725178,
+     -2.88777079256748
+    ],
+    [
+     0.012295559522580964,
+     0.9999240087656516,
+     -0.0008921379130606807,
+     -0.35925052569034
+    ],
+    [
+     -0.04442140814295709,
+     0.001437551654197353,
+     0.9990118477494841,
+     -48.16892112727801
+    ],
+    [
+     0,
+     0,
+     0,
+     1
+    ]
+   ],
+   "angles": {
+    "pitch": 0.0824470560115742,
+    "yaw": 2.545996994874706,
+    "roll": 0.7051975676149898
+   }
+  },
+  {
+   "blendshapes": [
+    {
+     "categoryName": "browDownLeft",
+     "score": 0.5333
+    },
+    {
+     "categoryName": "browDownRight",
+     "score": 0.478
+    },
+    {
+     "categoryName": "browInnerUp",
+     "score": 0.9415
+    },
+    {
+     "categoryName": "browOuterUpLeft",
+     "score": 0.6992
+    },
+    {
+     "categoryName": "browOuterUpRight",
+     "score": 0.8765
+    },
+    {
+     "categoryName": "eyeSquintLeft",
+     "score": 0.9422
+    },
+    {
+     "categoryName": "eyeSquintRight",
+     "score": 0.2596
+    },
+    {
+     "categoryName": "eyeBlinkLeft",
+     "score": 0.5595
+    },
+    {
+     "categoryName": "eyeBlinkRight",
+     "score": 0.9433
+    },
+    {
+     "categoryName": "eyeLookDownLeft",
+     "score": 0.84
+    },
+    {
+     "categoryName": "eyeLookDownRight",
+     "score": 0.1371
+    },
+    {
+     "categoryName": "mouthPressLeft",
+     "score": 0.1216
+    },
+    {
+     "categoryName": "mouthPressRight",
+     "score": 0.4421
+    },
+    {
+     "categoryName": "mouthFrownLeft",
+     "score": 0.0725
+    },
+    {
+     "categoryName": "mouthFrownRight",
+     "score": 0.2406
+    },
+    {
+     "categoryName": "mouthPucker",
+     "score": 0.0731
+    },
+    {
+     "categoryName": "jawOpen",
+     "score": 0.6695
+    },
+    {
+     "categoryName": "noseSneerLeft",
+     "score": 0.7839
+    },
+    {
+     "categoryName": "noseSneerRight",
+     "score": 0.897
+    },
+    {
+     "categoryName": "_neutral",
+     "score": 0.5
+    }
+   ],
+   "matrix_rows": [
+    [
+     0.9876780742104512,
+     -0.010650183160071477,
+     0.15613646378278023,
+     0.07296883461191639
+    ],
+    [
+     0.0028717932217285583,
+     0.9987471371615183,
+     0.04995907140212814,
+     1.1563860152893746
+    ],
+    [
+     -0.1564729194705146,
+     -0.04889508779344029,
+     0.9864712341786991,
+     -45.4765420773509
+    ],
+    [
+     0,
+     0,
+     0,
+     1
+    ]
+   ],
+   "angles": {
+    "pitch": -2.8375803211280584,
+    "yaw": 9.00223074755683,
+    "roll": 0.16659392553665064
+   }
+  }
+ ],
+ "expected": {
+  "face_ratio": 0.8,
+  "features": [
+   0.2678333333333333,
+   0.2708648012488067,
+   0.42408333333333337,
+   0.2551145488904064,
+   0.49205000000000004,
+   0.30115002490453163,
+   0.5435,
+   0.31918803496789583,
+   0.6101083333333334,
+   0.33031624861217806,
+   0.54665,
+   0.25339905123474055,
+   0.4676666666666667,
+   0.24732826814220452,
+   0.522725,
+   0.27246675676431914,
+   0.5086333333333334,
+   0.22324565069795996,
+   0.42885833333333334,
+   0.25084124945980385,
+   0.435125,
+   0.2997951915474963,
+   0.5895833333333333,
+   0.3246928493035978,
+   0.6267833333333334,
+   0.2714547286790603,
+   0.43367500000000003,
+   0.2290037486046899,
+   0.5193333333333333,
+   0.28365768199637315,
+   0.49440833333333334,
+   0.30206168094815045,
+   0.659875,
+   0.28847847153932765,
+   0.6689666666666666,
+   0.213326222537742,
+   0.535625,
+   0.3347201894244405,
+   -3.762395873067662,
+   14.5905633566445,
+   12.922497798874888,
+   -15.146608529689571,
+   14.768217584407978,
+   19.21245515616008,
+   -1.391775303206927,
+   8.438286588201546,
+   6.852720934595375,
+   0.8
+  ]
+ }
+}

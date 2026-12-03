@@ -1,0 +1,81 @@
+"""Checks on every LLM reply before it is shown (FR7-3, FR7-4, FR7-7)."""
+from __future__ import annotations
+
+import json
+import re
+
+from app.checker import check_pattern
+
+NO_LABEL = [
+    r"\byou (do not|don't|didn't|did not) (really )?understand",
+    r"\byou('re| are) (clearly |still )?(confused|lost|struggling)",
+    r"\byou (lack|have no) (understanding|idea)",
+    r"\byou('re| are) (bad|weak|slow|not good) at",
+    r"\b(that|this) (is|was) (a )?(stupid|dumb|silly)",
+]
+_NO_LABEL_RX = [re.compile(p, re.I) for p in NO_LABEL]
+_SOLUTION_RX = re.compile(r"<solution>(.*?)</solution>", re.S | re.I)
+_CODE_RX = re.compile(r"`([^`\n]{1,200})`")
+
+
+def labels_learner(text: str) -> bool:
+    return any(rx.search(text) for rx in _NO_LABEL_RX)
+
+
+def solutions(text: str) -> list[str]:
+    return [s.strip().strip("`").strip() for s in _SOLUTION_RX.findall(text)]
+
+
+def code_spans(text: str) -> list[str]:
+    return [c.strip() for c in _CODE_RX.findall(text)]
+
+
+def leaks_answer(text: str, problem: dict, allowed: tuple = ()) -> bool:
+    """Ask mode: any pattern in the reply that already solves the problem is a leak.
+    Patterns the learner wrote themselves (allowed) may be quoted back."""
+    if solutions(text):
+        return True
+    for c in code_spans(text):
+        if c in allowed:
+            continue
+        if c == problem["reference"] or (len(c) >= 2 and check_pattern(c, problem["tests"], timeout_s=0.2).is_correct):
+            return True
+    return False
+
+
+def wrong_solution(text: str, problem: dict) -> bool:
+    """Explain mode: a pattern presented as the solution must actually pass the tests."""
+    return any(not check_pattern(s, problem["tests"], timeout_s=0.2).is_correct for s in solutions(text))
+
+
+def problems_with(text: str, mode: str, problem: dict, allowed: tuple = ()) -> list[str]:
+    issues = []
+    if not text or not text.strip():
+        issues.append("empty")
+        return issues
+    if labels_learner(text):
+        issues.append("labels the learner")
+    if mode == "ask" and leaks_answer(text, problem, allowed):
+        issues.append("reveals the answer in ask mode")
+    if mode == "explain" and wrong_solution(text, problem):
+        issues.append("solution fails the tests")
+    return issues
+
+
+def for_display(text: str) -> str:
+    return _SOLUTION_RX.sub(lambda m: "`" + m.group(1).strip().strip("`") + "`", text).strip()
+
+
+def parse_score(text: str) -> dict | None:
+    m = re.search(r"\{.*\}", text or "", re.S)
+    if not m:
+        return None
+    try:
+        d = json.loads(m.group(0))
+        lvl = int(d.get("reasoning_level"))
+        if 1 <= lvl <= 4:
+            return {"reasoning_level": lvl, "reasoning_score": d.get("reasoning_score"),
+                    "concept_level": d.get("concept_level")}
+    except (ValueError, TypeError):
+        return None
+    return None

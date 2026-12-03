@@ -1,0 +1,35 @@
+import { useRoute } from "./lib/router.js";
+import { store } from "./lib/store.js";
+import { Consent, Join, Profile, Return, ShowCode } from "./learner/Onboarding.jsx";
+import Study from "./learner/Study.jsx";
+import Withdraw from "./learner/Withdraw.jsx";
+
+const LEARNER_ROUTES = {
+  "/": Join,
+  "/consent": Consent,
+  "/profile": Profile,
+  "/code": ShowCode,
+  "/study": Study,
+  "/return": Return,
+  "/withdraw": Withdraw,
+};
+
+export default function App() {
+  const path = useRoute();
+  const Page = LEARNER_ROUTES[path] || Join;
+  const code = store.getCode();
+  return (
+    <>
+      <header className="topbar">
+        <a className="brand" href="#/" style={{ color: "inherit", textDecoration: "none" }}>Regex Tutor Study</a>
+        <nav className="meta">
+          {code && path !== "/" && <span>Code: <span className="mono">{code}</span></span>}
+          {path !== "/withdraw" && <a href="#/withdraw">Withdraw</a>}
+        </nav>
+      </header>
+      <main>
+        <Page key={path} />
+      </main>
+    </>
+  );
+}

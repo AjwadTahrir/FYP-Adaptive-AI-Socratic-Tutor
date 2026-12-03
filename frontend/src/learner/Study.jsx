@@ -1,0 +1,89 @@
+// #/study: asks the backend for the participant's stage and shows that screen.
+// Reloading the page, or coming back a week later with the code, lands on the right step.
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { learnerApi } from "../lib/api.js";
+import { store } from "../lib/store.js";
+import { ErrorBox, Loading, Redirect, formatDate } from "../ui.jsx";
+import Survey from "./Survey.jsx";
+import TestPage from "./TestPage.jsx";
+import Tutor from "./Tutor.jsx";
+
+export default function Study() {
+  const code = store.getCode();
+  const api = useMemo(() => (code ? learnerApi(code) : null), [code]);
+  const [me, setMe] = useState(null);
+  const [error, setError] = useState(null);
+
+  const refresh = useCallback(async () => {
+    setError(null);
+    try {
+      setMe(await api.me());
+    } catch (e) {
+      setError(e);
+    }
+  }, [api]);
+
+  useEffect(() => { if (api) refresh(); }, [api, refresh]);
+
+  if (!code) return <Redirect to="/return" />;
+  if (error) {
+    return (
+      <div className="page">
+        <div className="card">
+          <ErrorBox error={error.status === 401 ? new Error(`The code ${code} was not found. Check it and try again.`) : error} />
+          <div className="row">
+            <button onClick={refresh}>Try again</button>
+            <a className="button" href="#/return">Enter a different code</a>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  if (!me) return <div className="page"><Loading /></div>;
+
+  switch (me.stage) {
+    case "pretest":
+      return <TestPage key="pre" api={api} type="pre" onDone={refresh} />;
+    case "session":
+      return <Tutor api={api} onDone={refresh} />;
+    case "posttest":
+      return <TestPage key="post" api={api} type="post" onDone={refresh} />;
+    case "survey":
+      return <Survey api={api} onDone={refresh} />;
+    case "delayed":
+      return <TestPage key="delayed" api={api} type="delayed" onDone={refresh} />;
+    case "waiting":
+      return <Waiting code={code} opensAt={me.delayed_opens_at} />;
+    default:
+      return <Finished code={code} />;
+  }
+}
+
+function Waiting({ code, opensAt }) {
+  return (
+    <div className="page">
+      <div className="card">
+        <h1>Thank you! Session 1 is complete</h1>
+        <p>Your participant code is:</p>
+        <div className="code-badge">{code}</div>
+        <p>
+          The second short test opens on <strong>{formatDate(opensAt)}</strong>. Please come back to this site
+          then and choose <em>Enter your participant code</em>.
+        </p>
+        <p className="muted small">Please do not practise regular expressions on purpose before the second test.</p>
+      </div>
+    </div>
+  );
+}
+
+function Finished({ code }) {
+  return (
+    <div className="page">
+      <div className="card">
+        <h1>All done, thank you!</h1>
+        <p>You have completed every part of the study. Your participant code was <span className="mono">{code}</span>.</p>
+        <p className="muted small">You can still withdraw your data with the link at the top of the page.</p>
+      </div>
+    </div>
+  );
+}

@@ -79,3 +79,23 @@ Other choices:
   - Reasoning scoring uses the same limit.
 - **Refusals.** If the model declines a request (Anthropic `stop_reason: "refusal"`), the turn is treated as a failed generation: one regeneration, then the pre-written fallback, flagged.
   - Anthropic's server-side model fallback is deliberately **not** enabled, because it would answer with a different model and break the fixed-model rule.
+
+## Learner screens (step 5)
+
+- **Routing.** Hash routing (`#/study`), so Vercel needs no rewrite rules.
+  - One page, `#/study`, asks the backend for the participant's stage and shows that screen: pre-test, session, post-test, questionnaire, waiting, delayed test or done.
+  - Reloading the page, or coming back with the code a week later, lands on the right step.
+- **One composer.** The tutoring screen has a pattern box and a "reasoning or reply" box.
+  - A pattern (with optional reasoning) is sent as an `attempt`.
+  - Text alone is sent as a `reply`.
+  - Ctrl+Enter sends.
+- **Check-in.** "I'm stuck / I'm fine" appears only when the backend says one is due (every `CHECKIN_EVERY` attempt/reply/hint turns). There is no always-on "I'm stuck" button.
+- **Skip and end.** "Next problem" (skip) and "End session" both ask for confirmation inline, not in a browser dialog.
+- **Timer.** A countdown shows the session time left. At zero the session is ended and the learner moves to the post-test.
+- **Webcam indicator.** Shows whether the webcam is on, with a one-click "Turn off". The capture itself comes in step 7.
+- **Resuming a session.** After a page reload, only the latest tutor message is shown again, not the full chat history.
+- **Tests.** No score is shown. Submitting with unanswered questions shows a warning first; pressing Submit again submits anyway.
+- **Questionnaire.** Every 1–5 item must be answered; missing ones are marked in red. Open questions are optional.
+- **Drafts.** Test answers and questionnaire answers are kept in the browser's session storage, so they survive a reload of that tab.
+- **Participant code.** Kept in the browser's local storage as a convenience. The learner is told to write it down, and can enter it on `#/return`.
+- **Study wording.** The information sheet, consent statements and profile options are in `frontend/src/learner/studyText.js`. They are a draft to be replaced with the ethics-approved text; contact and ethics lines are `[bracketed]` placeholders.

@@ -102,6 +102,7 @@ class Signal(Base):
     hints_norm: Mapped[Optional[float]] = mapped_column(Float)
     rt_norm: Mapped[Optional[float]] = mapped_column(Float)
     quality: Mapped[Optional[int]] = mapped_column(Integer)           # reasoning level 1-4
+    quality_source: Mapped[Optional[str]] = mapped_column(String(12)) # llm | heuristic | none (no explanation)
     self_report: Mapped[Optional[str]] = mapped_column(String(8))     # stuck | fine
     webcam_conf: Mapped[Optional[float]] = mapped_column(Float)       # mean over overlapping windows
     struggle_score: Mapped[Optional[float]] = mapped_column(Float)

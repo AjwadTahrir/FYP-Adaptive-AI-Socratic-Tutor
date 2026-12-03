@@ -14,9 +14,21 @@ def test_invalid_pattern():
     assert not r.valid and "valid" in r.error and r.correctness_level == 1
 
 
+# (a|a)+$ backtracks exponentially in both `re` and `regex`; the `regex` package
+# optimises the classic ^(a+)+$ example, so that one is not a reliable trigger.
+EVIL = [{"text": "a" * 32 + "!", "match": False}]
+
+
 def test_catastrophic_backtracking_times_out():
-    evil = [{"text": "a" * 32 + "!", "match": False}]
-    r = check_pattern(r"^(a+)+$", evil, timeout_s=0.5)
+    r = check_pattern(r"(a|a)+$", EVIL, timeout_s=0.5)
+    assert r.timed_out and not r.valid
+
+
+def test_subprocess_fallback(monkeypatch):
+    import app.checker as ch
+    monkeypatch.setattr(ch, "_rx", None)
+    assert ch.check_pattern(r"^\d{4}$", TESTS, timeout_s=5).is_correct
+    r = ch.check_pattern(r"(a|a)+$", EVIL, timeout_s=0.5)
     assert r.timed_out and not r.valid
 
 

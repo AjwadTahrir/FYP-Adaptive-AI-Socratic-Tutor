@@ -37,7 +37,7 @@ LEVEL_STYLE = {
 }
 
 ACTIONS = {
-    "challenge": "The answer is correct and well reasoned. Confirm briefly why it works, then introduce the NEXT PROBLEM below as a harder challenge.",
+    "challenge": "The answer is correct and well reasoned. Confirm briefly why it works. If a NEXT PROBLEM is given, introduce it as a harder challenge; otherwise congratulate the learner on finishing the problem set.",
     "ask_why": "The pattern is correct but the learner has not explained it. Ask them to explain in their own words why it works (for example, what one specific part does).",
     "guiding_question": "Ask ONE guiding question that helps the learner find the problem in their pattern themselves. Do not give the fix.",
     "give_hint": "Give a small hint (use the HINTS below, first unused one), then ask one question that invites the learner to try again.",

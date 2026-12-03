@@ -63,3 +63,19 @@ Other choices:
 - **Overview.** Per condition: joined, pre-test done, session 1 completed, delayed test done, delayed test due, delayed test overdue. Attrition = completed session 1 but the delayed test is more than 3 days overdue (`ATTRITION_GRACE_DAYS`).
 - **Export.** One CSV per table except `users` (emails and password hashes). Ratings show the rater as `role#id`. Also `scores.csv`: one row per participant with condition, stratum, form order and pre/post/delayed scores, for `analysis/retention.py`.
 - **Problem editor.** On create and update, a tutoring problem or write item must include strings that should match and strings that should not, and the reference must pass all of them. For predict items the answer key is computed from the pattern. Delete only deactivates.
+
+## Setup and LLM settings (step 4)
+
+- **Seeding.** Runs on every start when `SEED_ON_STARTUP=1`, or by hand with `python -m app.seed`. It is idempotent.
+  - It adds missing problems and test items (by key).
+  - If no policy version exists, it creates version 1: the Section 3.3 default (weights 0.3/0.3/0.3/0.1, thresholds 0.3/0.6), frozen and active.
+  - It creates or updates the researcher and collaborator logins from env vars.
+- **Startup check.** On a non-SQLite database the app refuses to start with a JWT secret shorter than 32 characters. It warns when the LLM provider is `mock` or the API key is empty.
+- **LLM generation settings** (for the "fixed model and settings" description in the report):
+  - The model ID returned by the provider is logged on every decision, so any change of model would show in the data.
+  - Anthropic: current Claude models reject `temperature`, so it is not sent unless `LLM_TEMPERATURE` is set. `output_config.effort` is sent (default `low`). The logged temperature for these turns is empty.
+  - OpenAI and Gemini: temperature 0.2 by default.
+  - `max_tokens` defaults to 1024 because thinking models count their thinking toward it. Reply length is controlled by the prompt (under 90 words).
+  - Reasoning scoring uses the same limit.
+- **Refusals.** If the model declines a request (Anthropic `stop_reason: "refusal"`), the turn is treated as a failed generation: one regeneration, then the pre-written fallback, flagged.
+  - Anthropic's server-side model fallback is deliberately **not** enabled, because it would answer with a different model and break the fixed-model rule.

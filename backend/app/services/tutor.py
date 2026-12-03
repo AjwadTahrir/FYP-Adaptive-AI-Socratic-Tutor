@@ -173,7 +173,7 @@ async def score_reasoning(pdict: dict, pattern: Optional[str], text: str) -> tup
     if settings.score_reasoning_with_llm:
         system, msgs = prompts.scoring_messages(problem=pdict, pattern=pattern, explanation=text)
         try:
-            res = await llm.complete(system, msgs, max_tokens=100)
+            res = await llm.complete(system, msgs)   # thinking models need the full budget
             parsed = verify.parse_score(res.text)
             if parsed:
                 return parsed["reasoning_level"], "llm"

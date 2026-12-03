@@ -64,11 +64,18 @@ async def _post(url: str, headers: dict, body: dict) -> dict:
 
 
 async def _anthropic(system, messages, max_tokens, temperature) -> LLMResult:
+    # Current Claude models think before answering and the thinking counts toward max_tokens,
+    # so keep max_tokens well above the reply length and use a low effort for short replies.
+    # They also reject temperature, so it is only sent when LLM_TEMPERATURE is set explicitly.
     body = {"model": settings.llm_model, "max_tokens": max_tokens, "system": system, "messages": messages}
     if temperature is not None:
         body["temperature"] = temperature
-    data = await _post("https://api.anthropic.com/v1/messages",
+    if settings.llm_effort:
+        body["output_config"] = {"effort": settings.llm_effort}
+    data = await _post(f"{settings.llm_base_url or 'https://api.anthropic.com'}/v1/messages",
                        {"x-api-key": settings.llm_api_key, "anthropic-version": "2023-06-01"}, body)
+    if data.get("stop_reason") == "refusal":      # HTTP 200, but the model declined: use the fallback
+        raise LLMError(f"refusal: {(data.get('stop_details') or {}).get('category')}")
     text = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
     u = data.get("usage", {})
     return LLMResult(text, data.get("model", settings.llm_model), u.get("input_tokens"), u.get("output_tokens"))

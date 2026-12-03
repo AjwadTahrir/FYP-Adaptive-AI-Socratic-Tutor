@@ -1,4 +1,11 @@
-"""Load the content in content.py into the database. Idempotent: rows are matched by key."""
+"""Seed the database. Idempotent, so it is safe to run on every start.
+
+    python -m app.seed        (from backend/; uses DATABASE_URL)
+
+- tutoring problems and test forms from content.py (matched by key)
+- a frozen, active default policy version, if no version exists yet
+- researcher and collaborator logins from RESEARCHER_* / COLLABORATOR_* env vars
+"""
 from __future__ import annotations
 
 from sqlalchemy import select
@@ -6,7 +13,10 @@ from sqlalchemy.orm import Session as DB
 
 from app import content
 from app.checker import matches_of
-from app.models import Problem
+from app.auth import hash_password, verify_password
+from app.config import settings
+from app.models import PolicyVersion, Problem, User, now
+from app.policy import engine as pe
 
 
 def seed_content(db: DB) -> int:
@@ -37,3 +47,47 @@ def seed_content(db: DB) -> int:
             added += 1
     db.commit()
     return added
+
+
+def seed_policy(db: DB) -> PolicyVersion | None:
+    """Create the default policy (report Section 3.3) as a frozen, active version 1 if none exists."""
+    if db.scalars(select(PolicyVersion)).first() is not None:
+        return None
+    pv = PolicyVersion(weights=dict(pe.DEFAULT_WEIGHTS), lower_threshold=pe.DEFAULT_LOWER,
+                       upper_threshold=pe.DEFAULT_UPPER, frozen=True, active=True, created_at=now(),
+                       notes="Default policy from report Section 3.3 (seeded).")
+    db.add(pv)
+    db.commit()
+    return pv
+
+
+def seed_users(db: DB) -> list[str]:
+    """Create the two logins from env vars; if one exists, its password is updated to the env value."""
+    done = []
+    for role, email, pw in (("researcher", settings.researcher_email, settings.researcher_password),
+                            ("collaborator", settings.collaborator_email, settings.collaborator_password)):
+        if not email or not pw:
+            continue
+        email = email.strip().lower()
+        user = db.scalars(select(User).where(User.email == email)).first()
+        if user is None:
+            db.add(User(email=email, password_hash=hash_password(pw), role=role))
+            done.append(f"created {role}")
+        elif user.role != role or not verify_password(pw, user.password_hash):
+            user.role, user.password_hash = role, hash_password(pw)
+            done.append(f"updated {role}")
+    db.commit()
+    return done
+
+
+def seed_all(db: DB) -> dict:
+    return {"content_added": seed_content(db), "policy_created": seed_policy(db) is not None,
+            "users": seed_users(db)}
+
+
+if __name__ == "__main__":  # pragma: no cover
+    from app import models  # noqa: F401
+    from app.db import Base, SessionLocal, engine
+    Base.metadata.create_all(engine)
+    with SessionLocal() as s:
+        print(seed_all(s))

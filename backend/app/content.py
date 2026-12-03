@@ -194,3 +194,13 @@ OPEN_QUESTIONS = [
     "Was there a moment when the tutor frustrated you? What happened?",
     "How did you feel about the privacy of this session?",
 ]
+
+# Decision review (report Section 3.3, FR11): overall rating plus three criteria.
+# Paste the criterion wording from Section 3.3 here; keys are stored with each rating.
+RATINGS = ("appropriate", "partly_appropriate", "not_appropriate")
+CRITERION_VALUES = ("yes", "partly", "no")
+RATING_CRITERIA = [
+    {"key": "c1", "text": "[Criterion 1 from Section 3.3: paste wording]"},
+    {"key": "c2", "text": "[Criterion 2 from Section 3.3: paste wording]"},
+    {"key": "c3", "text": "[Criterion 3 from Section 3.3: paste wording]"},
+]

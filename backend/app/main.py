@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import models  # noqa: F401  (registers the tables)
-from app.api import learner
+from app.api import admin, auth_routes, learner
 from app.config import settings
 from app.db import Base, engine
 
@@ -22,6 +22,8 @@ app = FastAPI(title="Adaptive Socratic Tutor", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_credentials=False,
                    allow_methods=["*"], allow_headers=["*"])
 app.include_router(learner.router)
+app.include_router(auth_routes.router)
+app.include_router(admin.router)
 
 
 @app.get("/health")

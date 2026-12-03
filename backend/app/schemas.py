@@ -51,3 +51,56 @@ class SurveyItemIn(BaseModel):
 
 class SurveyIn(BaseModel):
     responses: list[SurveyItemIn]
+
+
+# ---------------------------------------------------------------- admin
+
+class LoginIn(BaseModel):
+    email: str = Field(max_length=128)
+    password: str = Field(max_length=256)
+
+
+class TestString(BaseModel):
+    text: str = Field(max_length=500)
+    match: bool
+
+
+class ProblemIn(BaseModel):
+    key: str = Field(min_length=1, max_length=32)
+    kind: Literal["tutor", "test"] = "tutor"
+    form: Optional[Literal["A", "B", "C"]] = None
+    item_no: Optional[int] = Field(default=None, ge=1)
+    item_type: Optional[Literal["write", "predict"]] = None
+    topic: str = Field(min_length=1, max_length=64)
+    title: Optional[str] = Field(default=None, max_length=128)
+    prompt: str = Field(min_length=1, max_length=2000)
+    reference_solution: str = Field(min_length=1, max_length=256)   # the pattern for predict items
+    tests: list[TestString] = []                                     # tutor and write items
+    options: list[str] = []                                          # predict items
+    hints: list[str] = []
+    difficulty: int = Field(default=1, ge=1, le=5)
+    sort_order: int = 0
+    active: bool = True
+
+
+class PolicyIn(BaseModel):
+    weights: dict[str, float]
+    lower: float
+    upper: float
+    notes: Optional[str] = Field(default=None, max_length=2000)
+
+
+class ReplayIn(BaseModel):
+    drop_webcam: bool = False
+    conditions: list[Literal["adaptive", "socratic", "direct"]] = ["adaptive"]
+
+
+class SampleIn(BaseModel):
+    n: Optional[int] = Field(default=None, ge=1, le=10000)
+    seed: Optional[int] = None
+
+
+class RatingIn(BaseModel):
+    rating: Literal["appropriate", "partly_appropriate", "not_appropriate"]
+    criteria: dict[str, Literal["yes", "partly", "no"]]
+    comment: Optional[str] = Field(default=None, max_length=4000)

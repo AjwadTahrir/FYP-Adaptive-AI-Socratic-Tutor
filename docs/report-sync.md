@@ -46,3 +46,20 @@ Other choices:
 - **Withdrawal:** the learner withdraws with their own code, or the researcher removes a participant with a login. A collaborator cannot.
 - **Participant codes:** 8 characters from an alphabet without 0/O and 1/I.
 - **Webcam windows:** at most 60 s long. Refused if the participant did not consent or switched the webcam off.
+
+## Admin API choices (step 3)
+
+- **Policy versions.** A version can be activated only after it is frozen, and activating one deactivates the others. Without an active version the tutor uses the built-in defaults (weights 0.3/0.3/0.3/0.1, thresholds 0.3/0.6) and logs `policy_version_id = NULL`. The step 4 seed creates a frozen, active default version so every decision has a version.
+- **Replay.** Re-runs each session's logged signals with the adaptive policy of the chosen version and compares the result with the logged decision on support level, mode and action.
+  - By default only adaptive-condition sessions are replayed. Other conditions can be included; for them the result is a counterfactual ("what adaptive would have done").
+  - A `why_cap` turn is compared as `ask_why`, the policy's own output.
+  - `drop_webcam` sets `c` to missing on every turn.
+- **Review sample.** `POST /admin/decisions/sample` adds N random decisions (all conditions) that are not yet in the sample.
+  - Raters see the decisions in a fixed shuffled order (hash of the decision ID), so the order does not follow participant order.
+  - Raters see the problem and reference, the earlier turns on that problem, the learner turn, the signals (e, h, t, c, S, suggested level, behaviour, consecutive errors, self-report, reasoning level), the mode and action, and the tutor reply.
+  - Hidden from raters: condition, participant/session IDs, support level, reason and policy version. The last three can give the condition away (socratic is always "guided", direct always "explain", fixed conditions log reason "fixed").
+- **Ratings.** One per rater per decision; resubmitting replaces it. The overall rating is `appropriate`, `partly_appropriate` or `not_appropriate`. Each of the three criteria is `yes`, `partly` or `no`. The criterion wording in `content.RATING_CRITERIA` is a placeholder until it is pasted from Section 3.3.
+- **Kappa.** Cohen's kappa and percent agreement for every pair of raters, over the decisions both rated: overall rating and each criterion separately.
+- **Overview.** Per condition: joined, pre-test done, session 1 completed, delayed test done, delayed test due, delayed test overdue. Attrition = completed session 1 but the delayed test is more than 3 days overdue (`ATTRITION_GRACE_DAYS`).
+- **Export.** One CSV per table except `users` (emails and password hashes). Ratings show the rater as `role#id`. Also `scores.csv`: one row per participant with condition, stratum, form order and pre/post/delayed scores, for `analysis/retention.py`.
+- **Problem editor.** On create and update, a tutoring problem or write item must include strings that should match and strings that should not, and the reference must pass all of them. For predict items the answer key is computed from the pattern. Delete only deactivates.

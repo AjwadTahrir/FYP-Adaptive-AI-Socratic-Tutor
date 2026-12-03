@@ -39,7 +39,8 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(title="Adaptive Socratic Tutor", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_credentials=False,
-                   allow_methods=["*"], allow_headers=["*"])
+                   allow_methods=["*"], allow_headers=["*"],
+                   expose_headers=["Content-Disposition"])   # the export download name
 app.include_router(learner.router)
 app.include_router(auth_routes.router)
 app.include_router(admin.router)

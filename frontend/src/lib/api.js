@@ -55,3 +55,40 @@ export const publicApi = {
   checkCode: (study_code) => request("POST", "/participants/check-code", { body: { study_code } }),
   join: (body) => request("POST", "/participants", { body }),
 };
+
+// Researcher / collaborator calls, bound to a login token.
+export function adminApi(token) {
+  const o = { token };
+  return {
+    login: (email, password) => request("POST", "/auth/login", { body: { email, password } }),
+    me: () => request("GET", "/auth/me", o),
+    overview: () => request("GET", "/admin/overview", o),
+    problems: (kind) => request("GET", `/admin/problems${kind ? `?kind=${kind}` : ""}`, o),
+    createProblem: (body) => request("POST", "/admin/problems", { ...o, body }),
+    updateProblem: (id, body) => request("PUT", `/admin/problems/${id}`, { ...o, body }),
+    deactivateProblem: (id) => request("DELETE", `/admin/problems/${id}`, o),
+    policies: () => request("GET", "/admin/policies", o),
+    createPolicy: (body) => request("POST", "/admin/policies", { ...o, body }),
+    freezePolicy: (id) => request("POST", `/admin/policies/${id}/freeze`, o),
+    activatePolicy: (id) => request("POST", `/admin/policies/${id}/activate`, o),
+    replayPolicy: (id, body) => request("POST", `/admin/policies/${id}/replay`, { ...o, body }),
+    drawSample: (body) => request("POST", "/admin/decisions/sample", { ...o, body }),
+    nextReview: () => request("GET", "/admin/decisions/sample", o),
+    rate: (id, body) => request("POST", `/admin/decisions/${id}/ratings`, { ...o, body }),
+    kappa: () => request("GET", "/admin/ratings/kappa", o),
+    // The export is a zip: fetch it with the token, then hand it to the browser as a download.
+    exportZip: async () => {
+      const res = await request("GET", "/admin/export", { ...o, raw: true });
+      const name = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") || "")?.[1] || "tutor-export.zip";
+      const url = URL.createObjectURL(await res.blob());
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      return name;
+    },
+  };
+}

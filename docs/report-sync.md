@@ -99,3 +99,15 @@ Other choices:
 - **Drafts.** Test answers and questionnaire answers are kept in the browser's session storage, so they survive a reload of that tab.
 - **Participant code.** Kept in the browser's local storage as a convenience. The learner is told to write it down, and can enter it on `#/return`.
 - **Study wording.** The information sheet, consent statements and profile options are in `frontend/src/learner/studyText.js`. They are a draft to be replaced with the ethics-approved text; contact and ethics lines are `[bracketed]` placeholders.
+
+## Researcher screens (step 6)
+
+No schema changes. Design and behaviour notes for the report:
+
+- **Location:** the researcher area is at `#/admin` on the same frontend. Login is email + password (bcrypt, JWT). The token lives in `sessionStorage`, so it is gone when the tab closes; any 401 logs the user out.
+- **Roles:** the researcher sees Overview, Problems, Policies and Decision review. The pedagogy collaborator sees only Decision review; other routes redirect there.
+- **Overview:** totals, the funnel per condition (joined → pre-test → session 1 → delayed open/overdue/done), attrition (delayed test open longer than the grace period without being taken), current stage counts, and the export download. The export excludes the `users` table.
+- **Problems:** tutoring problems and test items (forms A–C) can be created, edited and deactivated (soft delete). Every save is validated by the backend: the reference solution must pass its own test strings, which must include both matching and non-matching strings. For predict items the answer key is computed from the pattern. The screen warns that editing tutoring problems during data collection changes the study.
+- **Policies:** create a draft version (from an existing one), freeze it (irreversible), and activate it (frozen only; one active version; inline confirmation). The replay runs a version over the logged signals of chosen conditions, with an option to drop the webcam signal, and reports the share of decisions that would change plus examples. Nothing is saved. The policy engine itself is not editable from the UI.
+- **Decision review:** the researcher draws the review sample (size, optional seed for reproducibility). Each rater sees one decision at a time in a fixed shuffled order with the problem, the last 10 turns, the signals, the tutor's mode/move and reply, but not the condition, support level, policy version or IDs. Ratings: overall (appropriate / partly / not) plus each Section 3.3 criterion (yes / partly / no) and an optional comment; resubmitting replaces the earlier rating. The researcher sees Cohen's kappa and percent agreement per rater pair, overall and per criterion.
+- **Backend tweaks made for the UI:** CORS now exposes `Content-Disposition` (so the export filename is readable cross-origin); the "reference solution fails its tests" message now lists the failing strings readably.

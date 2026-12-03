@@ -1,5 +1,6 @@
 import { useRoute } from "./lib/router.js";
 import { store } from "./lib/store.js";
+import Admin from "./admin/Admin.jsx";
 import { Consent, Join, Profile, Return, ShowCode } from "./learner/Onboarding.jsx";
 import Study from "./learner/Study.jsx";
 import Withdraw from "./learner/Withdraw.jsx";
@@ -16,6 +17,16 @@ const LEARNER_ROUTES = {
 
 export default function App() {
   const path = useRoute();
+  if (path === "/admin" || path.startsWith("/admin/")) {
+    return (
+      <>
+        <header className="topbar">
+          <a className="brand" href="#/admin" style={{ color: "inherit", textDecoration: "none" }}>Regex Tutor Study: research team</a>
+        </header>
+        <main><Admin path={path} /></main>
+      </>
+    );
+  }
   const Page = LEARNER_ROUTES[path] || Join;
   const code = store.getCode();
   return (

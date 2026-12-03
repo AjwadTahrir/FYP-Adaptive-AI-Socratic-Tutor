@@ -57,7 +57,8 @@ def _apply(p: Problem, body: ProblemIn) -> None:
             raise HTTPException(422, "include test strings that should match and ones that should not")
         chk = check_pattern(body.reference_solution, tests)
         if not chk.is_correct:
-            raise HTTPException(422, f"the reference solution fails its tests: {chk.error or chk.failing}")
+            why = chk.error or ", ".join(f"{t!r} (should {'match' if m else 'not match'})" for t, m in chk.failing)
+            raise HTTPException(422, f"the reference solution fails its tests: {why}")
         answer_key = {"tests": tests}
     for f in ("key", "kind", "form", "item_no", "item_type", "topic", "title", "prompt", "reference_solution",
               "hints", "difficulty", "sort_order", "active"):

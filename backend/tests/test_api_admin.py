@@ -204,6 +204,13 @@ def test_export(client, factory, tokens):
     assert len(turns) == 13              # opening + 6 learner + 6 tutor
 
 
+def test_export_filename_readable_cross_origin(client, tokens):
+    """The researcher screen runs on another origin and reads the zip name from Content-Disposition."""
+    r = client.get("/admin/export", headers={**tokens["r"], "Origin": "http://localhost:5173"})
+    assert r.status_code == 200
+    assert "content-disposition" in r.headers.get("access-control-expose-headers", "").lower()
+
+
 def _all_keys(obj):
     if isinstance(obj, dict):
         for k, v in obj.items():

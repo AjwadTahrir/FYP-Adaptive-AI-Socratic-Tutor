@@ -260,6 +260,14 @@ def history_view(db: DB, turns: list[Turn], current_problem_id: Optional[int]) -
     return out
 
 
+def checkin_due(turns: list[Turn]) -> bool:
+    """Whether the check-in prompt was showing: the same rule as at the end of
+    handle_turn, applied to the stored turns (for redisplay after a reload)."""
+    learner = [t for t in turns if t.role == "learner"]
+    n_policy = sum(1 for t in learner if t.kind in POLICY_KINDS)
+    return bool(learner) and learner[-1].kind in POLICY_KINDS and n_policy % max(1, settings.checkin_every) == 0
+
+
 _locks: dict[int, asyncio.Lock] = {}
 
 

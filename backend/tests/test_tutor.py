@@ -55,7 +55,7 @@ def test_start_requires_condition(db, make_participant):
 def test_correct_reasoned_challenges_and_advances(db, start):
     p, sess, _ = start()
     out = turn(db, sess, p, kind="attempt", pattern="[aeiou]", explanation=GOOD_REASON)
-    assert out["feedback"]["text"] == "5 of 5 tests passed"
+    assert out["feedback"]["text"] == "8 of 8 tests passed"
     assert out["problem"]["position"] == 2 and no_keys(out)
     d = decisions(db)[0]
     assert (d.action, d.mode, d.generation_status) == ("challenge", "ask", "ok")

@@ -76,7 +76,7 @@ def test_full_learner_flow(client, factory):
     assert r.json()["tutor_message"] == tutor.OPENING_MESSAGE and no_keys(r.json())
     assert client.post("/sessions", headers=H(code)).json()["session_id"] == sid     # resume
     r = client.post(f"/sessions/{sid}/turns", headers=H(code), json={"kind": "attempt", "pattern": "[a-z]"})
-    assert r.status_code == 200 and r.json()["feedback"]["text"] == "3 of 5 tests passed" and no_keys(r.json())
+    assert r.status_code == 200 and r.json()["feedback"]["text"] == "6 of 8 tests passed" and no_keys(r.json())
     assert client.post(f"/sessions/{sid}/turns", headers=H(code), json={"kind": "dance"}).status_code == 422
     assert client.post(f"/sessions/{sid}/webcam", headers=H(code),
                        json={"window_start": 1, "window_end": 10_001}).status_code == 409   # no consent
@@ -230,7 +230,7 @@ def test_resume_returns_the_conversation(client):
     assert hist[0] == {"role": "tutor", "text": tutor.OPENING_MESSAGE}
     learner = [m for m in hist if m["role"] == "learner"]
     assert learner[0]["attempt"] == "[a-z]" and learner[0]["text"] == "letters"
-    assert learner[0]["feedback"]["text"] == "3 of 5 tests passed"
+    assert learner[0]["feedback"]["text"] == "6 of 8 tests passed"
     assert [m["text"] for m in learner[1:]] == ["Can I have a hint?", "Next problem, please."]
     assert hist[-2]["text"] == tutor.SKIP_MESSAGE
     assert hist[-1]["role"] == "system" and hist[-1]["text"].startswith("Problem 2 of ")
@@ -245,3 +245,31 @@ def test_second_turn_while_one_is_running_is_refused(client, monkeypatch):
     monkeypatch.setattr(tutor, "session_lock", lambda _sid: Busy())
     r = client.post(f"/sessions/{sid}/turns", headers=H(code), json={"kind": "hint"})
     assert r.status_code == 409 and "still being answered" in r.json()["detail"]
+
+
+def test_join_retries_when_seq_is_taken(client, monkeypatch, factory):
+    from app.services import study
+    first = join(client)
+    real = study.next_seq
+    calls = []
+
+    def stale(db):                 # the first read misses the participant who joined a moment earlier
+        calls.append(1)
+        return 1 if len(calls) == 1 else real(db)
+    monkeypatch.setattr(study, "next_seq", stale)
+    second = join(client)
+    with factory() as s:
+        assert s.get(Participant, first).seq == 1 and s.get(Participant, second).seq == 2
+    assert len(calls) == 2
+
+
+def test_resume_keeps_a_due_checkin(client):
+    code, sid = _in_session(client)
+    for _ in range(tutor.settings.checkin_every - 1):
+        client.post(f"/sessions/{sid}/turns", headers=H(code), json={"kind": "hint"})
+        assert client.post("/sessions", headers=H(code)).json()["checkin_due"] is False
+    r = client.post(f"/sessions/{sid}/turns", headers=H(code), json={"kind": "hint"})
+    assert r.json()["checkin_due"] is True
+    assert client.post("/sessions", headers=H(code)).json()["checkin_due"] is True
+    client.post(f"/sessions/{sid}/turns", headers=H(code), json={"kind": "checkin", "checkin": "fine"})
+    assert client.post("/sessions", headers=H(code)).json()["checkin_due"] is False

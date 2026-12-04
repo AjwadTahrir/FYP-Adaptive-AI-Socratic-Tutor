@@ -79,3 +79,20 @@ def test_provider_defaults():
     assert _env_settings(LLM_PROVIDER="anthropic") == "None low 1024"      # current Claude models reject temperature
     assert _env_settings(LLM_PROVIDER="openai") == "0.2 None 1024"
     assert _env_settings(LLM_PROVIDER="anthropic", LLM_TEMPERATURE="0.5", LLM_EFFORT="") == "0.5 None 1024"
+
+
+def test_update_tests_only_on_request(factory):
+    from app import content
+    from app.models import Problem
+    from app.seed import update_tests
+    from sqlalchemy import select
+    with factory() as db:
+        seed_all(db)
+        p01 = db.scalars(select(Problem).where(Problem.key == "P01")).one()
+        p01.answer_key = {"tests": p01.answer_key["tests"][:5]}     # an older database
+        db.commit()
+        assert seed_all(db)["content_added"] == 0
+        assert len(db.get(Problem, p01.problem_id).answer_key["tests"]) == 5    # start-up leaves it alone
+        assert update_tests(db) == ["P01"]
+        assert db.get(Problem, p01.problem_id).answer_key["tests"] == content.TUTOR_PROBLEMS[0]["tests"]
+        assert update_tests(db) == []

@@ -33,6 +33,7 @@ export default function Tutor({ api, onDone }) {
       // after a reload the conversation so far comes back from the server
       const history = (s.history || []).map(({ attempt, ...m }) => (attempt ? { ...m, pattern: attempt } : m));
       setMessages(history.length ? history : s.tutor_message ? [{ role: "tutor", text: s.tutor_message }] : []);
+      setCheckinDue(Boolean(s.checkin_due));
       if (s.session_over) setOver("ended");
       shownAt.current = Date.now();
     });

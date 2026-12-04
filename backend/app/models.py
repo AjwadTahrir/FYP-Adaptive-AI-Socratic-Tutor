@@ -18,7 +18,7 @@ def now() -> datetime:
 class Participant(Base):
     __tablename__ = "participants"
     participant_id: Mapped[str] = mapped_column(String(16), primary_key=True)      # pseudonymous code
-    seq: Mapped[int] = mapped_column(Integer, index=True)
+    seq: Mapped[int] = mapped_column(Integer, index=True, unique=True)              # join order: sets the form order
     condition: Mapped[Optional[str]] = mapped_column(String(16))                    # set after the pre-test
     stratum: Mapped[Optional[str]] = mapped_column(String(8))
     form_order: Mapped[str] = mapped_column(String(3))                               # e.g. "BCA"

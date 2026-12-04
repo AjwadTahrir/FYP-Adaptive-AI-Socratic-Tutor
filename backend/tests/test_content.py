@@ -18,6 +18,22 @@ def test_tutor_tests_reject_a_naive_answer():
         assert not check_pattern(pat, by_key[key]["tests"]).is_correct, key
 
 
+def test_tests_reject_near_miss_patterns():
+    """A vowel left out, a range one short, a missing anchor... must not pass as correct.
+    Only mutants that behave exactly like the reference under re.search are exempt."""
+    from tests.content_mutants import mutants
+
+    # {n} and {n,} find the same strings with re.search when nothing follows the run
+    equivalent = {"P03": {r"\d{3}"}, "A3": {"z{2}"}, "B3": {"!{3}"}, "C3": {"-{2}"}}
+    items = [(p["key"], p["reference"], p["tests"]) for p in TUTOR_PROBLEMS]
+    items += [(f"{form}{it['item_no']}", it["reference"], it["tests"])
+              for form, its in TEST_FORMS.items() for it in its if it["item_type"] == "write"]
+    gaps = {key: sorted(m for m in mutants(ref) - equivalent.get(key, set())
+                        if check_pattern(m, tests).is_correct)
+            for key, ref, tests in items}
+    assert not any(gaps.values()), {k: v for k, v in gaps.items() if v}
+
+
 def test_forms_are_parallel():
     shapes = {f: [(i["item_no"], i["item_type"], i["concept"]) for i in items] for f, items in TEST_FORMS.items()}
     assert shapes["A"] == shapes["B"] == shapes["C"]

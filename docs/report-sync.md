@@ -133,3 +133,19 @@ No schema changes.
 - **Resume keeps the conversation:** `POST /sessions` on an unfinished session now also returns `history` (tutor and learner messages in order, attempt feedback recomputed, "Problem n of N" lines). Before, a reload showed only the last tutor message. No answer keys are included.
 - **One turn at a time per session:** a second turn sent while one is still being answered gets 409 "the previous message is still being answered", and the tutor screen no longer sends two turns on a double click. This stops duplicate turn numbers in the log. The guard is per server process, so run the backend with one worker (the default).
 - **Wider labelling check (FR7-7):** the reply verifier now also rejects phrasings such as "you seem confused", "you're having trouble with", "you haven't understood", "you misunderstood" and "your confusion". A rejected draft is regenerated once, then replaced by the fixed fallback, as before.
+
+## Improvements to steps 1-7, round 2
+
+**Schema change:** `participants.seq` is now **unique**. New databases get it automatically. An existing database (e.g. on Neon) needs:
+
+    DROP INDEX ix_participants_seq;
+    CREATE UNIQUE INDEX ix_participants_seq ON participants (seq);
+
+(If two participants already share a seq, fix that first.) Joining retries with the next number when two people join at the same moment, so two participants can no longer get the same sequence number and so the same test-form order.
+
+- **Test strings strengthened (content):** a new check (`tests/test_content.py::test_tests_reject_near_miss_patterns`) generates near-miss versions of every reference solution (a member dropped from a class, a range one character short or long, a looser or tighter quantifier, a missing anchor, an unescaped dot) and requires the test strings to reject each one. Strings were added to P01, P02, P03, P06, P07, P08, P10, P11, P12 and to write items 1 and 7 in all three test forms (one string each per form, so the forms stay parallel). No prompts or reference solutions changed. Exempt: `{n}` versus `{n,}` with nothing after the run (P03, item 3), which find exactly the same strings with `re.search`.
+  - Example: `[aei]` used to pass P01 ("any vowel"); it now fails on "dog" and "sun".
+  - Existing databases keep their old test strings; `python -m app.seed --update-tests` replaces them with the ones in `content.py`. It is never run automatically, because it overwrites edits made on the researcher screen and changes scoring if participants have already started.
+  - In the report, the tutoring and test items now have more hidden test strings than before; update any table that lists them or their counts.
+- **Leak check without backticks (FR7-3):** in ask mode the verifier now also tests pattern-like words outside backticks (single words and pairs of neighbouring words, with surrounding punctuation stripped, only if they contain a regex metacharacter). A working pattern written as plain text is now caught. The learner's own patterns may still be quoted back.
+- **Check-in survives a reload:** `POST /sessions` (resume) now returns `checkin_due`, using the same rule as the turn response.

@@ -6,6 +6,7 @@ from datetime import timedelta
 
 from fastapi import APIRouter, Depends, Header, HTTPException
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as DB
 
 from app import auth
@@ -39,14 +40,22 @@ def join(body: JoinIn, db: DB = Depends(get_db)):
     _check_code(body.study_code)
     if not body.consent:
         raise HTTPException(422, "consent is required to take part")
-    seq = study.next_seq(db)
-    p = Participant(participant_id=study.new_code(db), seq=seq, form_order=study.form_order_for(seq),
-                    year_of_study=body.year_of_study, prior_experience=body.prior_experience.strip(),
-                    learning_preference=body.learning_preference.strip(), webcam_consent=body.webcam_consent,
-                    consented_at=now())
-    db.add(p)
-    db.commit()
-    return {"participant_id": p.participant_id, "stage": "pretest"}
+    # Two people joining at the same moment can read the same next seq; seq is unique,
+    # so the second insert fails and is retried with the next number.
+    for _ in range(5):
+        seq = study.next_seq(db)
+        p = Participant(participant_id=study.new_code(db), seq=seq, form_order=study.form_order_for(seq),
+                        year_of_study=body.year_of_study, prior_experience=body.prior_experience.strip(),
+                        learning_preference=body.learning_preference.strip(), webcam_consent=body.webcam_consent,
+                        consented_at=now())
+        db.add(p)
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+            continue
+        return {"participant_id": p.participant_id, "stage": "pretest"}
+    raise HTTPException(503, "too many people are joining at once, please try again")
 
 
 @router.get("/participants/me")
@@ -133,6 +142,7 @@ def _session_view(db: DB, sess: Session) -> dict:
     problem = db.get(Problem, sess.current_problem_id) if sess.current_problem_id else None
     return {"session_id": sess.session_id, "tutor_message": last.message if last else None,
             "history": tutor.history_view(db, turns, sess.current_problem_id),
+            "checkin_due": sess.ended_at is None and tutor.checkin_due(turns),
             "problem": tutor.public_problem(db, problem), "webcam_enabled": sess.webcam_enabled,
             "ends_at": (tutor.aware(sess.started_at) + timedelta(minutes=settings.session_minutes)).isoformat(),
             "session_over": sess.ended_at is not None}

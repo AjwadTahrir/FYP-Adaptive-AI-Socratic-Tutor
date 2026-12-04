@@ -1,6 +1,8 @@
 """Seed the database. Idempotent, so it is safe to run on every start.
 
-    python -m app.seed        (from backend/; uses DATABASE_URL)
+    python -m app.seed                  (from backend/; uses DATABASE_URL)
+    python -m app.seed --update-tests   also replace the test strings of seeded problems
+                                        with the ones in content.py (see update_tests)
 
 - tutoring problems and test forms from content.py (matched by key)
 - a frozen, active default policy version, if no version exists yet
@@ -49,6 +51,28 @@ def seed_content(db: DB) -> int:
     return added
 
 
+def _content_tests() -> dict[str, list]:
+    out = {p["key"]: p["tests"] for p in content.TUTOR_PROBLEMS}
+    for form, items in content.TEST_FORMS.items():
+        out.update({f"T{form}{it['item_no']}": it["tests"] for it in items if it["item_type"] == "write"})
+    return out
+
+
+def update_tests(db: DB) -> list[str]:
+    """Replace the hidden test strings of seeded problems with those in content.py.
+    Never runs on start: it overwrites test strings edited in the researcher screen,
+    and changing them after participants have started changes how answers are scored.
+    Returns the keys that changed."""
+    wanted = _content_tests()
+    changed = []
+    for prob in db.scalars(select(Problem).where(Problem.key.in_(wanted))):
+        if (prob.answer_key or {}).get("tests") != wanted[prob.key]:
+            prob.answer_key = {**(prob.answer_key or {}), "tests": wanted[prob.key]}
+            changed.append(prob.key)
+    db.commit()
+    return sorted(changed)
+
+
 def seed_policy(db: DB) -> PolicyVersion | None:
     """Create the default policy (report Section 3.3) as a frozen, active version 1 if none exists."""
     if db.scalars(select(PolicyVersion)).first() is not None:
@@ -89,5 +113,8 @@ if __name__ == "__main__":  # pragma: no cover
     from app import models  # noqa: F401
     from app.db import Base, SessionLocal, engine
     Base.metadata.create_all(engine)
+    import sys
     with SessionLocal() as s:
         print(seed_all(s))
+        if "--update-tests" in sys.argv[1:]:
+            print({"tests_updated": update_tests(s)})

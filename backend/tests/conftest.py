@@ -65,7 +65,7 @@ def client(factory):
 @pytest.fixture
 def make_participant(db):
     def make(condition="adaptive", webcam=False, code="P0001"):
-        p = Participant(participant_id=code, seq=1, condition=condition, form_order="ABC", year_of_study=2,
+        p = Participant(participant_id=code, seq=int(code[1:]), condition=condition, form_order="ABC", year_of_study=2,
                         prior_experience="some", learning_preference="examples", webcam_consent=webcam)
         db.add(p)
         db.commit()

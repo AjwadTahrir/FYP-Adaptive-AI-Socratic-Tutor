@@ -4,10 +4,10 @@
 .topbar { position: sticky; top: 0; z-index: 20; height: var(--topbar-h); background: color-mix(in srgb, var(--linen) 92%, transparent);
           backdrop-filter: saturate(1.2) blur(8px); border-bottom: 1px solid var(--rule); }
 .topbar-inner { height: 100%; display: flex; align-items: center; gap: var(--s-4); }
-.wordmark { font-family: var(--font-display); font-size: 1.5rem; font-weight: 560; letter-spacing: -0.02em;
+.wordmark { font-family: var(--font-display); font-size: 1.875rem; font-weight: 560; letter-spacing: -0.02em;
             color: var(--ink); text-decoration: none; line-height: 1; display: inline-flex; align-items: baseline; gap: 2px; }
 .wordmark:hover { color: var(--ink); }
-.wordmark-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--sage); display: inline-block; transform: translateY(-1px); }
+.wordmark-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sage); display: inline-block; transform: translateY(-1px); }
 .wordmark-sub { font-family: var(--font-ui); font-size: var(--text-sm); color: var(--text-2); font-weight: 450;
                 padding-left: var(--s-3); margin-left: var(--s-1); border-left: 1px solid var(--rule); align-self: center; }
 .topbar-meta { display: flex; align-items: center; gap: var(--s-4); font-size: var(--text-sm); color: var(--text-2); }

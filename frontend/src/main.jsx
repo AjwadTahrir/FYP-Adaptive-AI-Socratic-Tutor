@@ -5,7 +5,13 @@ import "@fontsource-variable/geist";
 import "@fontsource-variable/newsreader";
 import "@fontsource-variable/jetbrains-mono";
 import App from "./App.jsx";
-import "./styles/index.css";
+// Styles in cascade order (imported here rather than with CSS @import, which the dev server resolved wrongly).
+import "./styles/tokens.css";
+import "./styles/base.css";
+import "./styles/components.css";
+import "./styles/learner.css";
+import "./styles/workspace.css";
+import "./styles/admin.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

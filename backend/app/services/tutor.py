@@ -17,6 +17,7 @@ profile answers and the learner's own messages on the current problem.
 """
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Optional
@@ -214,6 +215,58 @@ def _transcript_content(t: Turn) -> Optional[str]:
     if t.kind == "checkin" and t.message == "stuck":
         return "(says: I'm stuck)"
     return None
+
+
+# Fixed texts for the learner's non-typed actions, as the tutor screen shows them.
+ACTION_TEXT = {"hint": "Can I have a hint?", "skip": "Next problem, please.",
+               "stuck": "I'm stuck.", "fine": "I'm fine, thanks."}
+
+
+def history_view(db: DB, turns: list[Turn], current_problem_id: Optional[int]) -> list[dict]:
+    """The conversation so far, for redisplay after a reload. No answer keys; the
+    attempt feedback is recomputed with the same text as in the live turn, and a
+    "Problem n of N" line marks each move to a new problem, as on the live screen."""
+    cache: dict[int, Optional[Problem]] = {}
+
+    def prob(pid: Optional[int]) -> Optional[Problem]:
+        if pid not in cache:
+            cache[pid] = db.get(Problem, pid) if pid else None
+        return cache[pid]
+
+    def banner(pid: Optional[int]) -> list[dict]:
+        pp = public_problem(db, prob(pid))
+        return [{"role": "system", "text": f"Problem {pp['position']} of {pp['total']}: {pp['title']}"}] if pp else []
+
+    out: list[dict] = []
+    shown = turns[0].problem_id if turns else None
+    for t in turns:
+        if t.problem_id != shown:
+            out += banner(t.problem_id)
+            shown = t.problem_id
+        if t.role == "tutor":
+            out.append({"role": "tutor", "text": t.message})
+        elif t.kind == "attempt":
+            p = prob(t.problem_id)
+            chk = check_pattern(t.pattern, problem_dict(p)["tests"]) if p else None
+            out.append({"role": "learner", "attempt": t.pattern, "text": t.message, "feedback": _feedback(chk)})
+        elif t.kind == "reply":
+            out.append({"role": "learner", "text": t.message})
+        elif t.kind in ("hint", "skip"):
+            out.append({"role": "learner", "text": ACTION_TEXT[t.kind]})
+        elif t.kind == "checkin" and t.message in ACTION_TEXT:
+            out.append({"role": "learner", "text": ACTION_TEXT[t.message]})
+    if current_problem_id and current_problem_id != shown:
+        out += banner(current_problem_id)
+    return out
+
+
+_locks: dict[int, asyncio.Lock] = {}
+
+
+def session_lock(session_id: int) -> asyncio.Lock:
+    """One turn at a time per session (a double click would otherwise log two turns
+    with the same turn number). Per process: run one backend worker."""
+    return _locks.setdefault(session_id, asyncio.Lock())
 
 
 # ---------------------------------------------------------------- generation

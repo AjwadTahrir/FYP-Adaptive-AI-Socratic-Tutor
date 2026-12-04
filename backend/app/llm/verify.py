@@ -6,12 +6,21 @@ import re
 
 from app.checker import check_pattern
 
+# Phrasings that describe the learner rather than the answer (FR7-7). Over-blocking
+# only costs a regeneration; missing one shows a labelling reply to the learner.
+_YOU = r"\byou(?:'re| are| seem| seem to be| appear| appear to be| look| sound| might be| may be)"
 NO_LABEL = [
-    r"\byou (do not|don't|didn't|did not) (really )?understand",
-    r"\byou('re| are) (clearly |still )?(confused|lost|struggling)",
-    r"\byou (lack|have no) (understanding|idea)",
-    r"\byou('re| are) (bad|weak|slow|not good) at",
-    r"\b(that|this) (is|was) (a )?(stupid|dumb|silly)",
+    r"\byou (?:do not|don't|didn't|did not|still don't|still do not|may not|might not)"
+    r" (?:really |fully |quite |yet |seem to |appear to )?(?:understand|get|grasp|know)\b",
+    r"\byou (?:haven't|have not|hadn't) (?:yet |really |fully |quite )?(?:understood|grasped|got|learned|learnt)\b",
+    r"\byou(?:'ve| have)? misunderstood\b",
+    r"\byour (?:confusion|misunderstanding|lack of understanding)\b",
+    _YOU + r" (?:clearly |still |a (?:bit|little) |quite |very |really |rather |getting )?"
+           r"(?:confused|lost|stuck|struggling|frustrated)\b",
+    _YOU + r" (?:having|to have) (?:trouble|difficulty|difficulties|a hard time)\b",
+    r"\byou (?:lack|have no) (?:understanding|idea|clue)\b",
+    _YOU + r" (?:bad|weak|slow|not good|terrible|hopeless) at\b",
+    r"\b(?:that|this) (?:is|was) (?:a )?(?:stupid|dumb|silly)\b",
 ]
 _NO_LABEL_RX = [re.compile(p, re.I) for p in NO_LABEL]
 _SOLUTION_RX = re.compile(r"<solution>(.*?)</solution>", re.S | re.I)

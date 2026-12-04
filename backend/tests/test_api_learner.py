@@ -217,3 +217,31 @@ def test_test_scores_never_reach_the_policy():
     for mod in (tutor, policy_engine):
         src = inspect.getsource(mod)
         assert "TestAttempt" not in src and "test_attempts" not in src
+
+
+def test_resume_returns_the_conversation(client):
+    code, sid = _in_session(client)
+    client.post(f"/sessions/{sid}/turns", headers=H(code), json={"kind": "attempt", "pattern": "[a-z]", "explanation": "letters"})
+    client.post(f"/sessions/{sid}/turns", headers=H(code), json={"kind": "hint"})
+    client.post(f"/sessions/{sid}/turns", headers=H(code), json={"kind": "skip"})
+    r = client.post("/sessions", headers=H(code))
+    hist = r.json()["history"]
+    assert no_keys(r.json())
+    assert hist[0] == {"role": "tutor", "text": tutor.OPENING_MESSAGE}
+    learner = [m for m in hist if m["role"] == "learner"]
+    assert learner[0]["attempt"] == "[a-z]" and learner[0]["text"] == "letters"
+    assert learner[0]["feedback"]["text"] == "3 of 5 tests passed"
+    assert [m["text"] for m in learner[1:]] == ["Can I have a hint?", "Next problem, please."]
+    assert hist[-2]["text"] == tutor.SKIP_MESSAGE
+    assert hist[-1]["role"] == "system" and hist[-1]["text"].startswith("Problem 2 of ")
+
+
+def test_second_turn_while_one_is_running_is_refused(client, monkeypatch):
+    code, sid = _in_session(client)
+
+    class Busy:
+        def locked(self):
+            return True
+    monkeypatch.setattr(tutor, "session_lock", lambda _sid: Busy())
+    r = client.post(f"/sessions/{sid}/turns", headers=H(code), json={"kind": "hint"})
+    assert r.status_code == 409 and "still being answered" in r.json()["detail"]

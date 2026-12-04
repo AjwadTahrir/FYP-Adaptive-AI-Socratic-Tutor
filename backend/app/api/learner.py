@@ -128,10 +128,11 @@ def _own_session(db: DB, p: Participant, session_id: int) -> Session:
 
 
 def _session_view(db: DB, sess: Session) -> dict:
-    last = db.scalars(select(Turn).where(Turn.session_id == sess.session_id, Turn.role == "tutor")
-                      .order_by(Turn.turn_id.desc())).first()
+    turns = list(db.scalars(select(Turn).where(Turn.session_id == sess.session_id).order_by(Turn.turn_id)))
+    last = next((t for t in reversed(turns) if t.role == "tutor"), None)
     problem = db.get(Problem, sess.current_problem_id) if sess.current_problem_id else None
     return {"session_id": sess.session_id, "tutor_message": last.message if last else None,
+            "history": tutor.history_view(db, turns, sess.current_problem_id),
             "problem": tutor.public_problem(db, problem), "webcam_enabled": sess.webcam_enabled,
             "ends_at": (tutor.aware(sess.started_at) + timedelta(minutes=settings.session_minutes)).isoformat(),
             "session_over": sess.ended_at is not None}
@@ -158,10 +159,15 @@ def start_session(p: Participant = Depends(current_participant), db: DB = Depend
 async def post_turn(session_id: int, body: TurnBody, p: Participant = Depends(current_participant),
                     db: DB = Depends(get_db)):
     sess = _own_session(db, p, session_id)
-    try:
-        return await tutor.handle_turn(db, sess, p, tutor.TurnIn(**body.model_dump()))
-    except tutor.TurnError as exc:
-        raise HTTPException(exc.status, exc.detail)
+    lock = tutor.session_lock(session_id)
+    if lock.locked():
+        raise HTTPException(409, "the previous message is still being answered")
+    async with lock:
+        db.refresh(sess)                            # another request may have changed it meanwhile
+        try:
+            return await tutor.handle_turn(db, sess, p, tutor.TurnIn(**body.model_dump()))
+        except tutor.TurnError as exc:
+            raise HTTPException(exc.status, exc.detail)
 
 
 @router.post("/sessions/{session_id}/webcam", status_code=201)

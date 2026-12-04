@@ -229,3 +229,16 @@ def test_invalid_pattern_feedback(db, start):
 
 async def _async(x):
     return x
+
+
+def test_labelling_filter_catches_common_phrasings():
+    from app.llm import verify
+    bad = ["You don't seem to understand anchors.", "It looks like you're a bit confused here.",
+           "You seem stuck on this one.", "You're having trouble with quantifiers.",
+           "You haven't understood character classes yet.", "I think you misunderstood the task.",
+           "Your confusion is normal.", "You still don't get it.", "You appear to be struggling."]
+    ok = ["Good start: your pattern matches the first two strings.", "Many people find anchors tricky at first.",
+          "Do you know what `^` does?", "If you get stuck, ask for a hint.", "You understand the idea of a class.",
+          "Let's look at what gets matched by `a+`."]
+    assert all(verify.labels_learner(t) for t in bad), [t for t in bad if not verify.labels_learner(t)]
+    assert not any(verify.labels_learner(t) for t in ok), [t for t in ok if verify.labels_learner(t)]

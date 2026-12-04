@@ -18,6 +18,7 @@ export default function Tutor({ api, onDone }) {
   const shownAt = useRef(Date.now());
   const chatEnd = useRef(null);
   const started = useRef(false);      // StrictMode runs effects twice in dev: start the session once
+  const inFlight = useRef(false);     // a double click or Ctrl+Enter twice must not send two turns
   const start = useAction();
   const act = useAction();
 
@@ -29,7 +30,9 @@ export default function Tutor({ api, onDone }) {
       setSession(s);
       setProblem(s.problem);
       setWebcamOn(s.webcam_enabled);
-      setMessages(s.tutor_message ? [{ role: "tutor", text: s.tutor_message }] : []);
+      // after a reload the conversation so far comes back from the server
+      const history = (s.history || []).map(({ attempt, ...m }) => (attempt ? { ...m, pattern: attempt } : m));
+      setMessages(history.length ? history : s.tutor_message ? [{ role: "tutor", text: s.tutor_message }] : []);
       if (s.session_over) setOver("ended");
       shownAt.current = Date.now();
     });
@@ -48,11 +51,13 @@ export default function Tutor({ api, onDone }) {
   }, [remaining, session, over, api]);
 
   async function send(body, learnerBubble) {
-    if (act.busy || over) return;
+    if (inFlight.current || over) return false;
+    inFlight.current = true;
     const submittedAt = Date.now();
     if (learnerBubble) setMessages((m) => [...m, learnerBubble]);
     const res = await act.run(() => api.turn(session.session_id,
       { ...body, client_shown_at: shownAt.current, client_submitted_at: submittedAt }));
+    inFlight.current = false;
     if (!res) {
       if (learnerBubble) setMessages((m) => m.slice(0, -1));
       return false;

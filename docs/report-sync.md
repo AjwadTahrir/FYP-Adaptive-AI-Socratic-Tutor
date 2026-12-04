@@ -125,3 +125,11 @@ No schema changes. Design and behaviour notes for the report:
 - **Shared feature definition:** `ml/feature_spec.json` is read by both `frontend/src/webcam/features.js` and `ml/features.py`. Both are tested against the same fixture (`ml/parity_fixture.json`, synthetic frames with known head angles) and agree to 1e-9. The real-image matrix layout check is in `ml/check_parity.md`, with a table to record the result.
 - **Head pose convention:** R = Rz(roll)·Ry(yaw)·Rx(pitch); pitch = atan2(R21, R22), yaw = asin(−R20), roll = atan2(R10, R00), in degrees. The JS matrix is read as column-major (MediaPipe's default), and the browser logs a warning if a frame suggests otherwise.
 - **Consent wording:** the profile page and the information sheet draft now say that the estimate covers looking confused *or distracted* and how much of the time the face was in view (three numbers per 10 s), matching what is actually sent. Update the ethics text to match.
+
+## Improvements to steps 1-7
+
+No schema changes.
+
+- **Resume keeps the conversation:** `POST /sessions` on an unfinished session now also returns `history` (tutor and learner messages in order, attempt feedback recomputed, "Problem n of N" lines). Before, a reload showed only the last tutor message. No answer keys are included.
+- **One turn at a time per session:** a second turn sent while one is still being answered gets 409 "the previous message is still being answered", and the tutor screen no longer sends two turns on a double click. This stops duplicate turn numbers in the log. The guard is per server process, so run the backend with one worker (the default).
+- **Wider labelling check (FR7-7):** the reply verifier now also rejects phrasings such as "you seem confused", "you're having trouble with", "you haven't understood", "you misunderstood" and "your confusion". A rejected draft is regenerated once, then replaced by the fixed fallback, as before.

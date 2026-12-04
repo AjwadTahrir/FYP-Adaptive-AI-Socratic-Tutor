@@ -149,3 +149,19 @@ No schema changes.
   - In the report, the tutoring and test items now have more hidden test strings than before; update any table that lists them or their counts.
 - **Leak check without backticks (FR7-3):** in ask mode the verifier now also tests pattern-like words outside backticks (single words and pairs of neighbouring words, with surrounding punctuation stripped, only if they contain a regex metacharacter). A working pattern written as plain text is now caught. The learner's own patterns may still be quoted back.
 - **Check-in survives a reload:** `POST /sessions` (resume) now returns `checkin_due`, using the same rule as the turn response.
+
+## Frontend redesign: Klass
+
+No schema or API changes. The interface is now called **Klass** and follows `frontend/DESIGN_SYSTEM.md` (Sage & Linen palette, Newsreader / Geist / JetBrains Mono, Lucide icons). It is identical in all three conditions.
+
+- **New dependencies (frontend):** `lucide-react` 1.76.0 (icons), `@fontsource-variable/newsreader`, `@fontsource-variable/geist` and `@fontsource-variable/jetbrains-mono` 5.3.0 (fonts bundled with the site, so no font CDN is contacted).
+- **Unchanged behaviour:** all API calls and payloads, the study flow and stage routing, test items and scoring, the tutor turn logic (timestamps, double-send guard, resume, check-ins, skip, end, timer), webcam handling, researcher roles and every admin action.
+- **Participant-facing wording that is new** (check against the ethics application if it quotes screens):
+  - Browser tab and top bar: "Klass" (was "Regex Tutor Study"). The study title on the entry page is unchanged.
+  - Entry page: "Start the study" and a four-step outline drawn from the information sheet (a short test; work through problems with the tutor, about 25 minutes; another short test and a questionnaire; one more short test 7 days later).
+  - Joining: a step indicator (Information, About you, Your code); "Please read this before you decide to take part."; "Answer every question to continue."; the webcam question is marked "Optional"; a Copy button next to the participant code.
+  - Tests: "Test 1 of 3" (2, 3) above the title; a progress bar ("n of 8 answered"); "You will not see your score. Answers are saved in this browser until you submit."
+  - Questionnaire: a progress bar; the open questions are marked "Optional".
+  - Withdrawal: the deleted data is listed as four items (test answers; tutoring session and messages; questionnaire answers; webcam estimates); a "Keep taking part" link.
+  - Tutor: the learner's hint, skip and check-in turns are shown as short notes; the timer turns amber in the last two minutes.
+- **Accessibility adjustments to the spec palette** are listed in `DESIGN_SYSTEM.md` (darker secondary text, primary button fill, warning text and input borders, to meet WCAG AA).

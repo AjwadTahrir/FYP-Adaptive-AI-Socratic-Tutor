@@ -1,0 +1,7 @@
+/* Klass styles, in cascade order. */
+@import "./tokens.css";
+@import "./base.css";
+@import "./components.css";
+@import "./learner.css";
+@import "./workspace.css";
+@import "./admin.css";

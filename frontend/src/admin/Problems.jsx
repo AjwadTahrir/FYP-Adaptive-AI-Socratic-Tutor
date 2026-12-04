@@ -2,7 +2,8 @@
 // solution must pass its own test strings, and predict items get their answer key
 // computed from the pattern. Deleting is a soft delete (the problem turns inactive).
 import { useEffect, useState } from "react";
-import { ErrorBox, Loading, useAction } from "../ui.jsx";
+import { ArrowLeft, Plus, Trash2 } from "lucide-react";
+import { Button, Check, Confirm, Empty, ErrorBox, Field, Loading, Notice, PageHead, Tag, useAction } from "../ui.jsx";
 
 const EMPTY = {
   key: "", kind: "tutor", form: null, item_no: null, item_type: null, topic: "", title: "", prompt: "",
@@ -25,58 +26,53 @@ export default function Problems({ api }) {
                    onClose={(changed) => { setEditing(null); if (changed) refresh(); }} />;
   }
 
+  const newItem = () => setEditing({ ...EMPTY, kind, ...(kind === "test" ? { form: "A", item_no: 1, item_type: "write" } : {}) });
   return (
-    <div className="page wide">
-      <div className="card">
-        <div className="row">
-          <h1 style={{ margin: 0 }}>Problems</h1>
-          <span className="spacer" />
-          <div className="segmented" role="group" aria-label="Problem kind">
-            <button className={kind === "tutor" ? "on" : ""} aria-pressed={kind === "tutor"} onClick={() => setKind("tutor")}>Tutoring</button>
-            <button className={kind === "test" ? "on" : ""} aria-pressed={kind === "test"} onClick={() => setKind("test")}>Test items</button>
-          </div>
-          <button className="primary" onClick={() => setEditing({ ...EMPTY, kind, ...(kind === "test" ? { form: "A", item_no: 1, item_type: "write" } : {}) })}>
-            New
-          </button>
+    <>
+      <PageHead title="Problems" lead={kind === "tutor"
+        ? "Tutoring problems are given in sort order, the same order in all three conditions. Editing them during data collection changes the study: freeze the set before the first participant."
+        : "Test forms A, B and C are rotated across pre-, post- and delayed tests. Keep the forms parallel."}>
+        <div className="segmented" role="group" aria-label="Problem kind">
+          <button type="button" aria-pressed={kind === "tutor"} onClick={() => setKind("tutor")}>Tutoring</button>
+          <button type="button" aria-pressed={kind === "test"} onClick={() => setKind("test")}>Test items</button>
         </div>
-        <p className="small muted">
-          {kind === "tutor"
-            ? "Tutoring problems are given in sort order, the same order in all three conditions. Editing them during data collection changes the study: freeze the set before the first participant."
-            : "Test forms A, B and C are rotated across pre-, post- and delayed tests. Keep the forms parallel."}
-        </p>
-        <ErrorBox error={load.error} />
-        {!list && !load.error && <Loading />}
-        {list && (
+        <Button variant="primary" icon={Plus} onClick={newItem}>{kind === "tutor" ? "New problem" : "New test item"}</Button>
+      </PageHead>
+      <ErrorBox error={load.error} />
+      <section className="panel">
+        {!list && !load.error && <div className="panel-body"><Loading /></div>}
+        {list && !list.length && <Empty title="No problems yet">Create the first one with the button above.</Empty>}
+        {list && list.length > 0 && (
           <div className="table-wrap">
-            <table>
+            <table className="table">
               <thead>
                 <tr>
                   {kind === "test" ? <><th scope="col">Form</th><th scope="col" className="num">No.</th><th scope="col">Type</th></>
                     : <th scope="col" className="num">Order</th>}
                   <th scope="col">Key</th><th scope="col">Title / prompt</th><th scope="col">Topic</th>
-                  <th scope="col" className="num">Diff.</th><th scope="col">Status</th><th scope="col"><span className="sr-only">Edit</span></th>
+                  <th scope="col" className="num">Difficulty</th><th scope="col">Status</th><th scope="col"><span className="sr-only">Edit</span></th>
                 </tr>
               </thead>
               <tbody>
                 {list.map((p) => (
-                  <tr key={p.problem_id} className={p.active ? "" : "inactive"}>
+                  <tr key={p.problem_id} className={`is-clickable ${p.active ? "" : "is-muted"}`} onClick={() => setEditing(p)}>
                     {kind === "test" ? <><td>{p.form}</td><td className="num">{p.item_no}</td><td>{p.item_type}</td></>
                       : <td className="num">{p.sort_order}</td>}
-                    <td className="mono">{p.key}</td>
-                    <td className="clip">{p.title || p.prompt}</td>
+                    <td><span className="mono">{p.key}</span></td>
+                    <td className="clip" title={p.title || p.prompt}>{p.title || p.prompt}</td>
                     <td>{p.topic}</td>
                     <td className="num">{p.difficulty}</td>
-                    <td>{p.active ? "active" : "inactive"}</td>
-                    <td><button className="link" onClick={() => setEditing(p)}>Edit</button></td>
+                    <td>{p.active ? <Tag tone="success">Active</Tag> : <Tag>Inactive</Tag>}</td>
+                    <td className="num"><button type="button" className="link-btn" onClick={(e) => { e.stopPropagation(); setEditing(p); }}
+                                                aria-label={`Edit ${p.key}`}>Edit</button></td>
                   </tr>
                 ))}
-                {!list.length && <tr><td colSpan={8} className="muted">None yet.</td></tr>}
               </tbody>
             </table>
           </div>
         )}
-      </div>
-    </div>
+      </section>
+    </>
   );
 }
 
@@ -127,97 +123,109 @@ function Editor({ api, initial, onClose }) {
   }
 
   return (
-    <div className="page">
-      <form className="card" onSubmit={submit}>
-        <div className="row">
-          <h1 style={{ margin: 0 }}>{isNew ? "New problem" : `Edit ${p.key}`}</h1>
-          <span className="spacer" />
-          <button type="button" onClick={() => onClose(true)}>Back to list</button>
-        </div>
-
-        <div className="grid2">
-          <label className="field"><span>Key (unique)</span>
-            <input type="text" className="mono" value={p.key} onChange={(e) => set("key", e.target.value)} required maxLength={32} /></label>
-          <label className="field"><span>Topic</span>
-            <input type="text" value={p.topic} onChange={(e) => set("topic", e.target.value)} required maxLength={64} /></label>
-        </div>
-
-        {isTest ? (
-          <div className="grid3">
-            <label className="field"><span>Form</span>
-              <select value={p.form || "A"} onChange={(e) => set("form", e.target.value)}>
-                {["A", "B", "C"].map((f) => <option key={f}>{f}</option>)}</select></label>
-            <label className="field"><span>Item number</span>
-              <input type="number" min={1} value={p.item_no ?? 1} onChange={(e) => set("item_no", e.target.value)} required /></label>
-            <label className="field"><span>Item type</span>
-              <select value={p.item_type || "write"} onChange={(e) => set("item_type", e.target.value)}>
-                <option value="write">write a pattern</option><option value="predict">predict matches</option></select></label>
+    <>
+      <div><Button variant="ghost" size="sm" icon={ArrowLeft} onClick={() => onClose(true)}>Back to list</Button></div>
+      <PageHead title={isNew ? (isTest ? "New test item" : "New problem") : `Edit ${p.key}`}
+                lead={isNew ? "Saving checks that the reference solution passes its own test strings." : undefined}>
+        {!isNew && (p.active ? <Tag tone="success">Active</Tag> : <Tag>Inactive</Tag>)}
+      </PageHead>
+      <form className="panel" onSubmit={submit}>
+        <div className="panel-body stack-lg">
+          <div className="grid2">
+            <Field label="Key" hint="Unique, for example P13.">
+              {(a) => <input {...a} type="text" className="input code" value={p.key} onChange={(e) => set("key", e.target.value)} required maxLength={32} />}
+            </Field>
+            <Field label="Topic">
+              {(a) => <input {...a} type="text" className="input" value={p.topic} onChange={(e) => set("topic", e.target.value)} required maxLength={64} />}
+            </Field>
           </div>
-        ) : (
-          <label className="field"><span>Title (shown to the learner)</span>
-            <input type="text" value={p.title} onChange={(e) => set("title", e.target.value)} maxLength={128} /></label>
-        )}
 
-        <label className="field"><span>Prompt</span>
-          <textarea rows={3} value={p.prompt} onChange={(e) => set("prompt", e.target.value)} required maxLength={2000} /></label>
+          {isTest ? (
+            <div className="grid3">
+              <Field label="Form">
+                {(a) => <select {...a} className="select" value={p.form || "A"} onChange={(e) => set("form", e.target.value)}>
+                  {["A", "B", "C"].map((f) => <option key={f}>{f}</option>)}</select>}
+              </Field>
+              <Field label="Item number">
+                {(a) => <input {...a} type="number" className="input" min={1} value={p.item_no ?? 1} onChange={(e) => set("item_no", e.target.value)} required />}
+              </Field>
+              <Field label="Item type">
+                {(a) => <select {...a} className="select" value={p.item_type || "write"} onChange={(e) => set("item_type", e.target.value)}>
+                  <option value="write">write a pattern</option><option value="predict">predict matches</option></select>}
+              </Field>
+            </div>
+          ) : (
+            <Field label="Title" hint="Shown to the learner.">
+              {(a) => <input {...a} type="text" className="input" value={p.title} onChange={(e) => set("title", e.target.value)} maxLength={128} />}
+            </Field>
+          )}
 
-        <label className="field"><span>{isPredict ? "Pattern the learner reads" : "Reference solution"}</span>
-          <input type="text" className="mono" value={p.reference_solution} onChange={(e) => set("reference_solution", e.target.value)}
-                 required maxLength={256} spellCheck={false} autoComplete="off" /></label>
+          <Field label="Prompt">
+            {(a) => <textarea {...a} className="textarea" rows={3} value={p.prompt} onChange={(e) => set("prompt", e.target.value)} required maxLength={2000} />}
+          </Field>
 
-        {isPredict ? (
-          <>
-            <label className="field"><span>Options (one string per line; the learner ticks those the pattern matches)</span>
-              <textarea rows={5} className="mono" value={optionsText} onChange={(e) => setOptionsText(e.target.value)} /></label>
-            {saved?.key_matches && (
-              <p className="small">Answer key (computed): {saved.key_matches.length
-                ? saved.key_matches.map((k) => <code key={k} style={{ marginRight: 6 }}>"{k}"</code>) : "no option matches"}</p>
-            )}
-          </>
-        ) : (
-          <fieldset className="field">
-            <legend>Test strings (checked with re.search; include strings that should match and ones that should not)</legend>
-            {p.tests.map((t, i) => (
-              <div className="row test-row" key={i}>
-                <input type="text" className="mono" value={t.text} aria-label={`Test string ${i + 1}`}
-                       onChange={(e) => setTest(i, "text", e.target.value)} spellCheck={false} autoComplete="off" />
-                <label className="choice inline">
-                  <input type="checkbox" checked={t.match} onChange={(e) => setTest(i, "match", e.target.checked)} />
-                  <span>should match</span>
-                </label>
-                <button type="button" className="link small" onClick={() => setP((x) => ({ ...x, tests: x.tests.filter((_, j) => j !== i) }))}>Remove</button>
+          <Field label={isPredict ? "Pattern the learner reads" : "Reference solution"}>
+            {(a) => <input {...a} type="text" className="input code" value={p.reference_solution} onChange={(e) => set("reference_solution", e.target.value)}
+                           required maxLength={256} spellCheck={false} autoComplete="off" />}
+          </Field>
+
+          {isPredict ? (
+            <div className="stack-sm">
+              <Field label="Options" hint="One string per line; the learner ticks those the pattern matches.">
+                {(a) => <textarea {...a} rows={5} className="textarea code" value={optionsText} onChange={(e) => setOptionsText(e.target.value)} />}
+              </Field>
+              {saved?.key_matches && (
+                <p className="small">Answer key (computed): {saved.key_matches.length
+                  ? saved.key_matches.map((k) => <code key={k} style={{ marginRight: 6 }}>"{k}"</code>) : "no option matches"}</p>
+              )}
+            </div>
+          ) : (
+            <fieldset className="group">
+              <legend>Test strings</legend>
+              <p className="field-hint" style={{ marginTop: -8 }}>Checked with <code>re.search</code>. Include strings that should match and strings that should not.</p>
+              <div className="stack-sm">
+                {p.tests.map((t, i) => (
+                  <div className="test-row" key={i}>
+                    <input type="text" className="input code input-sm" value={t.text} aria-label={`Test string ${i + 1}`}
+                           onChange={(e) => setTest(i, "text", e.target.value)} spellCheck={false} autoComplete="off" />
+                    <Check className="choice-inline" label="should match" checked={t.match} onChange={(e) => setTest(i, "match", e.target.checked)} />
+                    <Button size="sm" variant="ghost" icon={Trash2} aria-label={`Remove test string ${i + 1}`}
+                            onClick={() => setP((x) => ({ ...x, tests: x.tests.filter((_, j) => j !== i) }))} />
+                  </div>
+                ))}
               </div>
-            ))}
-            <button type="button" className="small" onClick={() => setP((x) => ({ ...x, tests: [...x.tests, { text: "", match: false }] }))}>Add test string</button>
-          </fieldset>
-        )}
+              <div><Button size="sm" icon={Plus} onClick={() => setP((x) => ({ ...x, tests: [...x.tests, { text: "", match: false }] }))}>Add test string</Button></div>
+            </fieldset>
+          )}
 
-        {!isTest && (
-          <label className="field"><span>Hints (one per line, in order; given as context to the tutor)</span>
-            <textarea rows={3} value={hintsText} onChange={(e) => setHintsText(e.target.value)} /></label>
-        )}
+          {!isTest && (
+            <Field label="Hints" hint="One per line, in order; given as context to the tutor.">
+              {(a) => <textarea {...a} className="textarea" rows={3} value={hintsText} onChange={(e) => setHintsText(e.target.value)} />}
+            </Field>
+          )}
 
-        <div className="grid3">
-          <label className="field"><span>Difficulty (1–5)</span>
-            <input type="number" min={1} max={5} value={p.difficulty} onChange={(e) => set("difficulty", e.target.value)} /></label>
-          {!isTest && <label className="field"><span>Sort order</span>
-            <input type="number" value={p.sort_order} onChange={(e) => set("sort_order", e.target.value)} /></label>}
-          <label className="choice" style={{ alignSelf: "end" }}>
-            <input type="checkbox" checked={p.active} onChange={(e) => set("active", e.target.checked)} /><span>Active</span></label>
+          <div className="grid3" style={{ alignItems: "end" }}>
+            <Field label="Difficulty" tag="1 (easy) to 5">
+              {(a) => <input {...a} type="number" className="input" min={1} max={5} value={p.difficulty} onChange={(e) => set("difficulty", e.target.value)} />}
+            </Field>
+            {!isTest && <Field label="Sort order">
+              {(a) => <input {...a} type="number" className="input" value={p.sort_order} onChange={(e) => set("sort_order", e.target.value)} />}
+            </Field>}
+            <Check label="Active" checked={p.active} onChange={(e) => set("active", e.target.checked)} className="choice" />
+          </div>
         </div>
-
-        <ErrorBox error={save.error} />
-        {saved && savedMsg && <div className="notice ok">{savedMsg}</div>}
-        <div className="row">
-          <button className="primary" disabled={save.busy}>{save.busy ? "Checking..." : "Save"}</button>
-          <span className="spacer" />
-          {!isNew && p.active && (confirmOff ? (
-            <span className="row small">Make this problem inactive?
-              <button type="button" onClick={deactivate}>Yes</button>
-              <button type="button" onClick={() => setConfirmOff(false)}>No</button></span>
-          ) : <button type="button" className="link small" onClick={() => setConfirmOff(true)}>Deactivate</button>)}
+        <div className="panel-foot" style={{ flexDirection: "column", alignItems: "stretch" }}>
+          <ErrorBox error={save.error} title="Not saved" />
+          {saved && savedMsg && <Notice tone="success" role="status">{savedMsg}</Notice>}
+          <div className="row">
+            <Button type="submit" variant="primary" busy={save.busy} busyText="Checking">Save</Button>
+            <span className="spacer" />
+            {!isNew && p.active && (confirmOff ? (
+              <Confirm text="Make this problem inactive?" confirmLabel="Deactivate" onConfirm={deactivate} onCancel={() => setConfirmOff(false)} danger />
+            ) : <Button variant="ghost" size="sm" onClick={() => setConfirmOff(true)}>Deactivate</Button>)}
+          </div>
         </div>
       </form>
-    </div>
+    </>
   );
 }

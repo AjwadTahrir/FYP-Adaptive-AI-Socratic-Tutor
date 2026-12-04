@@ -51,33 +51,33 @@ export default function ParityCheck() {
   }
 
   return (
-    <div className="page wide">
-      <div className="card">
+    <div className="page"><div className="container">
+      <div className="panel"><div className="panel-body stack">
         <h1>Webcam parity check (dev only)</h1>
         <p className="small muted">
           The image is processed in this browser only. Run <code>python ml/parity_image.py your.jpg</code> on the same
           image and paste its output below. Pose should agree within 1°, blendshapes within 0.02.
         </p>
-        <label className="field"><span>Image with one face</span>
+        <label className="field"><span className="field-label">Image with one face</span>
           <input type="file" accept="image/*" onChange={(e) => e.target.files[0] && run(e.target.files[0])} /></label>
         {error && <div className="notice error">{error}</div>}
         {js && (
           <>
             <p>Detected matrix layout: <strong>{js.detected_layout || "unclear"}</strong> (spec: {js.spec_layout})
-              {js.detected_layout && js.detected_layout !== js.spec_layout && <span className="notice warn"> Mismatch: fix matrix_layout_js in ml/feature_spec.json.</span>}</p>
+              {js.detected_layout && js.detected_layout !== js.spec_layout && <span className="notice warning"> Mismatch: fix matrix_layout_js in ml/feature_spec.json.</span>}</p>
             <details><summary>Browser output (JSON)</summary><pre className="mono small">{JSON.stringify(js, null, 1)}</pre></details>
           </>
         )}
-        <label className="field"><span>Python output (paste)</span>
-          <textarea className="mono" rows={5} value={py} onChange={(e) => setPy(e.target.value)} /></label>
+        <label className="field"><span className="field-label">Python output (paste)</span>
+          <textarea className="textarea code" rows={5} value={py} onChange={(e) => setPy(e.target.value)} /></label>
         {comparison?.parseError && <div className="notice error">Could not read the Python output: {comparison.parseError}</div>}
         {comparison?.rows && (
           <>
-            <div className={`notice ${comparison.ok ? "ok" : "error"}`}>
+            <div className={`notice ${comparison.ok ? "success" : "error"}`}>
               {comparison.ok ? "Browser and Python agree." : "Browser and Python differ: see the rows marked ✗."}
             </div>
             <div className="table-wrap">
-              <table>
+              <table className="table">
                 <thead><tr><th scope="col">Value</th><th scope="col" className="num">Browser</th><th scope="col" className="num">Python</th>
                   <th scope="col" className="num">Difference</th><th scope="col">OK</th></tr></thead>
                 <tbody>
@@ -90,7 +90,7 @@ export default function ParityCheck() {
             </div>
           </>
         )}
-      </div>
-    </div>
+      </div></div>
+    </div></div>
   );
 }

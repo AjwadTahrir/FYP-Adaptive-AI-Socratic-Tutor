@@ -2,10 +2,11 @@
 // collaborator only the decision review. The login token lives in sessionStorage,
 // so it is gone when the tab closes.
 import { useMemo, useState } from "react";
+import { ClipboardCheck, FileCode2, LayoutDashboard, LogIn, LogOut, SlidersHorizontal } from "lucide-react";
 import { adminApi } from "../lib/api.js";
 import { go } from "../lib/router.js";
 import { store } from "../lib/store.js";
-import { ErrorBox, Redirect, useAction } from "../ui.jsx";
+import { Button, ErrorBox, Field, Redirect, Tag, useAction, Wordmark } from "../ui.jsx";
 import Overview from "./Overview.jsx";
 import Policies from "./Policies.jsx";
 import Problems from "./Problems.jsx";
@@ -14,10 +15,10 @@ import Review from "./Review.jsx";
 const AUTH_KEY = "regex-tutor-admin";
 
 const PAGES = [
-  { path: "/admin/overview", label: "Overview", Page: Overview, roles: ["researcher"] },
-  { path: "/admin/problems", label: "Problems", Page: Problems, roles: ["researcher"] },
-  { path: "/admin/policies", label: "Policies", Page: Policies, roles: ["researcher"] },
-  { path: "/admin/review", label: "Decision review", Page: Review, roles: ["researcher", "collaborator"] },
+  { path: "/admin/overview", label: "Overview", icon: LayoutDashboard, Page: Overview, roles: ["researcher"] },
+  { path: "/admin/problems", label: "Problems", icon: FileCode2, Page: Problems, roles: ["researcher"] },
+  { path: "/admin/policies", label: "Policies", icon: SlidersHorizontal, Page: Policies, roles: ["researcher"] },
+  { path: "/admin/review", label: "Decision review", icon: ClipboardCheck, Page: Review, roles: ["researcher", "collaborator"] },
 ];
 
 export default function Admin({ path }) {
@@ -45,18 +46,31 @@ export default function Admin({ path }) {
   if (!page) return <Redirect to={allowed[0].path} />;
 
   return (
-    <>
-      <nav className="tabs page wide" aria-label="Researcher screens">
-        {allowed.map((p) => (
-          <a key={p.path} href={`#${p.path}`} className={p.path === path ? "on" : ""}
-             aria-current={p.path === path ? "page" : undefined}>{p.label}</a>
-        ))}
-        <span className="spacer" />
-        <span className="small muted">{auth.email} ({auth.role})</span>
-        <button className="link small" onClick={logout}>Log out</button>
-      </nav>
-      <page.Page api={api} role={auth.role} />
-    </>
+    <div className="admin">
+      <a className="skip-link" href="#admin-main">Skip to content</a>
+      <aside className="admin-side">
+        <Wordmark href={`#${allowed[0].path}`} sub="Research" />
+        <nav className="admin-nav" aria-label="Researcher screens">
+          {allowed.map((p) => (
+            <a key={p.path} href={`#${p.path}`} aria-current={p.path === path ? "page" : undefined}>
+              <p.icon aria-hidden="true" />{p.label}
+            </a>
+          ))}
+        </nav>
+        <div className="admin-user">
+          <div className="who">
+            <div className="email" title={auth.email}>{auth.email}</div>
+            <div style={{ marginTop: 4 }}><Tag>{auth.role}</Tag></div>
+          </div>
+          <Button size="sm" variant="ghost" icon={LogOut} onClick={logout}>Log out</Button>
+        </div>
+      </aside>
+      <main className="admin-main" id="admin-main">
+        <div className="wrap">
+          <page.Page api={api} role={auth.role} />
+        </div>
+      </main>
+    </div>
   );
 }
 
@@ -72,22 +86,27 @@ function Login({ onLogin }) {
   }
 
   return (
-    <div className="page">
-      <form className="card" onSubmit={submit}>
-        <h1>Researcher login</h1>
-        <p className="muted small">For the research team only. Participants do not need an account.</p>
-        <label className="field">
-          <span>Email</span>
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" required />
-        </label>
-        <label className="field">
-          <span>Password</span>
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)}
-                 autoComplete="current-password" required />
-        </label>
-        <ErrorBox error={error} />
-        <button className="primary" disabled={busy}>{busy ? "Logging in..." : "Log in"}</button>
-      </form>
-    </div>
+    <main className="login">
+      <div className="login-card">
+        <Wordmark href="#/admin" sub="Research" />
+        <form className="panel" onSubmit={submit}>
+          <div className="panel-body stack">
+            <div>
+              <h1 style={{ fontSize: "1.625rem" }}>Researcher login</h1>
+              <p className="muted small" style={{ marginTop: 6 }}>For the research team only. Participants do not need an account.</p>
+            </div>
+            <Field label="Email">
+              {(a) => <input {...a} type="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" required />}
+            </Field>
+            <Field label="Password">
+              {(a) => <input {...a} type="password" className="input" value={password} onChange={(e) => setPassword(e.target.value)}
+                             autoComplete="current-password" required />}
+            </Field>
+            <ErrorBox error={error} />
+            <Button type="submit" variant="primary" block icon={LogIn} busy={busy} busyText="Logging in">Log in</Button>
+          </div>
+        </form>
+      </div>
+    </main>
   );
 }

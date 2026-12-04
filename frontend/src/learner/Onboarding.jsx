@@ -1,15 +1,24 @@
 // Screens 1-4: join with the study code, information and consent, profile and
 // webcam choice, then show the participant code.
 import { useEffect, useState } from "react";
+import { ArrowLeft, KeyRound } from "lucide-react";
 import { publicApi } from "../lib/api.js";
 import { go } from "../lib/router.js";
 import { store } from "../lib/store.js";
-import { ErrorBox, Redirect, useAction } from "../ui.jsx";
+import { Button, Check, CodeDisplay, ErrorBox, Field, Notice, Option, PageHead, Redirect, useAction } from "../ui.jsx";
 import { CONSENT_STATEMENTS, INFO_SHEET, LEARNING_PREFERENCE, PRIOR_EXPERIENCE, STUDY_TITLE } from "./studyText.js";
 
 const DRAFT = "join-draft";
 const draft = () => store.get(DRAFT) || {};
 const saveDraft = (patch) => store.set(DRAFT, { ...draft(), ...patch });
+
+// What taking part involves, in order (from the information sheet).
+const PLAN = [
+  ["A short test", "Session 1"],
+  ["Work through problems with the tutor", "About 25 minutes"],
+  ["Another short test and a questionnaire", "Session 1"],
+  ["One more short test", "7 days later"],
+];
 
 export function Join() {
   const [code, setCode] = useState(draft().study_code || "");
@@ -23,27 +32,52 @@ export function Join() {
   }
 
   return (
-    <div className="page">
-      <div className="card">
-        <h1>{STUDY_TITLE}</h1>
-        <p>Enter the study code you were given to begin.</p>
-        <form onSubmit={submit}>
-          <label className="field">
-            <span>Study code</span>
-            <input type="text" value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" required />
-          </label>
-          <ErrorBox error={error} />
-          <button className="primary" disabled={busy || !code.trim()}>Continue</button>
-        </form>
+    <div className="container entry-hero">
+      <div>
+        <h1 className="entry-title">{STUDY_TITLE}</h1>
+        <p className="entry-lead">{INFO_SHEET[0].body.split(". ")[0]}.</p>
+        <ol className="plan" aria-label="What taking part involves">
+          {PLAN.map(([what, when]) => (
+            <li key={what}><span className="plan-what">{what}</span><span className="plan-when">{when}</span></li>
+          ))}
+        </ol>
       </div>
-      <div className="card">
-        <p className="small muted">
+
+      <div className="entry-side">
+        <form className="panel" onSubmit={submit}>
+          <div className="panel-body">
+            <div>
+              <h2 className="section-title">Start the study</h2>
+              <p className="muted small" style={{ marginTop: 6 }}>Enter the study code you were given to begin.</p>
+            </div>
+            <Field label="Study code">
+              {(a) => <input {...a} type="text" className="input" value={code} onChange={(e) => setCode(e.target.value)}
+                             autoComplete="off" autoCapitalize="characters" spellCheck={false} required />}
+            </Field>
+            <ErrorBox error={error} />
+            <Button type="submit" variant="primary" block disabled={!code.trim()} busy={busy} busyText="Checking">Continue</Button>
+          </div>
+        </form>
+        <p className="entry-foot">
           Already taking part?{" "}
-          {existing ? <a href="#/study">Continue as {existing}</a> : <a href="#/return">Enter your participant code</a>}
+          {existing ? <a href="#/study">Continue as <span className="mono">{existing}</span></a> : <a href="#/return">Enter your participant code</a>}
           {existing && <> or <a href="#/return">use a different code</a></>}.
         </p>
       </div>
     </div>
+  );
+}
+
+function Stepper({ now }) {
+  const steps = ["Information", "About you", "Your code"];
+  return (
+    <ol className="stepper" aria-label="Joining the study">
+      {steps.map((s, i) => (
+        <li key={s} className={i < now ? "is-done" : i === now ? "is-now" : ""} aria-current={i === now ? "step" : undefined}>
+          <span className="n" aria-hidden="true">{i + 1}</span>{s}
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -52,32 +86,37 @@ export function Consent() {
   if (!draft().study_code) return <Redirect to="/" />;
   const all = ticks.every(Boolean);
   return (
-    <div className="page">
-      <div className="card">
-        <h1>Information and consent</h1>
+    <div className="page"><div className="measure" style={{ maxWidth: 860 }}>
+      <Stepper now={0} />
+      <PageHead title="Information and consent" lead="Please read this before you decide to take part." />
+      <div className="panel"><div className="panel-body doc">
         {INFO_SHEET.map((s) => (
           <section key={s.heading}>
             <h2>{s.heading}</h2>
             <p>{s.body}</p>
           </section>
         ))}
-        <h2>Consent</h2>
-        {CONSENT_STATEMENTS.map((t, i) => (
-          <label className="choice" key={i}>
-            <input type="checkbox" checked={ticks[i]}
-              onChange={(e) => setTicks(ticks.map((v, j) => (j === i ? e.target.checked : v)))} />
-            <span>{t}</span>
-          </label>
-        ))}
-        <div className="row" style={{ marginTop: 12 }}>
-          <button onClick={() => go("/")}>Back</button>
-          <button className="primary" disabled={!all} onClick={() => { saveDraft({ consent: true }); go("/profile"); }}>
-            I agree, continue
-          </button>
+      </div></div>
+
+      <div className="panel">
+        <div className="panel-body stack">
+          <h2 className="section-title">Consent</h2>
+          <div className="option-list">
+            {CONSENT_STATEMENTS.map((t, i) => (
+              <Option key={i} type="checkbox" label={t} checked={ticks[i]}
+                      onChange={(e) => setTicks(ticks.map((v, j) => (j === i ? e.target.checked : v)))} />
+            ))}
+          </div>
+          <div className="form-actions">
+            <Button icon={ArrowLeft} onClick={() => go("/")}>Back</Button>
+            <Button variant="primary" disabled={!all} onClick={() => { saveDraft({ consent: true }); go("/profile"); }}>
+              I agree, continue
+            </Button>
+            {!all && <span className="hint">Tick every statement to continue. If you do not agree, simply close this page.</span>}
+          </div>
         </div>
-        {!all && <p className="small muted" style={{ marginTop: 8 }}>Tick every statement to continue. If you do not agree, simply close this page.</p>}
       </div>
-    </div>
+    </div></div>
   );
 }
 
@@ -104,58 +143,58 @@ export function Profile() {
   }
 
   return (
-    <div className="page">
-      <form className="card" onSubmit={submit}>
-        <h1>About you</h1>
-        <p className="muted">This helps the tutor pitch its explanations. It is not linked to your name.</p>
-        <label className="field">
-          <span>Year of study</span>
-          <select value={year} onChange={(e) => setYear(e.target.value)} required>
-            <option value="">Choose...</option>
-            {[1, 2, 3, 4, 5].map((y) => <option key={y} value={y}>{y === 5 ? "5 or above" : `Year ${y}`}</option>)}
-          </select>
-        </label>
-        <fieldset className="field" style={{ border: "none", padding: 0, margin: "0 0 14px" }}>
-          <legend style={{ fontWeight: 600 }}>Experience with regular expressions</legend>
-          {PRIOR_EXPERIENCE.map((o) => (
-            <label className="choice" key={o.value}>
-              <input type="radio" name="prior" checked={prior === o.value} onChange={() => setPrior(o.value)} />
-              <span>{o.label}</span>
-            </label>
-          ))}
-        </fieldset>
-        <fieldset className="field" style={{ border: "none", padding: 0, margin: "0 0 14px" }}>
-          <legend style={{ fontWeight: 600 }}>How do you prefer to learn?</legend>
-          {LEARNING_PREFERENCE.map((o) => (
-            <label className="choice" key={o.value}>
-              <input type="radio" name="pref" checked={pref === o.value} onChange={() => setPref(o.value)} />
-              <span>{o.label}</span>
-            </label>
-          ))}
-        </fieldset>
-        <fieldset className="field" style={{ border: "none", padding: 0, margin: "0 0 14px" }}>
-          <legend style={{ fontWeight: 600 }}>Webcam (optional)</legend>
-          <p className="small muted">
-            The webcam would only be used inside your browser. Every 10 seconds it estimates how likely you look confused
-            or distracted, and how much of the time your face was in view; only those three numbers are sent. No video or
-            images leave your computer, and you can switch it off at any time.
-          </p>
-          <label className="choice">
-            <input type="radio" name="webcam" checked={webcam === true} onChange={() => setWebcam(true)} />
-            <span>Yes, I allow the webcam</span>
-          </label>
-          <label className="choice">
-            <input type="radio" name="webcam" checked={webcam === false} onChange={() => setWebcam(false)} />
-            <span>No webcam</span>
-          </label>
-        </fieldset>
-        <ErrorBox error={error} />
-        <div className="row">
-          <button type="button" onClick={() => go("/consent")}>Back</button>
-          <button className="primary" disabled={!ready || busy}>{busy ? "Saving..." : "Continue"}</button>
+    <div className="page"><div className="measure">
+      <Stepper now={1} />
+      <PageHead title="About you" lead="This helps the tutor pitch its explanations. It is not linked to your name." />
+      <form className="panel" onSubmit={submit}>
+        <div className="panel-body stack-lg">
+          <Field label="Year of study" className="year-field">
+            {(a) => (
+              <select {...a} className="select" value={year} onChange={(e) => setYear(e.target.value)} required style={{ maxWidth: 260 }}>
+                <option value="">Choose...</option>
+                {[1, 2, 3, 4, 5].map((y) => <option key={y} value={y}>{y === 5 ? "5 or above" : `Year ${y}`}</option>)}
+              </select>
+            )}
+          </Field>
+          <fieldset className="group">
+            <legend>Experience with regular expressions</legend>
+            <div className="option-list">
+              {PRIOR_EXPERIENCE.map((o) => (
+                <Option key={o.value} name="prior" label={o.label} checked={prior === o.value} onChange={() => setPrior(o.value)} />
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className="group">
+            <legend>How do you prefer to learn?</legend>
+            <div className="option-list">
+              {LEARNING_PREFERENCE.map((o) => (
+                <Option key={o.value} name="pref" label={o.label} checked={pref === o.value} onChange={() => setPref(o.value)} />
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className="group">
+            <legend>Webcam <span className="field-tag">Optional</span></legend>
+            <Notice tone="neutral">
+              The webcam would only be used inside your browser. Every 10 seconds it estimates how likely you look confused
+              or distracted, and how much of the time your face was in view; only those three numbers are sent. No video or
+              images leave your computer, and you can switch it off at any time.
+            </Notice>
+            <div className="grid2">
+              <Option name="webcam" label="Yes, I allow the webcam" checked={webcam === true} onChange={() => setWebcam(true)} />
+              <Option name="webcam" label="No webcam" checked={webcam === false} onChange={() => setWebcam(false)} />
+            </div>
+          </fieldset>
+          <div className="stack">
+            <ErrorBox error={error} />
+            <div className="form-actions">
+              <Button icon={ArrowLeft} onClick={() => go("/consent")}>Back</Button>
+              <Button type="submit" variant="primary" disabled={!ready} busy={busy} busyText="Saving">Continue</Button>
+              {!ready && <span className="hint">Answer every question to continue.</span>}
+            </div>
+          </div>
         </div>
       </form>
-    </div>
+    </div></div>
   );
 }
 
@@ -165,18 +204,18 @@ export function ShowCode() {
   useEffect(() => { store.remove(DRAFT); }, []);
   if (!code) return <Redirect to="/" />;
   return (
-    <div className="page">
-      <div className="card">
-        <h1>Your participant code</h1>
-        <p>Write this code down or take a screenshot. You need it to take the second test in 7 days, and to withdraw your data.</p>
-        <div className="code-badge" aria-label={`Participant code ${code.split("").join(" ")}`}>{code}</div>
-        <label className="choice">
-          <input type="checkbox" checked={saved} onChange={(e) => setSaved(e.target.checked)} />
-          <span>I have written down my code</span>
-        </label>
-        <button className="primary" disabled={!saved} onClick={() => go("/study")}>Start the first test</button>
-      </div>
-    </div>
+    <div className="page"><div className="measure">
+      <Stepper now={2} />
+      <PageHead title="Your participant code"
+                lead="Write this code down or take a screenshot. You need it to take the second test in 7 days, and to withdraw your data." />
+      <div className="panel"><div className="panel-body stack">
+        <div><CodeDisplay code={code} /></div>
+        <Check label="I have written down my code" checked={saved} onChange={(e) => setSaved(e.target.checked)} />
+        <div className="form-actions">
+          <Button variant="primary" disabled={!saved} onClick={() => go("/study")}>Start the first test</Button>
+        </div>
+      </div></div>
+    </div></div>
   );
 }
 
@@ -188,17 +227,20 @@ export function Return() {
     go("/study");
   }
   return (
-    <div className="page">
-      <form className="card" onSubmit={submit}>
-        <h1>Continue the study</h1>
-        <p>Enter the participant code you wrote down (for example, for the test 7 days after your session).</p>
-        <label className="field">
-          <span>Participant code</span>
-          <input type="text" className="mono" value={code} onChange={(e) => setCode(e.target.value)}
-                 autoComplete="off" autoCapitalize="characters" required />
-        </label>
-        <button className="primary" disabled={!code.trim()}>Continue</button>
+    <div className="page"><div className="measure" style={{ maxWidth: 560 }}>
+      <PageHead title="Continue the study"
+                lead="Enter the participant code you wrote down (for example, for the test 7 days after your session)." />
+      <form className="panel" onSubmit={submit}>
+        <div className="panel-body stack">
+          <Field label="Participant code">
+            {(a) => <input {...a} type="text" className="input code" value={code} onChange={(e) => setCode(e.target.value)}
+                           autoComplete="off" autoCapitalize="characters" spellCheck={false} required style={{ letterSpacing: "0.08em" }} />}
+          </Field>
+          <div className="form-actions">
+            <Button type="submit" variant="primary" icon={KeyRound} disabled={!code.trim()}>Continue</Button>
+          </div>
+        </div>
       </form>
-    </div>
+    </div></div>
   );
 }

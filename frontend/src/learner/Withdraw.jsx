@@ -1,8 +1,11 @@
 // Withdraw: deletes every record linked to the participant code.
 import { useState } from "react";
+import { Check as CheckIcon, Trash2, X } from "lucide-react";
 import { learnerApi } from "../lib/api.js";
 import { store } from "../lib/store.js";
-import { ErrorBox, useAction } from "../ui.jsx";
+import { Button, Check, ErrorBox, Field, PageHead, useAction } from "../ui.jsx";
+
+const DELETED = ["Your test answers", "Your tutoring session and messages", "Your questionnaire answers", "Your webcam estimates"];
 
 export default function Withdraw() {
   const [code, setCode] = useState(store.getCode() || "");
@@ -22,33 +25,39 @@ export default function Withdraw() {
 
   if (done) {
     return (
-      <div className="page">
-        <div className="card">
-          <h1>You have withdrawn</h1>
-          <p>All data linked to your participant code has been deleted. Thank you for your time.</p>
-        </div>
-      </div>
+      <div className="page status-page"><div className="measure">
+        <div className="status-mark" aria-hidden="true"><CheckIcon /></div>
+        <h1>You have withdrawn</h1>
+        <p className="lead">All data linked to your participant code has been deleted. Thank you for your time.</p>
+      </div></div>
     );
   }
   return (
-    <div className="page">
-      <form className="card" onSubmit={submit}>
-        <h1>Withdraw from the study</h1>
-        <p>
-          You can withdraw at any time without giving a reason. This permanently deletes everything linked to your
-          participant code: your tests, tutoring session, questionnaire and webcam estimates. It cannot be undone.
-        </p>
-        <label className="field">
-          <span>Participant code</span>
-          <input type="text" className="mono" value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" required />
-        </label>
-        <label className="choice">
-          <input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} />
-          <span>I want to withdraw and have my data deleted.</span>
-        </label>
-        <ErrorBox error={error?.status === 401 ? new Error("That participant code was not found.") : error} />
-        <button className="primary" disabled={!sure || !code.trim() || busy}>{busy ? "Deleting..." : "Withdraw and delete my data"}</button>
+    <div className="page"><div className="measure" style={{ maxWidth: 620 }}>
+      <PageHead title="Withdraw from the study"
+                lead="You can withdraw at any time without giving a reason." />
+      <form className="panel" onSubmit={submit}>
+        <div className="panel-body stack-lg">
+          <div className="stack-sm">
+            <p>This permanently deletes everything linked to your participant code. It cannot be undone.</p>
+            <ul className="consequences" aria-label="What is deleted">
+              {DELETED.map((d) => <li key={d}><X aria-hidden="true" />{d}</li>)}
+            </ul>
+          </div>
+          <Field label="Participant code">
+            {(a) => <input {...a} type="text" className="input code" value={code} onChange={(e) => setCode(e.target.value)}
+                           autoComplete="off" autoCapitalize="characters" spellCheck={false} required style={{ maxWidth: 260, letterSpacing: "0.08em" }} />}
+          </Field>
+          <Check label="I want to withdraw and have my data deleted." checked={sure} onChange={(e) => setSure(e.target.checked)} />
+          <ErrorBox error={error?.status === 401 ? new Error("That participant code was not found.") : error} />
+          <div className="form-actions">
+            <Button type="submit" variant="danger" icon={Trash2} disabled={!sure || !code.trim()} busy={busy} busyText="Deleting">
+              Withdraw and delete my data
+            </Button>
+            <a href="#/study" className="small">Keep taking part</a>
+          </div>
+        </div>
       </form>
-    </div>
+    </div></div>
   );
 }

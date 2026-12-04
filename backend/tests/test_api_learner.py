@@ -273,3 +273,12 @@ def test_resume_keeps_a_due_checkin(client):
     assert client.post("/sessions", headers=H(code)).json()["checkin_due"] is True
     client.post(f"/sessions/{sid}/turns", headers=H(code), json={"kind": "checkin", "checkin": "fine"})
     assert client.post("/sessions", headers=H(code)).json()["checkin_due"] is False
+
+
+def test_tutor_screen_knows_the_action_texts():
+    """The tutor screen shows hint/skip/check-in turns as quiet notes by matching these texts."""
+    import re
+    from pathlib import Path
+    jsx = (Path(__file__).resolve().parents[2] / "frontend" / "src" / "learner" / "Tutor.jsx").read_text(encoding="utf-8")
+    line = next(l for l in jsx.splitlines() if l.startswith("const ACTION_TEXTS"))
+    assert set(re.findall(r'"([^"]+)"', line)) == set(tutor.ACTION_TEXT.values())

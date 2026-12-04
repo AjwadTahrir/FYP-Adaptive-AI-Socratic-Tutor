@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { learnerApi } from "../lib/api.js";
 import { store } from "../lib/store.js";
-import { ErrorBox, Loading, Redirect, formatDate } from "../ui.jsx";
+import { CalendarClock, CheckCheck } from "lucide-react";
+import { Button, CodeDisplay, ErrorBox, Loading, Redirect, formatDate } from "../ui.jsx";
 import Survey from "./Survey.jsx";
 import TestPage from "./TestPage.jsx";
 import Tutor from "./Tutor.jsx";
@@ -28,18 +29,16 @@ export default function Study() {
   if (!code) return <Redirect to="/return" />;
   if (error) {
     return (
-      <div className="page">
-        <div className="card">
-          <ErrorBox error={error.status === 401 ? new Error(`The code ${code} was not found. Check it and try again.`) : error} />
-          <div className="row">
-            <button onClick={refresh}>Try again</button>
-            <a className="button" href="#/return">Enter a different code</a>
-          </div>
+      <div className="page"><div className="measure stack">
+        <ErrorBox error={error.status === 401 ? new Error(`The code ${code} was not found. Check it and try again.`) : error} />
+        <div className="row">
+          <Button onClick={refresh}>Try again</Button>
+          <a className="btn" href="#/return">Enter a different code</a>
         </div>
-      </div>
+      </div></div>
     );
   }
-  if (!me) return <div className="page"><Loading /></div>;
+  if (!me) return <div className="page"><div className="measure"><Loading /></div></div>;
 
   switch (me.stage) {
     case "pretest":
@@ -61,29 +60,30 @@ export default function Study() {
 
 function Waiting({ code, opensAt }) {
   return (
-    <div className="page">
-      <div className="card">
-        <h1>Thank you! Session 1 is complete</h1>
-        <p>Your participant code is:</p>
-        <div className="code-badge">{code}</div>
-        <p>
-          The second short test opens on <strong>{formatDate(opensAt)}</strong>. Please come back to this site
-          then and choose <em>Enter your participant code</em>.
+    <div className="page status-page"><div className="measure">
+      <div className="status-mark" aria-hidden="true"><CalendarClock /></div>
+      <h1>Thank you! Session 1 is complete</h1>
+      <p className="lead">Your participant code is:</p>
+      <div style={{ marginTop: 12 }}><CodeDisplay code={code} /></div>
+      <div className="when">
+        <span className="muted small">The second short test opens on</span>
+        <div className="when-date">{formatDate(opensAt)}</div>
+        <p className="small" style={{ marginTop: 8 }}>
+          Please come back to this site then and choose <em>Enter your participant code</em>.
         </p>
-        <p className="muted small">Please do not practise regular expressions on purpose before the second test.</p>
       </div>
-    </div>
+      <p className="muted small" style={{ marginTop: 24 }}>Please do not practise regular expressions on purpose before the second test.</p>
+    </div></div>
   );
 }
 
 function Finished({ code }) {
   return (
-    <div className="page">
-      <div className="card">
-        <h1>All done, thank you!</h1>
-        <p>You have completed every part of the study. Your participant code was <span className="mono">{code}</span>.</p>
-        <p className="muted small">You can still withdraw your data with the link at the top of the page.</p>
-      </div>
-    </div>
+    <div className="page status-page"><div className="measure">
+      <div className="status-mark" aria-hidden="true"><CheckCheck /></div>
+      <h1>All done, thank you!</h1>
+      <p className="lead">You have completed every part of the study. Your participant code was <span className="mono">{code}</span>.</p>
+      <p className="muted small" style={{ marginTop: 24 }}>You can still withdraw your data with the link at the top of the page.</p>
+    </div></div>
   );
 }

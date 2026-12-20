@@ -54,7 +54,9 @@ test("too few face frames gives no features", () => {
 test("model checks and prediction", () => {
   const names = featureNames(SPEC);
   const n = names.length;
-  assert.match(checkModel(read("../../public/webcam_model.json"), SPEC), /not trained/);
+  // The shipped model (ml/train_classifier.py) must match the current spec.
+  assert.equal(checkModel(read("../../public/webcam_model.json"), SPEC), null);
+  assert.match(checkModel({ status: "untrained" }, SPEC), /not trained/);
   const model = {
     status: "trained", feature_spec_version: SPEC.version, feature_names: names,
     mean: Array(n).fill(0), std: Array(n).fill(1),

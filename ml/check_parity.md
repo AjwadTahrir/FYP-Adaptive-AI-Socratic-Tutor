@@ -47,4 +47,12 @@ layout, and the largest pose and blendshape differences.
 
 | Date | MediaPipe | Detected layout | Max pose diff (°) | Max blendshape diff | Result |
 |------|-----------|-----------------|-------------------|---------------------|--------|
-|      | 1.2.3     |                 |                   |                     |        |
+| 2026-12-21 | 1.2.3 | column_major | 0.18 | 0.007 | Agree. Image: DAiSEE Test clip 8264120269, frame 190 (head turned >= 13 deg on all three axes); browser: Edge 159, headless |
+
+## 3. End to end with a camera feed (2026-12-21)
+
+Edge (headless) with a DAiSEE Test clip as a fake camera (`--use-file-for-fake-video-capture`), a
+participant with webcam consent, on the tutoring screen: the camera turned on, a window was posted
+every 10 s with confusion and disengagement probabilities and face ratio (0.97 to 0.98), both were
+stored in `webcam_windows`, and the next turn's signal had `webcam_conf` = the mean of the
+overlapping windows (0.4391), with the webcam share of S capped at 0.1 (S = 0.1939).

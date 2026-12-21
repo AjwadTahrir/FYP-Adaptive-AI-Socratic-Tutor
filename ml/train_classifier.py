@@ -53,7 +53,8 @@ def load(spec: dict):
     usable = [r for r in rows if r["has_features"] == "1"]
     X = np.array([[float(r[f"f_{n}"]) for n in names] for r in usable])
     split = np.array([r["split"] for r in usable])
-    return rows, usable, X, split, names
+    subject = np.array([r["subject"] for r in usable])
+    return rows, usable, X, split, subject, names
 
 
 def scaler(X: np.ndarray):
@@ -76,9 +77,25 @@ def metrics(y, p) -> dict:
             "mean_predicted": round(float(p.mean()), 4)}
 
 
+def within_person(y, p, subject) -> dict:
+    """The policy needs to know when a learner is confused compared with their other moments,
+    not which learners are confusion-prone. So: AUC computed inside each test person (who has
+    both classes), averaged. Plus a diagnostic: the AUC of scoring every clip with its person's
+    own positive rate (uses the test labels, so it is not a model, only a measure of how much
+    of the overall AUC person identity alone could explain)."""
+    aucs = [roc_auc_score(y[subject == s], p[subject == s]) for s in np.unique(subject)
+            if 0 < y[subject == s].mean() < 1]
+    rate = {s: y[subject == s].mean() for s in np.unique(subject)}
+    return {"within_person_auc_mean": round(float(np.mean(aucs)), 4) if aucs else None,
+            "within_person_auc_min": round(float(np.min(aucs)), 4) if aucs else None,
+            "within_person_auc_max": round(float(np.max(aucs)), 4) if aucs else None,
+            "persons_with_both_classes": len(aucs), "persons": int(len(rate)),
+            "person_rate_only_auc": round(float(roc_auc_score(y, [rate[s] for s in subject])), 4)}
+
+
 def main() -> None:
     spec = load_spec()
-    rows, usable, X, split, names = load(spec)
+    rows, usable, X, split, subject, names = load(spec)
     train, val, test = split == "Train", split == "Validation", split == "Test"
     trval = train | val
 
@@ -105,7 +122,7 @@ def main() -> None:
         p_test = model.predict_proba(Zf[test])[:, 1]
         ev = {"definition": definition, "C": best_C, "validation_auc_by_C": {str(c): round(float(a), 4)
                                                                              for c, a in val_auc.items()},
-              "test": metrics(y[test], p_test)}
+              "test": {**metrics(y[test], p_test), **within_person(y[test], p_test, subject[test])}}
         out["models"][key] = {"coef": [round(float(v), 8) for v in model.coef_[0]],
                               "intercept": round(float(model.intercept_[0]), 8)}
         out["evaluation"][key] = ev
@@ -115,6 +132,13 @@ def main() -> None:
                    f"- C chosen on Validation: {best_C} (validation AUC {val_auc[best_C]:.3f})",
                    f"- Test: n = {t['n']}, positive rate {t['positive_rate']:.3f}",
                    f"- Test ROC AUC: **{t['auc']:.3f}** (0.5 = chance)",
+                   f"- Within-person test AUC (inside each of {t['persons_with_both_classes']} test persons with both "
+                   f"classes, averaged): **{t['within_person_auc_mean']:.3f}** "
+                   f"(range {t['within_person_auc_min']:.2f} to {t['within_person_auc_max']:.2f}). This is what matters "
+                   f"in the study: telling a learner's {key} moments from their other moments.",
+                   f"- Diagnostic: scoring each clip by its person's own positive rate gives AUC "
+                   f"{t['person_rate_only_auc']:.3f}, so much of the overall AUC can come from recognising "
+                   "which people are labelled positive often, not when.",
                    f"- Balanced accuracy (threshold = base rate): {t['balanced_accuracy_at_base_rate']:.3f}",
                    f"- Brier score: {t['brier']:.4f} (predicting the base rate only: {t['brier_base_rate_only']:.4f})",
                    f"- Mean predicted probability on Test: {t['mean_predicted']:.3f}",

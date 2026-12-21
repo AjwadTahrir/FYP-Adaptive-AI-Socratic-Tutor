@@ -182,7 +182,13 @@
     "balanced_accuracy_at_base_rate": 0.6012,
     "brier": 0.2103,
     "brier_base_rate_only": 0.2202,
-    "mean_predicted": 0.3447
+    "mean_predicted": 0.3447,
+    "within_person_auc_mean": 0.5585,
+    "within_person_auc_min": 0.3333,
+    "within_person_auc_max": 0.706,
+    "persons_with_both_classes": 20,
+    "persons": 21,
+    "person_rate_only_auc": 0.6899
    }
   },
   "disengaged": {
@@ -205,7 +211,13 @@
     "balanced_accuracy_at_base_rate": 0.7086,
     "brier": 0.0431,
     "brier_base_rate_only": 0.0469,
-    "mean_predicted": 0.0687
+    "mean_predicted": 0.0687,
+    "within_person_auc_mean": 0.7014,
+    "within_person_auc_min": 0.3019,
+    "within_person_auc_max": 1.0,
+    "persons_with_both_classes": 16,
+    "persons": 21,
+    "person_rate_only_auc": 0.7934
    }
   },
   "clips": {

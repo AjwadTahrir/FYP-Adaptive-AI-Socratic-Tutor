@@ -9,6 +9,7 @@ import { Wordmark } from "./ui.jsx";
 
 // Dev-only webcam parity page; the branch is dropped from production builds.
 const ParityCheck = import.meta.env.DEV ? lazy(() => import("./webcam/ParityCheck.jsx")) : null;
+const WebcamMonitor = import.meta.env.DEV ? lazy(() => import("./webcam/WebcamMonitor.jsx")) : null;
 
 const LEARNER_ROUTES = {
   "/": Join,
@@ -23,6 +24,7 @@ const LEARNER_ROUTES = {
 export default function App() {
   const path = useRoute();
   if (ParityCheck && path === "/dev/parity") return <Suspense fallback={null}><ParityCheck /></Suspense>;
+  if (WebcamMonitor && path === "/dev/webcam") return <Suspense fallback={null}><WebcamMonitor /></Suspense>;
   if (path === "/admin" || path.startsWith("/admin/")) return <Admin path={path} />;
 
   const Page = LEARNER_ROUTES[path] || Join;

@@ -1,0 +1,7 @@
+# ML scripts (ml/). Same MediaPipe version as the frontend's @mediapipe/tasks-vision.
+# Use a separate venv:  python -m venv ml/.venv && ml/.venv/Scripts/python -m pip install -r ml/requirements.txt
+mediapipe==1.2.3
+numpy
+opencv-python-headless
+scikit-learn==1.10.0
+pytest

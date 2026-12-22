@@ -1,0 +1,10 @@
+# Backend (Python 3.11+). Install: pip install -r requirements.txt
+fastapi>=0.136,<1
+uvicorn[standard]>=0.47
+sqlalchemy>=2.0,<3
+psycopg[binary]>=3.2,<4      # PostgreSQL (Neon); not needed for SQLite
+httpx>=0.28,<1                # LLM provider calls
+bcrypt>=4.2
+PyJWT>=2.10,<3
+regex>=2024.11.6              # pattern checking with a timeout
+python-dotenv>=1.0            # optional: loads backend/.env locally

@@ -1,0 +1,64 @@
+/* Klass design tokens: Sage & Linen. See DESIGN_SYSTEM.md for the rules of use.
+   Light only, on purpose: every participant sees the same interface. */
+:root {
+  /* core palette (spec) */
+  --linen: #F5F5EF;          /* app background */
+  --surface: #FFFFFF;        /* panels, forms */
+  --ink: #30352D;            /* primary text */
+  --stone: #85877D;          /* spec secondary: large text, icons, decorative only (3.3:1) */
+  --sage: #71816B;           /* accent: indicators, progress, selected borders, focus ring */
+  --sage-deep: #5D7058;      /* spec hover; used as the primary button fill (5.4:1 with white) */
+  --sage-pale: #E8EDE4;      /* selected states, subtle highlights */
+  --rule: #E7E7DE;           /* dividers, panel borders */
+
+  /* derived for accessibility (WCAG AA) */
+  --text-2: #6E7067;         /* small secondary text: 4.6:1 on linen, 5.0:1 on white */
+  --control-line: #8E9085;   /* input and checkbox borders: 3.2:1 on white */
+  --sage-ink: #4F5F4A;       /* button hover/pressed, text on pale sage (5.8:1) */
+
+  /* semantic */
+  --success-bg: #E8F0E8; --success: #41634A;
+  --warning-bg: #F5EFDF; --warning: #7E6230;   /* spec #896B35 darkened to 5.0:1 */
+  --error-bg:   #F5E9E6; --error: #9B5147;
+  --info-bg:    #E9EDF0; --info: #526B7A;
+
+  /* type */
+  --font-display: "Newsreader Variable", "Iowan Old Style", Georgia, serif;
+  --font-ui: "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-code: "JetBrains Mono Variable", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --text-xs: 0.78125rem;     /* 12.5px  captions, table meta */
+  --text-sm: 0.875rem;       /* 14px    secondary, labels */
+  --text-md: 1rem;           /* 16px    body */
+  --text-lg: 1.125rem;       /* 18px    lead, problem prompt */
+  --text-xl: 1.375rem;       /* 22px    section titles (display) */
+  --text-2xl: 1.875rem;      /* 30px    page titles */
+  --text-3xl: 2.625rem;      /* 42px    entry headline */
+
+  /* space: 4px base */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px;
+  --s-8: 32px; --s-10: 40px; --s-12: 48px; --s-16: 64px;
+
+  /* shape */
+  --r-sm: 6px;               /* chips, code spans, checkboxes */
+  --r-md: 10px;              /* buttons, inputs */
+  --r-lg: 14px;              /* panels */
+  --control-h: 42px;         /* buttons and single-line inputs */
+  --control-h-sm: 34px;
+
+  --shadow-raised: 0 1px 2px rgba(48, 53, 45, 0.05), 0 8px 24px -12px rgba(48, 53, 45, 0.18);
+  --focus: 0 0 0 2px var(--surface), 0 0 0 4px var(--sage);
+
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --t-fast: 120ms;
+  --t-med: 200ms;
+
+  --topbar-h: 56px;
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-fast: 0ms; --t-med: 0ms; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

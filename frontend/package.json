@@ -1,0 +1,28 @@
+{
+  "name": "socratic-tutor-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "predev": "node scripts/setup-mediapipe.mjs",
+    "build": "vite build",
+    "prebuild": "node scripts/setup-mediapipe.mjs --model",
+    "preview": "vite preview",
+    "test": "node --test src/webcam/features.test.mjs src/lib/calendar.test.mjs",
+    "setup:mediapipe": "node scripts/setup-mediapipe.mjs --model"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "5.3.0",
+    "@fontsource-variable/jetbrains-mono": "5.3.0",
+    "@fontsource-variable/newsreader": "5.3.0",
+    "@mediapipe/tasks-vision": "1.2.3",
+    "lucide-react": "1.76.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.1"
+  }
+}

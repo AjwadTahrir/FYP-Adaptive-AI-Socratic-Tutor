@@ -9,7 +9,7 @@
     "build": "vite build",
     "prebuild": "node scripts/setup-mediapipe.mjs --model",
     "preview": "vite preview",
-    "test": "node --test src/webcam/features.test.mjs",
+    "test": "node --test src/webcam/features.test.mjs src/lib/calendar.test.mjs",
     "setup:mediapipe": "node scripts/setup-mediapipe.mjs --model"
   },
   "dependencies": {

@@ -63,6 +63,8 @@ export function adminApi(token) {
     login: (email, password) => request("POST", "/auth/login", { body: { email, password } }),
     me: () => request("GET", "/auth/me", o),
     overview: () => request("GET", "/admin/overview", o),
+    participants: () => request("GET", "/admin/participants", o),
+    withdrawParticipant: (id) => request("DELETE", `/participants/${encodeURIComponent(id)}`, o),
     problems: (kind) => request("GET", `/admin/problems${kind ? `?kind=${kind}` : ""}`, o),
     createProblem: (body) => request("POST", "/admin/problems", { ...o, body }),
     updateProblem: (id, body) => request("PUT", `/admin/problems/${id}`, { ...o, body }),

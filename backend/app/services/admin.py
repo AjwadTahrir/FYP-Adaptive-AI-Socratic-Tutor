@@ -24,6 +24,20 @@ from app.stats import cohens_kappa
 ATTRITION_GRACE_DAYS = 3     # delayed test counted as overdue this many days after it opens
 
 
+# ---------------------------------------------------------------- participants
+
+def participants(db: DB) -> list[dict]:
+    """One row per participant for the researcher's list (withdrawals). Pseudonymous codes only;
+    no profile answers, so the list cannot be used to pick someone out."""
+    out = []
+    for p in db.scalars(select(Participant).order_by(Participant.seq.desc())):
+        opens = study.delayed_opens_at(p)
+        out.append({"participant_id": p.participant_id, "condition": p.condition, "stage": study.stage(db, p),
+                    "joined_at": study.aware(p.consented_at).isoformat() if p.consented_at else None,
+                    "delayed_opens_at": opens.isoformat() if opens else None})
+    return out
+
+
 # ---------------------------------------------------------------- overview
 
 def overview(db: DB) -> dict:

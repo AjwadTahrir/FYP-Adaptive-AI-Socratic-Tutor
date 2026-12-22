@@ -45,6 +45,17 @@ def session_with_turns(client, factory, condition="adaptive", webcam=False, extr
     return code, sid
 
 
+def test_participant_list_and_researcher_withdrawal(client, tokens):
+    a, b = join(client), join(client)
+    assert client.get("/admin/participants", headers=tokens["c"]).status_code == 403
+    rows = client.get("/admin/participants", headers=tokens["r"]).json()
+    assert [r["participant_id"] for r in rows] == [b, a]                 # newest first
+    assert rows[0]["stage"] == "pretest" and rows[0]["condition"] is None and rows[0]["joined_at"]
+    assert set(rows[0]) == {"participant_id", "condition", "stage", "joined_at", "delayed_opens_at"}
+    assert client.delete(f"/participants/{a}", headers=tokens["r"]).json() == {"withdrawn": True}
+    assert [r["participant_id"] for r in client.get("/admin/participants", headers=tokens["r"]).json()] == [b]
+
+
 def test_login_and_roles(client, tokens):
     assert client.post("/auth/login", json={"email": "res@example.test", "password": "nope"}).status_code == 401
     assert client.get("/auth/me", headers=tokens["c"]).json()["role"] == "collaborator"

@@ -25,6 +25,12 @@ def overview(_: User = Depends(researcher), db: DB = Depends(get_db)):
     return svc.overview(db)
 
 
+@router.get("/participants")
+def list_participants(_: User = Depends(researcher), db: DB = Depends(get_db)):
+    """Withdrawing one uses DELETE /participants/{id} with the researcher's token."""
+    return svc.participants(db)
+
+
 # ---------------------------------------------------------------- problems
 
 def _problem_out(p: Problem) -> dict:

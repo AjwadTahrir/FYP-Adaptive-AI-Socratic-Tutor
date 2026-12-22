@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { learnerApi } from "../lib/api.js";
 import { store } from "../lib/store.js";
-import { CalendarClock, CheckCheck } from "lucide-react";
+import { CalendarClock, CalendarPlus, CheckCheck } from "lucide-react";
+import { delayedTestIcs, downloadIcs } from "../lib/calendar.js";
 import { Button, CodeDisplay, ErrorBox, Loading, Redirect, formatDate } from "../ui.jsx";
 import Survey from "./Survey.jsx";
 import TestPage from "./TestPage.jsx";
@@ -59,6 +60,11 @@ export default function Study() {
 }
 
 function Waiting({ code, opensAt }) {
+  // The reminder is made here in the browser: the study keeps no email or phone number.
+  function addToCalendar() {
+    const url = `${window.location.origin}${window.location.pathname}#/return`;
+    downloadIcs(delayedTestIcs({ opensAt, code, url }), `regex-study-second-test-${code}.ics`);
+  }
   return (
     <div className="page status-page"><div className="measure">
       <div className="status-mark" aria-hidden="true"><CalendarClock /></div>
@@ -70,6 +76,13 @@ function Waiting({ code, opensAt }) {
         <div className="when-date">{formatDate(opensAt)}</div>
         <p className="small" style={{ marginTop: 8 }}>
           Please come back to this site then and choose <em>Enter your participant code</em>.
+        </p>
+        <div style={{ marginTop: 16 }}>
+          <Button icon={CalendarPlus} onClick={addToCalendar}>Add a reminder to my calendar</Button>
+        </div>
+        <p className="muted small" style={{ marginTop: 8 }}>
+          Downloads a calendar file with the date, this site's link and your code. Open it to add it to your calendar.
+          We do not store any contact details, so this is the only reminder you will get.
         </p>
       </div>
       <p className="muted small" style={{ marginTop: 24 }}>Please do not practise regular expressions on purpose before the second test.</p>

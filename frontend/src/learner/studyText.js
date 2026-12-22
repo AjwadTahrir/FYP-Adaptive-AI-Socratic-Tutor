@@ -6,7 +6,7 @@ export const STUDY_TITLE = "Learning regular expressions with an AI tutor";
 export const INFO_SHEET = [
   {
     heading: "What is this study about?",
-    body: "This study looks at how an AI tutor can help university students learn regular expressions. You will take a short test, work with the tutor for about 25 minutes, take another short test and answer a questionnaire. Seven days later you will be asked to take one more short test (about 10 minutes).",
+    body: "This study looks at how an AI tutor can help university students learn regular expressions. You will take a short test, read a short lesson (about 5 minutes), work with the tutor for about 25 minutes, take another short test and answer a questionnaire. Seven days later you will be asked to take one more short test (about 10 minutes).",
   },
   {
     heading: "What data is collected?",

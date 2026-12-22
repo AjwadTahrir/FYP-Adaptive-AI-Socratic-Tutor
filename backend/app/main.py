@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app import models  # noqa: F401  (registers the tables)
 from app.api import admin, auth_routes, learner
 from app.config import check_production_settings, settings
-from app.db import Base, SessionLocal, engine
+from app.db import Base, SessionLocal, add_missing_columns, engine
 from app.seed import seed_all
 
 log = logging.getLogger("tutor")
@@ -26,6 +26,9 @@ def startup() -> None:
     if errors:
         raise RuntimeError("refusing to start: " + "; ".join(errors))
     Base.metadata.create_all(engine)
+    added = add_missing_columns(engine)
+    if added:
+        log.info("added columns: %s", added)
     if settings.seed_on_startup:
         with SessionLocal() as db:
             log.info("seed: %s", seed_all(db))

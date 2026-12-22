@@ -15,6 +15,7 @@ const saveDraft = (patch) => store.set(DRAFT, { ...draft(), ...patch });
 // What taking part involves, in order (from the information sheet).
 const PLAN = [
   ["A short test", "Session 1"],
+  ["Read a short lesson", "About 5 minutes"],
   ["Work through problems with the tutor", "About 25 minutes"],
   ["Another short test and a questionnaire", "Session 1"],
   ["One more short test", "7 days later"],

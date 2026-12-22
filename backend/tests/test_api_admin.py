@@ -7,7 +7,7 @@ from sqlalchemy import select
 
 from app.auth import hash_password
 from app.models import Decision, Participant, User
-from tests.test_api_learner import H, answers, join
+from tests.test_api_learner import H, answers, finish_lesson, join
 
 GOOD_REASON = "The square brackets match any one of the five vowels anywhere in the string"
 
@@ -30,6 +30,7 @@ def session_with_turns(client, factory, condition="adaptive", webcam=False, extr
     with factory() as s:
         s.get(Participant, code).condition = condition
         s.commit()
+    finish_lesson(client, code)
     sid = client.post("/sessions", headers=H(code)).json()["session_id"]
     t0 = 1_700_000_000_000
     if webcam:
@@ -76,6 +77,21 @@ def test_overview(client, factory, tokens):
     assert o["participants"] == 2 and o["by_condition"]["adaptive"] == 1 and o["by_condition"]["unassigned"] == 1
     assert o["by_stage"] == {"session": 1, "pretest": 1} and o["sessions_started"] == 1
     assert o["sessions_completed"] == 0 and o["delayed_due"] == 0
+
+
+def test_lesson_stage_in_overview_list_and_export(client, tokens):
+    code = join(client)
+    client.post("/tests/pre/attempts", headers=H(code), json={"answers": answers("A")})
+    R = tokens["r"]
+    assert client.get("/admin/overview", headers=R).json()["by_stage"] == {"lesson": 1}
+    assert client.get("/admin/participants", headers=R).json()[0]["stage"] == "lesson"
+
+    def exported():
+        z = zipfile.ZipFile(io.BytesIO(client.get("/admin/export", headers=R).content))
+        return next(csv.DictReader(io.StringIO(z.read("participants.csv").decode())))
+    assert exported()["lesson_completed_at"] == ""
+    finish_lesson(client, code)
+    assert exported()["lesson_completed_at"] != ""
 
 
 def test_problem_editor(client, tokens):

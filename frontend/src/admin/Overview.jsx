@@ -15,7 +15,7 @@ const FUNNEL = [
   ["delayed_done", "Delayed test done"],
 ];
 const STAGES = [
-  ["pretest", "Pre-test"], ["session", "Tutoring"], ["posttest", "Post-test"], ["survey", "Questionnaire"],
+  ["pretest", "Pre-test"], ["lesson", "Lesson"], ["session", "Tutoring"], ["posttest", "Post-test"], ["survey", "Questionnaire"],
   ["waiting", "Waiting 7 days"], ["delayed", "Delayed test"], ["done", "Done"],
 ];
 const cap = (s) => s[0].toUpperCase() + s.slice(1);

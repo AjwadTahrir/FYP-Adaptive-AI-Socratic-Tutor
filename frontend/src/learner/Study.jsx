@@ -6,6 +6,7 @@ import { store } from "../lib/store.js";
 import { CalendarClock, CalendarPlus, CheckCheck } from "lucide-react";
 import { delayedTestIcs, downloadIcs } from "../lib/calendar.js";
 import { Button, CodeDisplay, ErrorBox, Loading, Redirect, formatDate } from "../ui.jsx";
+import Lesson from "./Lesson.jsx";
 import Survey from "./Survey.jsx";
 import TestPage from "./TestPage.jsx";
 import Tutor from "./Tutor.jsx";
@@ -44,6 +45,8 @@ export default function Study() {
   switch (me.stage) {
     case "pretest":
       return <TestPage key="pre" api={api} type="pre" onDone={refresh} />;
+    case "lesson":
+      return <Lesson api={api} onDone={refresh} />;
     case "session":
       return <Tutor api={api} onDone={refresh} />;
     case "posttest":

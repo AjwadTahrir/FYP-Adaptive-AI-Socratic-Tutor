@@ -1,0 +1,25 @@
+{
+  "what": [
+    { "pattern": "sea", "matches": ["sea", "seaside", "the sea"], "not_matches": ["see", "SEA"] }
+  ],
+  "classes": [
+    { "pattern": "t[ao]p", "matches": ["tap", "top"], "not_matches": ["tip", "taop"] },
+    { "pattern": "[g-k]", "matches": ["h", "joy"], "not_matches": ["bed", "7"] }
+  ],
+  "quantifiers": [
+    { "pattern": "lo+k", "matches": ["lok", "look", "loook"], "not_matches": ["lk"] },
+    { "pattern": "boats?", "matches": ["boat", "boats"], "not_matches": ["boa"] }
+  ],
+  "anchors": [
+    { "pattern": "^rain", "matches": ["rainy", "rain hat"], "not_matches": ["the rain"] },
+    { "pattern": "^rain$", "matches": ["rain"], "not_matches": ["rainy", "the rain"] }
+  ],
+  "groups": [
+    { "pattern": "^(la)+$", "matches": ["la", "lala"], "not_matches": ["lal", "a"] },
+    { "pattern": "^(tea|milk)$", "matches": ["tea", "milk"], "not_matches": ["teamilk", "coffee"] }
+  ],
+  "escaping": [
+    { "pattern": "3.5", "matches": ["3.5", "3x5"], "not_matches": ["35"] },
+    { "pattern": "3\\.5", "matches": ["3.5"], "not_matches": ["3x5", "35"] }
+  ]
+}

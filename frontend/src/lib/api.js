@@ -41,6 +41,7 @@ export function learnerApi(code) {
     withdraw: () => request("DELETE", `/participants/${encodeURIComponent(code)}`, o),
     test: (type) => request("GET", `/tests/${type}`, o),
     submitTest: (type, answers) => request("POST", `/tests/${type}/attempts`, { ...o, body: { answers } }),
+    completeLesson: () => request("POST", "/lesson/complete", o),
     startSession: () => request("POST", "/sessions", o),
     turn: (sid, body) => request("POST", `/sessions/${sid}/turns`, { ...o, body }),
     webcamWindow: (sid, body) => request("POST", `/sessions/${sid}/webcam`, { ...o, body }),

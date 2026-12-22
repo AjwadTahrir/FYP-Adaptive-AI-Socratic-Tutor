@@ -8,7 +8,7 @@ import secrets
 from datetime import datetime, timedelta
 from typing import Optional
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session as DB
 
 from app import content
@@ -67,12 +67,16 @@ def delayed_opens_at(p: Participant) -> Optional[datetime]:
 
 
 def stage(db: DB, p: Participant) -> str:
-    """pretest -> session -> posttest -> survey -> waiting -> delayed -> done"""
+    """pretest -> lesson -> session -> posttest -> survey -> waiting -> delayed -> done
+
+    A participant who already has a session is never sent back to the lesson."""
     done = attempts(db, p)
     if "pre" not in done:
         return "pretest"
     sess = latest_session(db, p)
     close_if_time_up(db, sess)
+    if sess is None and p.lesson_completed_at is None:
+        return "lesson"
     if sess is None or sess.ended_at is None:
         return "session"
     if "post" not in done:
@@ -82,6 +86,15 @@ def stage(db: DB, p: Participant) -> str:
     if "delayed" in done:
         return "done"
     return "delayed" if now() >= delayed_opens_at(p) else "waiting"
+
+
+def complete_lesson(db: DB, p: Participant) -> None:
+    """Record when the lesson was finished. Only the first time counts, even if two requests overlap."""
+    db.execute(update(Participant).where(Participant.participant_id == p.participant_id,
+                                         Participant.lesson_completed_at.is_(None))
+               .values(lesson_completed_at=now()).execution_options(synchronize_session=False))
+    db.commit()
+    db.refresh(p)
 
 
 # test type -> stage at which that test may be taken

@@ -28,6 +28,7 @@ class Participant(Base):
     webcam_consent: Mapped[bool] = mapped_column(Boolean, default=False)
     consented_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     session1_completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    lesson_completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
 
 
 class Problem(Base):

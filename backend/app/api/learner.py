@@ -127,6 +127,19 @@ def submit_test(test_type: str, body: TestIn, p: Participant = Depends(current_p
     return {"submitted": True, "stage": study.stage(db, p)}
 
 
+# ---------------------------------------------------------------- lesson
+
+@router.post("/lesson/complete")
+def complete_lesson(p: Participant = Depends(current_participant), db: DB = Depends(get_db)):
+    """The fixed lesson between the pre-test and the tutoring session, identical in all conditions."""
+    st = study.stage(db, p)
+    if st == "pretest":
+        raise HTTPException(409, "complete the pre-test first")
+    if st == "lesson":
+        study.complete_lesson(db, p)
+    return {"stage": study.stage(db, p)}
+
+
 # ---------------------------------------------------------------- tutoring sessions
 
 def _own_session(db: DB, p: Participant, session_id: int) -> Session:
@@ -153,6 +166,8 @@ def start_session(p: Participant = Depends(current_participant), db: DB = Depend
     st = study.stage(db, p)
     if st == "pretest":
         raise HTTPException(409, "complete the pre-test first")
+    if st == "lesson":
+        raise HTTPException(409, "complete the lesson first")
     sess = study.latest_session(db, p)
     if sess is not None:
         if sess.ended_at is None:

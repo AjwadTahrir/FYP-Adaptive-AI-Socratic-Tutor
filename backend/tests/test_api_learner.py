@@ -44,6 +44,11 @@ def stage(client, code):
     return client.get("/participants/me", headers=H(code)).json()["stage"]
 
 
+def finish_lesson(client, code):
+    r = client.post("/lesson/complete", headers=H(code))
+    assert r.status_code == 200 and r.json() == {"stage": "session"}, r.text
+
+
 def test_full_learner_flow(client, factory):
     assert client.post("/participants/check-code", json={"study_code": "nope"}).status_code == 403
     assert client.post("/participants/check-code", json={"study_code": "regex2027"}).status_code == 200
@@ -62,12 +67,17 @@ def test_full_learner_flow(client, factory):
     assert r.json()["items"][0]["prompt"] == content.TEST_FORMS["A"][0]["prompt"]
     r = client.post("/tests/pre/attempts", headers=H(code), json={"answers": answers("A")})
     assert r.status_code == 201 and "score" not in r.json() and "condition" not in r.json()
-    assert r.json()["stage"] == "session"
+    assert r.json()["stage"] == "lesson"
     assert client.post("/tests/pre/attempts", headers=H(code), json={"answers": answers("A")}).status_code == 409
     with factory() as s:
         p = s.get(Participant, code)
         assert p.condition in policy_engine.CONDITIONS and p.stratum == "high"
         assert s.scalar(select(TestAttempt.score).where(TestAttempt.participant_id == code)) == 8
+
+    # lesson: the session cannot start before it is finished
+    assert client.post("/sessions", headers=H(code)).status_code == 409
+    finish_lesson(client, code)
+    assert stage(client, code) == "session"
 
     # tutoring session
     r = client.post("/sessions", headers=H(code))
@@ -152,6 +162,7 @@ def test_assignment_is_balanced_within_strata(client, factory):
 def _in_session(client, **kw):
     code = join(client, **kw)
     client.post("/tests/pre/attempts", headers=H(code), json={"answers": answers("A")})
+    finish_lesson(client, code)
     return code, client.post("/sessions", headers=H(code)).json()["session_id"]
 
 

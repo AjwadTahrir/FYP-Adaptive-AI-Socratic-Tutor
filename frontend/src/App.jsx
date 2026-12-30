@@ -2,7 +2,7 @@ import { lazy, Suspense } from "react";
 import { useRoute } from "./lib/router.js";
 import Admin from "./admin/Admin.jsx";
 import Learner from "./learner/Learner.jsx";
-import { Consent, Join, Profile, Return, ShowCode } from "./learner/Onboarding.jsx";
+import { Consent, Join, Profile, Return, ShowCode, Welcome } from "./learner/Onboarding.jsx";
 import Withdraw from "./learner/Withdraw.jsx";
 import { Wordmark } from "./ui.jsx";
 
@@ -10,8 +10,8 @@ import { Wordmark } from "./ui.jsx";
 const ParityCheck = import.meta.env.DEV ? lazy(() => import("./webcam/ParityCheck.jsx")) : null;
 const WebcamMonitor = import.meta.env.DEV ? lazy(() => import("./webcam/WebcamMonitor.jsx")) : null;
 
-const ENTRY_ROUTES = { "/": Join, "/consent": Consent, "/profile": Profile, "/code": ShowCode, "/return": Return, "/withdraw": Withdraw };
-const LEARNER = /^\/(study|learn|progress|lesson\/\w+|practice\/\w+)$/;
+const ENTRY_ROUTES = { "/": Welcome, "/join": Join, "/consent": Consent, "/profile": Profile, "/code": ShowCode, "/return": Return, "/withdraw": Withdraw };
+const LEARNER = /^\/(courses|study|learn|progress|lesson\/\w+|practice\/\w+)$/;
 
 export default function App() {
   const path = useRoute();
@@ -21,13 +21,13 @@ export default function App() {
   if (LEARNER.test(path)) return <Learner path={path} />;
 
   // No code in this header: during registration the only code in the browser could belong to somebody else.
-  const Page = ENTRY_ROUTES[path] || Join;
+  const Page = ENTRY_ROUTES[path] || Welcome;
   return (
     <>
       <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main").focus(); }}>Skip to content</a>
       <header className="topbar">
         <div className="topbar-inner container">
-          <Wordmark href="#/" />
+          <Wordmark href={path === "/join" ? "#/join" : "#/"} />
           <span className="spacer" />
           <nav className="topbar-meta" aria-label="Your data">
             {path !== "/withdraw" && <a href="#/withdraw">Withdraw</a>}

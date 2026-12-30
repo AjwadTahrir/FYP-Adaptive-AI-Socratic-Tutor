@@ -3,17 +3,17 @@
 // computed from the pattern. Deleting is a soft delete (the problem turns inactive).
 import { useEffect, useState } from "react";
 import { ArrowLeft, Plus, Trash2 } from "lucide-react";
-import { Pattern } from "../regex-ui.jsx";
-import { SKILLS } from "./labels.js";
+import { courseOfSkill } from "../courses/index.js";
 import { Button, Check, Confirm, Empty, ErrorBox, Field, Loading, Notice, PageHead, Tag, useAction } from "../ui.jsx";
 
 const EMPTY = {
   key: "", kind: "tutor", form: null, item_no: null, item_type: null, topic: "", title: "", prompt: "",
   reference_solution: "", tests: [{ text: "", match: true }, { text: "", match: false }], options: [], hints: [],
-  difficulty: 1, sort_order: 0, active: true, skill: "classes", expected: [], examples: [], check_for_id: null,
+  difficulty: 1, sort_order: 0, active: true, skill: null, expected: [], examples: [], check_for_id: null,
 };
+const nameOf = (skills, code) => skills.find((s) => s.skill === code)?.name || code;
 const KINDS = { practice: "Practice", check: "Check questions", test: "Test items", tutor: "Earlier design" };
-const TOPIC = { classes: "character classes", quantifiers: "quantifiers", anchors: "anchors", groups: "groups" };
+const Answer = ({ skill, value }) => { const ui = courseOfSkill(skill); return <code className="rx is-bare"><ui.Answer value={value} /></code>; };
 const LEADS = {
   practice: "Each skill has its own problems, given in this order. An edit saves a new version; answers already recorded keep theirs.",
   check: "One follows a practice problem that was solved with help. Learners get a single try and no tutor.",
@@ -21,7 +21,7 @@ const LEADS = {
   tutor: "Problems of the earlier three-condition design. They are kept for its records and are not given to anyone now.",
 };
 
-export default function Problems({ api, role, id }) {
+export default function Problems({ api, role, id, skills }) {
   const [kind, setKind] = useState("practice");
   const [list, setList] = useState(null);
   const [editing, setEditing] = useState(null);   // null | problem (problem_id undefined = new)
@@ -38,12 +38,12 @@ export default function Problems({ api, role, id }) {
   }); /* eslint-disable-line react-hooks/exhaustive-deps */ }, [api, id]);
 
   if (editing) {
-    return <Editor api={api} initial={editing}
+    return <Editor api={api} skills={skills} initial={editing}
                    onClose={(changed) => { setEditing(null); if (id) window.location.hash = "/admin/problems"; if (changed) refresh(); }} />;
   }
 
   const klass = kind === "practice" || kind === "check";
-  const newItem = () => setEditing({ ...EMPTY, kind, ...(kind === "test" ? { form: "A", item_no: 1, item_type: "write" } : {}) });
+  const newItem = () => setEditing({ ...EMPTY, kind, skill: skills[0].skill, ...(kind === "test" ? { form: "A", item_no: 1, item_type: "write" } : {}) });
   return (
     <>
       <PageHead title="Problem bank" lead={LEADS[kind]}>
@@ -70,10 +70,10 @@ export default function Problems({ api, role, id }) {
               <tbody>
                 {list.map((p) => (
                   <tr key={p.problem_id} className={`is-clickable ${p.active ? "" : "is-muted"}`} onClick={() => setEditing(p)}>
-                    {kind === "test" ? <><td>{p.form}</td><td className="num">{p.item_no}</td><td>{p.item_type}</td></> : <td>{klass ? SKILLS[p.skill] : p.topic}</td>}
+                    {kind === "test" ? <><td>{p.form}</td><td className="num">{p.item_no}</td><td>{p.item_type}</td></> : <td>{klass ? nameOf(skills, p.skill) : p.topic}</td>}
                     <td><span className="mono">{p.key}</span></td>
                     <td className="clip" title={p.prompt}><button type="button" className="link-btn" onClick={(e) => { e.stopPropagation(); setEditing(p); }}>{p.title || p.prompt}</button></td>
-                    <td className="clip"><code className="rx is-bare"><Pattern value={p.reference_solution} /></code></td>
+                    <td className="clip"><Answer skill={p.skill} value={p.reference_solution} /></td>
                     <td className="num">{p.difficulty}</td>
                     <td>{p.active ? "Active" : <Tag>Inactive</Tag>}</td>
                   </tr>
@@ -87,7 +87,7 @@ export default function Problems({ api, role, id }) {
   );
 }
 
-function Editor({ api, initial, onClose }) {
+function Editor({ api, skills, initial, onClose }) {
   const [id, setId] = useState(initial.problem_id);   // set after the first save of a new problem
   const isNew = id === undefined;
   const [p, setP] = useState(() => ({ ...EMPTY, ...initial, title: initial.title || "" }));
@@ -109,6 +109,7 @@ function Editor({ api, initial, onClose }) {
 
   const set = (k, v) => setP((x) => ({ ...x, [k]: v }));
   const isTest = p.kind === "test";
+  const ui = courseOfSkill(p.skill);
   const isPredict = isTest && p.item_type === "predict";
   const lines = (t) => t.split("\n").map((s) => s.trim()).filter(Boolean);
 
@@ -120,7 +121,7 @@ function Editor({ api, initial, onClose }) {
     e.preventDefault();
     setSaved(null);
     const body = {
-      key: p.key.trim(), kind: p.kind, topic: klass ? TOPIC[p.skill] : p.topic.trim(), title: p.title.trim() || null, prompt: p.prompt,
+      key: p.key.trim(), kind: p.kind, topic: klass ? nameOf(skills, p.skill) : p.topic.trim(), title: p.title.trim() || null, prompt: p.prompt,
       reference_solution: p.reference_solution, hints: lines(hintsText),
       difficulty: Number(p.difficulty), sort_order: Number(p.sort_order), active: p.active,
       form: isTest ? p.form : null, item_no: isTest ? Number(p.item_no) : null, item_type: isTest ? p.item_type : null,
@@ -159,7 +160,7 @@ function Editor({ api, initial, onClose }) {
             </Field>
             {klass ? (
               <Field label="Skill">{(a) => <select {...a} className="select" value={p.skill} onChange={(e) => set("skill", e.target.value)}>
-                {Object.entries(SKILLS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>}</Field>
+                {skills.map((s) => <option key={s.skill} value={s.skill}>{s.name}</option>)}</select>}</Field>
             ) : (
               <Field label="Topic">
                 {(a) => <input {...a} type="text" className="input" value={p.topic} onChange={(e) => set("topic", e.target.value)} required maxLength={64} />}
@@ -214,7 +215,7 @@ function Editor({ api, initial, onClose }) {
           ) : (
             <fieldset className="group">
               <legend>Test strings</legend>
-              <p className="field-hint" style={{ marginTop: -8 }}>Checked with <code>re.search</code>. Include strings that should match and strings that should not.</p>
+              <p className="field-hint" style={{ marginTop: -8 }}>{ui.testsNote}</p>
               <div className="stack-sm">
                 {p.tests.map((t, i) => (
                   <div className="test-row" key={i}>
@@ -232,7 +233,7 @@ function Editor({ api, initial, onClose }) {
             </fieldset>
           )}
 
-          {klass && <Coverage api={api} reference={p.reference_solution} tests={p.tests}
+          {klass && <Coverage api={api} skill={p.skill} reference={p.reference_solution} tests={p.tests}
                               onAdd={(t) => setP((x) => ({ ...x, tests: [...x.tests.filter((y) => y.text !== ""), t] }))} />}
           {klass && (
             <fieldset className="group">
@@ -275,11 +276,11 @@ function Editor({ api, initial, onClose }) {
 }
 
 /** Would these strings catch the usual wrong answers? Runs on the server and saves nothing. */
-function Coverage({ api, reference, tests, onAdd }) {
+function Coverage({ api, skill, reference, tests, onAdd }) {
   const [r, setR] = useState(null);
   const run = useAction();
   const filled = tests.filter((t) => t.text !== "");
-  const check = () => run.run(async () => setR(await api.checkStrings({ reference_solution: reference, tests: filled })));
+  const check = () => run.run(async () => setR(await api.checkStrings({ skill, reference_solution: reference, tests: filled })));
   const missed = (r?.patterns || []).filter((x) => !x.rejected);
   return (
     <div className="coverage">
@@ -291,7 +292,7 @@ function Coverage({ api, reference, tests, onAdd }) {
         {!r.error && !r.reference_ok && <p className="text-error">The reference solution gets these strings wrong: {r.failing.map((f) => <code key={f.text}>{f.text || "(empty)"}</code>)}</p>}
         {r.reference_ok && <p>{missed.length ? <strong>{missed.length} of {r.patterns.length} wrong patterns would be accepted.</strong> : `The strings reject all ${r.patterns.length} wrong patterns.`}</p>}
         {r.patterns.length > 0 && <table className="table is-plain"><thead><tr><th scope="col">Wrong pattern</th><th scope="col">Mistake</th><th scope="col">Result</th></tr></thead>
-          <tbody>{[...missed, ...r.patterns.filter((x) => x.rejected)].map((x) => <tr key={x.code + x.pattern}><td><code className="rx is-bare"><Pattern value={x.pattern} /></code></td><td>{x.name}</td>
+          <tbody>{[...missed, ...r.patterns.filter((x) => x.rejected)].map((x) => <tr key={x.code + x.pattern}><td><Answer skill={skill} value={x.pattern} /></td><td>{x.name}</td>
             <td>{x.rejected ? "rejected" : <span className="row-tight"><strong>accepted</strong>{x.suggestion && <Button size="sm" onClick={() => { onAdd({ text: x.suggestion.text ?? x.suggestion, match: x.suggestion.match ?? false }); setR(null); }}>Add “{x.suggestion.text ?? x.suggestion}”</Button>}</span>}</td></tr>)}</tbody></table>}
       </div>}
     </div>

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { replyKind, splitReply } from "./reply.js";
-import { change, compile, repeatDepth } from "./regex.js";
+import { change, compile, repeatDepth } from "../courses/regex/regex.js";
 
 test("a closing question is split off, and code never ends a sentence", () => {
   assert.deepEqual(splitReply("Look at `a.b? c`. Which part repeats?"), { lead: "Look at `a.b? c`.", question: "Which part repeats?" });

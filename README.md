@@ -1,9 +1,9 @@
 # Klass
 
-A learning platform with misconception-based learner modelling and adaptive AI tutoring. The first course teaches
-regular expressions. Final year project, Universiti Malaya.
+A learning platform that looks for the misconception behind a wrong answer and adapts its help. Regular expressions is
+its first course, and the only one so far. Final year project, Universiti Malaya.
 
-The learner writes a pattern. The server checks it, finds the smallest repair, names the misconception, updates the
+The learner sends an answer. The server checks it, finds the smallest repair, names the misconception, updates the
 learner model and lets a fixed policy choose the kind of help. A language model only words the reply. Every step is
 stored, so every decision can be inspected and replayed.
 
@@ -25,7 +25,7 @@ npm install                                           # first time only
 npm run dev
 ```
 
-Learners: http://localhost:5173. Staff: http://localhost:5173/#/admin.
+Learners: http://localhost:5173. Study invitations: http://localhost:5173/#/join (see `docs/report-sync.md` for why). Staff: http://localhost:5173/#/admin.
 The study code is `STUDY_CODE` (default `REGEX2027`). Set `CLASS_CODE` to let a class use Klass outside the study.
 Without a key the tutor uses the offline mock model, which is enough for a demonstration.
 
@@ -53,11 +53,21 @@ cd ml;       .venv\Scripts\python -m pytest -q        # the earlier webcam exper
 `backend/scripts/check_postgres.sh` repeats the main scenario on a throwaway PostgreSQL container (needs Docker;
 set `PYTHON=.venv/Scripts/python.exe`).
 
+## Add a course
+
+1. Write a subclass of `CourseModule` (`backend/app/course/base.py`) and add it to `COURSES` in `registry.py`. Codes of skills,
+   misconceptions and problems must differ from those of every other course. A test checks this.
+2. Write its screens (`frontend/src/courses/index.js` lists what is needed) and add them to `COURSES` there.
+3. The next start puts its skills and problems into the database, and it appears in the catalogue.
+
+`backend/tests/sums_course.py` is a tiny example. It is for tests only. Do not add it to the registry.
+
 ## Where things are
 
 | Path | What |
 |---|---|
-| `backend/app/course/` | The course module: problems, lessons, misconceptions and the diagnosis engine for regular expressions |
+| `backend/app/course/` | `base.py` says what a course must provide, `registry.py` finds the course of a skill, `regex/` is the course on regular expressions with its diagnosis engine |
+| `frontend/src/courses/` | The screens that belong to one course: answer editor, examples, marks, lesson controls |
 | `backend/app/learner/` | The learner model: Bayesian Knowledge Tracing and the state of each misconception |
 | `backend/app/policy/` | `klass.py` chooses the help; `engine.py` is the earlier three-condition policy |
 | `backend/app/services/klass_tutor.py` | One turn from answer to reply |

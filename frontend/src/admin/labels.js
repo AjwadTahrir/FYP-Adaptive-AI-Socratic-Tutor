@@ -1,5 +1,4 @@
-// Plain names for the codes in the logs, in one place.
-export const SKILLS = { classes: "Character classes", quantifiers: "Quantifiers", anchors: "Anchors", groups: "Groups and alternation" };
+// Plain names for the codes in the logs, in one place. The names of skills come from the server (GET /courses).
 export const CONDITIONS = { diagnosis: "Struggle + diagnosis", struggle: "Struggle only" };
 export const ACTIONS = {
   guiding_question: "Guiding question", general_hint: "General hint", general_explanation: "General explanation",

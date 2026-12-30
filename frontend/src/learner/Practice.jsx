@@ -1,13 +1,13 @@
-// The practice workspace. The problem and the learner's pattern take the page; the tutor writes in the margin.
+// The practice workspace. The problem and the learner's answer take the page; the tutor writes in the margin.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CircleHelp, CornerDownLeft, Lightbulb, MessageCircleQuestion, TextQuote } from "lucide-react";
 import { replyKind, splitReply } from "../lib/reply.js";
-import { Examples, MarkedPattern, PatternEditor, SkillSign } from "../regex-ui.jsx";
+import { courseUi } from "../courses/index.js";
 import { Button, Confirm, ErrorBox, Dots, Loading, RichText, Ticks, useAction } from "../ui.jsx";
 import CheckQuestion from "./CheckQuestion.jsx";
 import Finished from "./Finished.jsx";
+import { SkillSign } from "./record.jsx";
 
-const NAMES = { classes: "Character classes", quantifiers: "Quantifiers", anchors: "Anchors", groups: "Groups and alternation" };
 const ASKED = { hint: "Asked for a hint", stuck: "Said you were stuck", fine: "Said you were fine" };
 
 export default function Practice({ api, skill, onDone }) {
@@ -39,6 +39,7 @@ export default function Practice({ api, skill, onDone }) {
 
 function Workspace({ api, sess, carried, shownAt, onResult }) {
   const { problem, items } = sess;
+  const ui = courseUi(sess.course);
   const attempts = items.filter((t) => t.kind === "attempt");
   const last = attempts[attempts.length - 1];
   const replies = items.filter((t) => t.role === "tutor");
@@ -87,7 +88,7 @@ function Workspace({ api, sess, carried, shownAt, onResult }) {
     <div className="desk">
       <section className="desk-work" aria-label="Problem">
         <header className="desk-head">
-          <p className="desk-skill"><SkillSign skill={problem.skill} status="now">{NAMES[problem.skill]}</SkillSign></p>
+          <p className="desk-skill"><SkillSign skill={problem.skill} status="now">{sess.skill_name}</SkillSign></p>
           <p className="desk-pos"><span className="desk-steps" aria-hidden="true">{Array.from({ length: problem.total }, (_, i) => <i key={i} className={i < problem.position - 1 ? "is-done" : i === problem.position - 1 ? "is-now" : ""} />)}</span>
             Problem {problem.position} of {problem.total}</p>
           <TimeLeft endsAt={sess.ends_at} />
@@ -100,10 +101,10 @@ function Workspace({ api, sess, carried, shownAt, onResult }) {
           <h1>{problem.title}</h1>
           <p className="desk-prompt">{problem.prompt}</p>
         </div>
-        <Examples rows={problem.examples} results={fb?.examples} />
+        <ui.Examples rows={problem.examples} results={fb?.examples} />
 
         <form className="desk-form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
-          <PatternEditor label="Your pattern" value={pattern} onChange={setPattern} onSubmit={submit} inputRef={editor} mark={sess.solved ? null : mark}
+          <ui.AnswerEditor label={`Your ${ui.answer}`} value={pattern} onChange={setPattern} onSubmit={submit} inputRef={editor} mark={sess.solved ? null : mark}
                          disabled={sess.solved} invalid={last && !fb.valid && last.pattern === pattern} describedBy="last-result" />
           <div className="desk-result" id="last-result" ref={result} role="status">
             {last && (
@@ -120,13 +121,13 @@ function Workspace({ api, sess, carried, shownAt, onResult }) {
                           onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(); } }} />
               </details>
               <div className="desk-actions">
-                <Button type="submit" variant="primary" disabled={!pattern.trim() || busy} busy={pending === "attempt"} busyText="Checking">Check my pattern<CornerDownLeft className="key-hint" aria-hidden="true" /></Button>
+                <Button type="submit" variant="primary" disabled={!pattern.trim() || busy} busy={pending === "attempt"} busyText="Checking">Check my {ui.answer}<CornerDownLeft className="key-hint" aria-hidden="true" /></Button>
                 <Button icon={Lightbulb} disabled={busy} busy={pending === "hint"} busyText="Finding a hint" onClick={() => send("hint")}>Hint</Button>
                 <Button icon={CircleHelp} disabled={busy} busy={pending === "checkin"} busyText="One moment" onClick={() => send("checkin", { checkin: "stuck" })}>I'm stuck</Button>
                 <span className="spacer" />
                 <Button variant="ghost" disabled={busy} onClick={() => send("skip")}>Skip this problem</Button>
               </div>
-              <p className="keys"><kbd>Enter</kbd> checks your pattern. <kbd>Ctrl</kbd> <kbd>Enter</kbd> sends what you write to the tutor.</p>
+              <p className="keys"><kbd>Enter</kbd> checks your {ui.answer}. <kbd>Ctrl</kbd> <kbd>Enter</kbd> sends what you write to the tutor.</p>
             </>
           )}
         </form>
@@ -159,7 +160,7 @@ function Workspace({ api, sess, carried, shownAt, onResult }) {
             </div>
           </form>
         )}
-        <Earlier items={items} latest={note} />
+        <Earlier items={items} latest={note} ui={ui} />
       </aside>
     </div>
   );
@@ -181,7 +182,7 @@ function Reply({ text, asked, solved }) {
   );
 }
 
-function Earlier({ items, latest }) {
+function Earlier({ items, latest, ui }) {
   const past = items.filter((t) => t !== latest);
   const wide = useRef(window.innerWidth >= 960);
   if (past.length < 2) return null;
@@ -193,7 +194,7 @@ function Earlier({ items, latest }) {
           <li key={t.id} className={`is-${t.role}`}>
             <span className="who">{t.role === "tutor" ? "Tutor" : "You"}</span>
             <div>
-              {t.pattern && <MarkedPattern value={t.pattern} />}
+              {t.pattern && <ui.MarkedAnswer value={t.pattern} />}
               {t.feedback && <span className="muted">{t.feedback.text}</span>}
               {t.text && <p><RichText text={t.text} /></p>}
               {t.kind in ASKED && <span className="muted">{ASKED[t.kind]}</span>}

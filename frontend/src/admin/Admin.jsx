@@ -3,10 +3,10 @@
 // so it is gone when the tab closes.
 import { useEffect, useMemo, useState } from "react";
 import { Archive as ArchiveIcon, ChartNoAxesColumn, ClipboardCheck, FileCode2, LayoutDashboard, ListTree, LogIn, LogOut, SlidersHorizontal, Tags, Users } from "lucide-react";
-import { adminApi } from "../lib/api.js";
+import { adminApi, publicApi } from "../lib/api.js";
 import { go } from "../lib/router.js";
 import { store } from "../lib/store.js";
-import { Button, ErrorBox, Field, Redirect, Tag, useAction, Wordmark } from "../ui.jsx";
+import { Button, ErrorBox, Field, Loading, Redirect, Tag, useAction, Wordmark } from "../ui.jsx";
 import ClassView from "./ClassView.jsx";
 import Decisions from "./Decisions.jsx";
 import Overview, { ParticipantsPage } from "./Overview.jsx";
@@ -51,6 +51,12 @@ export default function Admin({ path }) {
   const title = PAGES.find((p) => path.startsWith(p.path))?.label;
   useEffect(() => { document.title = title && auth ? `${title} - Klass` : "Staff login - Klass"; }, [title, auth]);
 
+  // The names of the skills, for every screen below.
+  const [skills, setSkills] = useState(null);
+  const names = useAction();
+  const loadNames = () => names.run(async () => setSkills((await publicApi.courses()).flatMap((c) => c.skills)));
+  useEffect(() => { if (auth) loadNames(); /* eslint-disable-line react-hooks/exhaustive-deps */ }, [auth]);
+
   if (!auth) {
     return <Login onLogin={(a) => { store.set(AUTH_KEY, a); setAuth(a); }} />;
   }
@@ -85,7 +91,7 @@ export default function Admin({ path }) {
       </aside>
       <main className="admin-main" id="admin-main" tabIndex={-1}>
         <div className="wrap">
-          <page.Page api={api} role={auth.role} id={page.sub ? path.slice(page.path.length + 1) : undefined} />
+          {names.error ? <div className="stack"><ErrorBox error={names.error} /><div><Button onClick={loadNames}>Try again</Button></div></div> : !skills ? <Loading /> : <page.Page api={api} role={auth.role} skills={skills} id={page.sub ? path.slice(page.path.length + 1) : undefined} />}
         </div>
       </main>
     </div>

@@ -1,9 +1,10 @@
 // Pre-, post- and delayed test. Items come without answer keys; no score is shown.
 import { useEffect, useRef, useState } from "react";
 import { store } from "../lib/store.js";
-import { PatternEditor } from "../regex-ui.jsx";
+import { courseUi } from "../courses/index.js";
 import { Button, ErrorBox, Loading, Notice, Option, PageHead, useAction } from "../ui.jsx";
 
+const { AnswerEditor } = courseUi();          // the tests belong to the study, and so to its course
 const INTRO = {
   pre: { title: "First test", text: "Eight questions about the four lessons. If you are not sure, give your best guess. There is no tutor here and you will not see a score." },
   post: { title: "Second test", text: "Practice is over. Eight new questions, on your own and without looking anything up." },
@@ -84,7 +85,7 @@ export default function TestPage({ api, type, onDone }) {
                       </p>
                       {it.item_type === "write" ? (
                         <>
-                          <PatternEditor large={false} label="Your pattern" describedBy={`q-${it.item_no}-prompt`}
+                          <AnswerEditor large={false} label="Your pattern" describedBy={`q-${it.item_no}-prompt`}
                                          value={answers[it.item_no] || ""} onChange={(v) => setAnswer(it.item_no, v)} />
                         </>
                       ) : (

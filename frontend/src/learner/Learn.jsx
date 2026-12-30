@@ -1,8 +1,8 @@
 // The complete skill map: every lesson and every practice, with what may be opened now.
 import { useEffect, useState } from "react";
-import { Preview, SkillSign } from "../regex-ui.jsx";
-import { ErrorBox, Loading, useAction } from "../ui.jsx";
+import { ErrorBox, Loading, count, useAction } from "../ui.jsx";
 import { STATUS, fact, nextStep } from "./course.jsx";
+import { Preview, SkillSign } from "./record.jsx";
 
 export default function Learn({ api, me }) {
   const [map, setMap] = useState(null);
@@ -13,11 +13,11 @@ export default function Learn({ api, me }) {
   const study = me.mode === "study";
   const next = nextStep(map);
   const why = !study ? "Take them in order, or open the one you need."
-    : me.stage === "lesson" ? "Read the four lessons in order. Practice opens after the first test."
+    : me.stage === "lesson" ? "Read the lessons in order. Practice opens after the first test."
     : me.stage === "session" ? "Practise the skills in order. You can look at a lesson again at any time." : "The lessons stay open if you want to look something up.";
   return (
     <div className="page"><div className="container learn">
-      <header className="learn-head"><h1>Four skills, one path</h1><p className="lead">{why}</p></header>
+      <header className="learn-head"><h1>{count(map.skills.length, "skill", true)}, one path</h1><p className="lead">{why}</p></header>
       <ol className="skills">
         {map.skills.map((s) => {
           const isNext = map.next?.skill === s.skill;

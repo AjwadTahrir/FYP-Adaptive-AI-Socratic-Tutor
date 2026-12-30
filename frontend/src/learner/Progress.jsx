@@ -1,7 +1,7 @@
 // What the learner has done so far, in facts. No score, no estimate.
 import { useEffect, useState } from "react";
-import { Dot, OUTCOMES, ProblemSet, outcomeOf } from "../regex-ui.jsx";
 import { ErrorBox, Loading, useAction } from "../ui.jsx";
+import { Dot, OUTCOMES, ProblemSet, outcomeOf } from "./record.jsx";
 
 export default function Progress({ api }) {
   const [data, setData] = useState(null);
@@ -16,7 +16,7 @@ export default function Progress({ api }) {
     <div className="page"><div className="container record">
       <header className="record-head">
         <h1>Your work so far</h1>
-        <p className="lead">{all.length ? "What you solved, and whether you had help with it." : "Every problem you try will be kept here, inside the symbols of its skill."}</p>
+        <p className="lead">{all.length ? "What you solved, and whether you had help with it." : "Every problem you try will be kept here, under its skill."}</p>
         {all.length > 0 && (
           <dl className="tally">
             <div><dd>{n("alone", "checked")}</dd><dt>solved on your own or proved in a check</dt></div>

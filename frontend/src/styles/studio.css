@@ -120,6 +120,11 @@
 .board .preview { align-self: center; padding: var(--s-6); background: var(--surface); border-radius: var(--r-lg); color: var(--text); flex: 0 1 auto; }
 .board .preview .rx-line { font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem); }
 
+/* ------------------------------------------------------------ catalogue */
+.courses > ul { list-style: none; margin: var(--s-8) 0 0; padding: 0; display: grid; gap: var(--s-6); }
+.courses h2 { font-size: clamp(1.875rem, 1.4rem + 1.6vw, 2.75rem); line-height: 1.1; }
+.course-skills { list-style: none; margin: var(--s-6) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-6); font-family: var(--font-display); font-size: 1.1875rem; }
+
 /* ------------------------------------------------------------ skill map */
 .btn-lg { height: 48px; padding: 0 var(--s-6); font-size: var(--text-md); }
 .home { display: grid; grid-template-columns: minmax(0, 8fr) minmax(260px, 4fr); gap: var(--s-8) var(--s-12); padding-top: clamp(var(--s-8), 5vh, 56px); padding-bottom: var(--s-12); align-items: start; }

@@ -32,7 +32,19 @@ function Finder() {
   );
 }
 
+/** The front page: what Klass is, whatever the course. */
+export function Welcome() {
+  return <Entry title="Find out why an answer went wrong"
+                lead="Klass looks for the misconception behind a wrong answer and adapts its help to it. You read a short lesson, solve problems, and a tutor works beside you." />;
+}
+
+/** The address for study invitations (#/join). It does not say that the help adapts to a misconception: only one of the
+    two versions in the study does that, and knowing it could change what a participant expects. */
 export function Join() {
+  return <Entry title={STUDY_TITLE} lead="Read a short lesson, write a pattern, and get a question back when it does not work yet." />;
+}
+
+function Entry({ title, lead }) {
   const [code, setCode] = useState(draft().study_code || "");
   const [mine, setMine] = useState("");
   const { busy, error, run } = useAction();
@@ -49,8 +61,8 @@ export function Join() {
     <>
       <div className="entry container">
         <div className="entry-text">
-          <h1>{STUDY_TITLE}</h1>
-          <p className="lead">Read a short lesson, write a pattern, and get a question back when it does not work yet.</p>
+          <h1>{title}</h1>
+          <p className="lead">{lead}</p>
         </div>
         <Finder />
         <section className="entry-join" aria-labelledby="join">
@@ -137,7 +149,7 @@ export function Consent() {
           </div>
           <div className="form-actions">
             <Button variant="primary" disabled={!all} onClick={() => { saveDraft({ consent: true }); go("/profile"); }}>I agree, continue</Button>
-            <Button variant="ghost" icon={ArrowLeft} onClick={() => go("/")}>Back</Button>
+            <Button variant="ghost" icon={ArrowLeft} onClick={() => go(open ? "/" : "/join")}>Back</Button>
           </div>
           {!all && <p className="muted small">Tick every statement to continue. If you do not agree, simply close this page.</p>}
         </section>

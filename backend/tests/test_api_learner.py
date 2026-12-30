@@ -294,7 +294,7 @@ def test_screens_know_the_codes_in_the_logs():
     (Until the Klass redesign this test compared the action texts with the tutor screen, which is gone.)"""
     import re
     from pathlib import Path
-    from app.course.regex import REGEX as course
+    from app.course.registry import COURSES
     from app.policy import klass as k
     src = Path(__file__).resolve().parents[2] / "frontend" / "src"
     js = (src / "admin" / "labels.js").read_text(encoding="utf-8")
@@ -305,7 +305,13 @@ def test_screens_know_the_codes_in_the_logs():
                                k.CHECK_QUESTION, k.NEXT_PROBLEM}
     assert keys("CONDITIONS") == set(k.CONDITIONS)
     assert keys("LEVELS") == {k.INDEPENDENT, k.GUIDED, k.EXPLAIN}
-    assert keys("SKILLS") == {s.code for s in course.skills}
+    # the names of skills come from the server, and each course of the server has its screens
+    assert "SKILLS" not in js
+    registry = (src / "courses" / "index.js").read_text(encoding="utf-8")
+    assert set(re.search(r"const COURSES = \{(.*?)\};", registry).group(1).replace(" ", "").split(",")) == set(COURSES)
+    for c in COURSES.values():
+        ui = (src / "courses" / c.course / "index.js").read_text(encoding="utf-8")
+        assert set(re.findall(r"(\w+): \[", re.search(r"signs: \{(.*?)\},", ui).group(1))) == {s.code for s in c.skills}
     assert keys("STATUSES") == {"ok", "regenerated", "fallback", "fixed"}
     assert keys("KINDS") >= {"attempt", "hint", "stuck", "reply", "skip", "check"}
     practice = (src / "learner" / "Practice.jsx").read_text(encoding="utf-8")

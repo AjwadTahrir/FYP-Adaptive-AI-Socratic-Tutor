@@ -2,26 +2,11 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Check, X } from "lucide-react";
 import { go } from "../lib/router.js";
-import { compile } from "../lib/regex.js";
-import { Found, MarkedPattern, SkillSign } from "../regex-ui.jsx";
-import Lab from "./Lab.jsx";
+import { courseUi } from "../courses/index.js";
+import { SkillSign } from "./record.jsx";
 import { Button, ErrorBox, Loading, Option, RichText, useAction } from "../ui.jsx";
 
-function Example({ ex }) {
-  const { find } = compile(ex.pattern);
-  return (
-    <div className="lesson-example">
-      <MarkedPattern value={ex.pattern} start={ex.reach?.[0]} end={ex.reach?.[1]} />
-      <p>{ex.means}</p>
-      <dl>
-        <div><dt>Finds a match in</dt><dd>{ex.match.map((s) => <Found key={s} text={s} at={find?.(s)} />)}</dd></div>
-        <div><dt>Finds none in</dt><dd>{ex.nomatch.map((s) => <Found key={s} text={s} />)}</dd></div>
-      </dl>
-    </div>
-  );
-}
-
-function Exercise({ ex, checked, onCheck }) {
+function Exercise({ ex, words, checked, onCheck }) {
   const [picked, setPicked] = useState([]);
   const right = ex.options.every((o) => picked.includes(o) === ex.key.includes(o));
   return (
@@ -34,7 +19,7 @@ function Exercise({ ex, checked, onCheck }) {
           return (
             <Option key={o} type="checkbox" className={checked ? (picked.includes(o) === yes ? "is-right" : "is-wrong") : ""} checked={picked.includes(o)} disabled={checked}
                     onChange={(e) => setPicked(e.target.checked ? [...picked, o] : picked.filter((x) => x !== o))}
-                    label={<>{o}{checked && <span className="answer">{picked.includes(o) === yes ? <Check aria-hidden="true" /> : <X aria-hidden="true" />}{yes ? "match" : "no match"}<span className="sr-only">{picked.includes(o) === yes ? ", you were right" : ", you chose the opposite"}</span></span>}</>} />
+                    label={<>{o}{checked && <span className="answer">{picked.includes(o) === yes ? <Check aria-hidden="true" /> : <X aria-hidden="true" />}{yes ? words.yes : words.no}<span className="sr-only">{picked.includes(o) === yes ? ", you were right" : ", you chose the opposite"}</span></span>}</>} />
           );
         })}
       </div>
@@ -62,6 +47,7 @@ export default function Lesson({ api, skill, mode, onDone }) {
     const map = await api.skills().catch(() => null);
     go(map?.next?.kind === "lesson" ? `/lesson/${map.next.skill}` : "/study");
   }
+  const ui = courseUi(lesson.course);
   const last = lesson.number === lesson.of;
   return (
     <article className="lesson">
@@ -76,11 +62,11 @@ export default function Lesson({ api, skill, mode, onDone }) {
             <h2>{s.heading}</h2>
             {s.text.map((t) => <p key={t}><RichText text={t} /></p>)}
           </div>
-          {s.examples.length > 0 && <div className="lesson-side">{s.examples.map((ex) => <Example key={ex.pattern} ex={ex} />)}</div>}
+          {s.examples.length > 0 && <div className="lesson-side">{s.examples.map((ex) => <ui.LessonExample key={ex.pattern} ex={ex} />)}</div>}
         </section>
       ))}
-      <Lab key={skill} skill={skill} play={lesson.play} />
-      <Exercise ex={lesson.exercise} checked={checked} onCheck={() => setChecked(true)} />
+      <ui.Lab key={skill} skill={skill} play={lesson.play} />
+      <Exercise ex={lesson.exercise} words={ui.option} checked={checked} onCheck={() => setChecked(true)} />
       <footer className="lesson-foot">
         <ErrorBox error={save.error} />
         <div className="row">

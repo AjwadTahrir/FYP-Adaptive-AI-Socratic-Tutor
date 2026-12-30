@@ -1,7 +1,7 @@
 // Study 2: the same moment answered by both versions of the tutor. Raters see one reply at a time, in random
 // order, and are not told which version wrote it or what the learner did next.
 import { useEffect, useState } from "react";
-import { MarkedPattern } from "../regex-ui.jsx";
+import { courseUi } from "../courses/index.js";
 import { Button, Empty, ErrorBox, Field, Loading, PageHead, RichText, useAction } from "../ui.jsx";
 import { CONDITIONS, num } from "./labels.js";
 
@@ -30,7 +30,7 @@ function Next({ api, onSaved }) {
   if (load.error) return <ErrorBox error={load.error} />;
   if (!d) return <Loading />;
   if (!d.item) return <Empty title={d.progress.total ? "You have rated every reply" : "No replies to rate yet"}>{d.progress.total ? `${d.progress.total} of ${d.progress.total} done.` : "The researcher first prepares pairs of replies from recorded answers."}</Empty>;
-  const it = d.item;
+  const it = d.item, { MarkedAnswer } = courseUi(d.course);
   async function submit(e) {
     e.preventDefault();
     if (await save.run(() => api.study(2, `replies/${it.reply_id}/rating`, { rating, comment: comment.trim() || null }))) { if (onSaved) onSaved(); else next(); }
@@ -42,7 +42,7 @@ function Next({ api, onSaved }) {
         <h2 className="section-title">{it.prompt}</h2>
         <p className="small">A correct answer: <code>{it.reference}</code></p>
         {it.context.length > 0 && <details><summary>What happened before</summary><ol className="before">{it.context.map((c, i) => <li key={i}><strong>{c.role === "tutor" || c.role === "assistant" ? "Tutor" : "Learner"}</strong> <RichText text={c.content ?? c.text ?? c.message ?? ""} /></li>)}</ol></details>}
-        <div><h3>The learner sent</h3><MarkedPattern value={it.pattern} />{it.message && <blockquote>{it.message}</blockquote>}</div>
+        <div><h3>The learner sent</h3><MarkedAnswer value={it.pattern} />{it.message && <blockquote>{it.message}</blockquote>}</div>
       </div>
       <div className="stack">
         <div><h3>The tutor's reply</h3><blockquote><RichText text={it.reply} /></blockquote></div>

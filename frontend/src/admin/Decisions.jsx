@@ -2,10 +2,9 @@
 // worked: from what the learner sent to what the learner read. It shows logged values only and works nothing out again.
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, X } from "lucide-react";
-import { change } from "../lib/regex.js";
-import { MarkedPattern } from "../regex-ui.jsx";
+import { courseUi } from "../courses/index.js";
 import { Button, Empty, ErrorBox, Loading, PageHead, RichText, Tag, useAction } from "../ui.jsx";
-import { ACTIONS, CONDITIONS, KINDS, LEVELS, SKILLS, STATUSES, num, when } from "./labels.js";
+import { ACTIONS, CONDITIONS, KINDS, LEVELS, STATUSES, num, when } from "./labels.js";
 
 const WHY_LEVEL = {
   threshold: "as the score suggests", hold: "kept from the turn before, because a change needs the same suggestion twice",
@@ -13,9 +12,9 @@ const WHY_LEVEL = {
 };
 const START = { search: "", condition: "", skill: "", action: "", status: "", sort: "newest", page: 1 };
 
-export default function Decisions({ api, id }) {
+export default function Decisions({ api, id, skills }) {
   const [q, setQ] = useState(START);              // kept while a decision is open, so Back returns to the same list
-  return id ? <Inspector key={id} api={api} id={id} /> : <Log api={api} q={q} setQ={setQ} />;
+  return id ? <Inspector key={id} api={api} id={id} /> : <Log api={api} q={q} setQ={setQ} skills={skills} />;
 }
 
 function Pick({ label, value, options, onChange }) {
@@ -27,7 +26,7 @@ function Pick({ label, value, options, onChange }) {
   );
 }
 
-function Log({ api, q, setQ }) {
+function Log({ api, q, setQ, skills }) {
   const [data, setData] = useState(null);
   const [typed, setTyped] = useState(q.search);
   const load = useAction();
@@ -42,7 +41,7 @@ function Log({ api, q, setQ }) {
         <label className="filter is-wide"><span>Learner code or pattern</span>
           <input className="input input-sm code" value={typed} onChange={(e) => setTyped(e.target.value)} /></label>
         <Pick label="Tutor version" value={q.condition} options={CONDITIONS} onChange={(v) => set("condition", v)} />
-        <Pick label="Skill" value={q.skill} options={SKILLS} onChange={(v) => set("skill", v)} />
+        <Pick label="Skill" value={q.skill} options={Object.fromEntries(skills.map((s) => [s.skill, s.name]))} onChange={(v) => set("skill", v)} />
         <Pick label="Action" value={q.action} options={ACTIONS} onChange={(v) => set("action", v)} />
         <Pick label="Reply" value={q.status} options={STATUSES} onChange={(v) => set("status", v)} />
         <label className="filter"><span>Order</span><select className="select input-sm" value={q.sort} onChange={(e) => set("sort", e.target.value)}>
@@ -105,8 +104,8 @@ function Scale({ score, lower, upper }) {
 
 const Meter = ({ value }) => <span className="meter" aria-hidden="true">{value != null && <i style={{ width: `${Math.min(1, value) * 100}%` }} />}</span>;
 
-/** The learner's pattern and its repair, with only the changed characters marked. */
-function Repair({ from, to }) {
+/** The learner's answer and its repair, with only the changed characters marked. */
+function Repair({ from, to, change }) {
   const parts = change(from, to);
   return (
     <div className="repair">
@@ -141,6 +140,7 @@ function Inspector({ api, id }) {
   if (load.error) return <div className="stack"><div>{back}</div><ErrorBox error={load.error} /></div>;
   if (!t) return <Loading text="Collecting the trace" />;
   const { learner: l, signals: s, diagnosis: dx, policy: p, generation: g } = t;
+  const ui = courseUi(t.course);
   const parts = s ? [["Errors", "e", s.errors], ["Hints", "h", s.hints], ["Response time", "t", s.time]] : [];
   const have = parts.filter(([, , v]) => v != null);
   const model = t.learner_model;
@@ -154,13 +154,13 @@ function Inspector({ api, id }) {
   const stages = [
     { id: "submission", title: "Learner submission", result: KINDS[l.kind] || l.kind, body: <>
       <p>{t.problem.prompt}</p>
-      {l.latest_pattern ? <MarkedPattern value={l.latest_pattern} /> : none("No pattern was submitted yet.")}
-      {!l.pattern && l.latest_pattern && <p className="caption">The learner sent no new pattern here. This is the latest one.</p>}
+      {l.latest_pattern ? <ui.MarkedAnswer value={l.latest_pattern} /> : none(`No ${ui.answer} was submitted yet.`)}
+      {!l.pattern && l.latest_pattern && <p className="caption">The learner sent no new {ui.answer} here. This is the latest one.</p>}
       {l.message && <blockquote>{l.message}</blockquote>}</> },
     { id: "correctness", title: "Correctness", tone: l.is_correct === false ? "off" : null, result: l.tests.length ? `${passed} of ${l.tests.length} strings as asked` : "Nothing to check",
       body: l.tests.length ? <>
         <ul className="test-grid">{l.tests.map((x) => <li key={x.text} className={x.as_expected ? "" : "is-off"}>{x.as_expected ? <Check aria-hidden="true" /> : <X aria-hidden="true" />}<code>{x.text || "(empty)"}</code><span>should {x.should_match ? "match" : "not match"}{x.as_expected ? "" : ", but does the opposite"}</span></li>)}</ul>
-        <p className="caption">Reference solution <code>{t.problem.reference}</code>{t.problem.revision_then !== t.problem.revision_now && ` (the problem has been edited since: version ${t.problem.revision_then} then, ${t.problem.revision_now} now, so these results may differ from what the learner saw)`}</p></> : none("No pattern to run against the test strings.") },
+        <p className="caption">Reference solution <code>{t.problem.reference}</code>{t.problem.revision_then !== t.problem.revision_now && ` (the problem has been edited since: version ${t.problem.revision_then} then, ${t.problem.revision_now} now, so these results may differ from what the learner saw)`}</p></> : none(`No ${ui.answer} to run against the test strings.`) },
     { id: "signals", title: "Interaction signals", result: s ? `${s.consecutive_errors ?? 0} wrong in a row${s.stuck ? ", said “I'm stuck”" : ""}` : "None recorded",
       body: s ? <dl className="signals">{parts.map(([n, k, v]) => <div key={k}><dt><code>{k}</code>{n}</dt><Meter value={v} /><dd>{v == null ? "missing" : num(v)}</dd></div>)}</dl> : none("This turn carries no signals.") },
     { id: "score", title: "Struggle score", result: s ? `S = ${num(s.score)}` : "Not calculated",
@@ -169,10 +169,10 @@ function Inspector({ api, id }) {
         {p.lower != null && s.score != null && <Scale score={s.score} lower={p.lower} upper={p.upper} />}</> : none("There is no score without signals.") },
     { id: "candidate", title: "Candidate misconception", result: !dx ? "None" : dx.name || "Unknown", body: !dx ? none(l.is_correct ? "A correct answer is not diagnosed." : "There was no wrong answer to diagnose.") : <>
       {!dx.from_this_answer && <p className="caption">Carried over from the latest wrong answer on this problem.</p>}
-      {dx.name ? <p>Every smallest repair carries the same label, <strong>{dx.name}</strong>. That is the rule for naming a misconception.</p> : <p>{dx.reason === "no_repair" ? "No small change makes the pattern pass, so no misconception is named." : `No misconception is named: ${dx.reason}.`}</p>}
+      {dx.name ? <p>Every smallest repair carries the same label, <strong>{dx.name}</strong>. That is the rule for naming a misconception.</p> : <p>{dx.reason === "no_repair" ? `No small change makes the ${ui.answer} pass, so no misconception is named.` : `No misconception is named: ${dx.reason}.`}</p>}
       <p className={`use ${dx.used_by_policy ? "is-used" : ""}`}>{dx.used_by_policy ? "The policy used this diagnosis." : blind ? "Recorded for the analysis only. The struggle-only version never receives it." : "The policy did not need it for this action."}</p></> },
     { id: "repair", title: "Repair evidence", result: !dx ? "None" : dx.repair ? `${dx.level} ${dx.level === 1 ? "edit" : "edits"}, ${dx.edits_tried} candidates tried` : `${dx.edits_tried ?? 0} candidates tried`, body: !dx ? none("There is no repair to show.") : <>
-      {dx.repair && l.latest_pattern && <Repair from={l.latest_pattern} to={dx.repair} />}
+      {dx.repair && l.latest_pattern && <Repair from={l.latest_pattern} to={dx.repair} change={ui.change} />}
       {dx.working?.length > 1 && <p className="small">All {dx.working.length} smallest repairs: {dx.working.map(([code, fix], i) => <span key={i}>{i > 0 && ", "}<code>{fix}</code> ({code})</span>)}</p>}
       <p className="caption">Engine {dx.engine_version}{dx.time_ms != null && `, ${dx.time_ms} ms`}</p></> },
     { id: "model", title: "Learner model update", result: p0 ? `${num(p0.p_before, 3)} to ${num(p0.p_after, 3)}` : "Skill estimate unchanged", body: <>
@@ -192,7 +192,7 @@ function Inspector({ api, id }) {
       {g.drafts.length > 0 && <ul className="checks">{g.drafts.map((d, i) => <li key={i} className={d.issues?.length ? "is-off" : ""}>{d.issues?.length ? <X aria-hidden="true" /> : <Check aria-hidden="true" />}Draft {i + 1}: {d.issues?.length ? `rejected, ${d.issues.join(", ")}` : "passed every check"}</li>)}</ul>}
       {rejected > 0 && rejected === g.drafts.length && <p className="caption">No draft passed, so the prepared text was sent.</p>}
       {g.delivered ? <div className="delivered"><p className="small muted">What the learner read</p><p><RichText text={g.delivered} /></p>
-        {g.annotation && <MarkedPattern value={g.annotation.pattern} start={g.annotation.start} end={g.annotation.end} note={g.annotation.note} />}</div> : none("No text was sent.")}</> },
+        {g.annotation && <ui.MarkedAnswer value={g.annotation.pattern} start={g.annotation.start} end={g.annotation.end} note={g.annotation.note} />}</div> : none("No text was sent.")}</> },
   ];
   const jump = (sid) => { const el = document.getElementById(`stage-${sid}`); el?.querySelector("details")?.setAttribute("open", ""); el?.scrollIntoView({ block: "start", behavior: "smooth" }); el?.querySelector("summary")?.focus({ preventScroll: true }); };
   return (

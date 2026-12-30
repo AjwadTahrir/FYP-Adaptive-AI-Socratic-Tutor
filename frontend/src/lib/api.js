@@ -33,18 +33,19 @@ export async function request(method, path, { body, participant, token, raw } = 
   return res.status === 204 ? null : res.json();
 }
 
-// Learner calls, bound to a participant code.
-export function learnerApi(code) {
+// Learner calls, bound to a participant code and, for class learners, to the course they opened.
+export function learnerApi(code, course) {
   const o = { participant: code };
+  const of = course ? `?course=${encodeURIComponent(course)}` : "";
   return {
     me: () => request("GET", "/participants/me", o),
     withdraw: () => request("DELETE", `/participants/${encodeURIComponent(code)}`, o),
     test: (type) => request("GET", `/tests/${type}`, o),
     submitTest: (type, answers) => request("POST", `/tests/${type}/attempts`, { ...o, body: { answers } }),
-    skills: () => request("GET", "/skills", o),
+    skills: () => request("GET", `/skills${of}`, o),
     lesson: (skill) => request("GET", `/skills/${skill}/lesson`, o),
     completeLesson: (skill) => request("POST", "/lesson/complete", { ...o, body: { skill } }),
-    progress: () => request("GET", "/progress", o),
+    progress: () => request("GET", `/progress${of}`, o),
     startSession: (skill) => request("POST", "/sessions", { ...o, body: { skill } }),
     check: (sid) => request("GET", `/sessions/${sid}/check`, o),
     submitCheck: (sid, body) => request("POST", `/sessions/${sid}/check`, { ...o, body }),
@@ -56,6 +57,7 @@ export function learnerApi(code) {
 }
 
 export const publicApi = {
+  courses: () => request("GET", "/courses"),
   checkCode: (study_code) => request("POST", "/participants/check-code", { body: { study_code } }),
   join: (body) => request("POST", "/participants", { body }),
 };

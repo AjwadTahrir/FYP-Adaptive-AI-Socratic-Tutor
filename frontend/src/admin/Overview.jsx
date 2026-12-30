@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { Download, RefreshCw, Search, UserMinus } from "lucide-react";
 import { Button, Confirm, Empty, ErrorBox, Loading, Notice, PageHead, useAction } from "../ui.jsx";
 import BarList from "./BarList.jsx";
-import { SKILLS } from "./labels.js";
 
 const CONDITIONS = ["adaptive", "socratic", "direct", "unassigned"];
 const FUNNEL = [
@@ -78,7 +77,6 @@ export default function Overview({ api }) {
 }
 
 function KlassSummary({ d }) {
-  const L = Object.values(SKILLS);
   const replies = d.replies.ok + d.replies.regenerated + d.replies.fallback;
   const share = (n, of) => (of ? `${n} of ${of} (${Math.round((100 * n) / of)}%)` : "none yet");
   const facts = [
@@ -101,7 +99,7 @@ function KlassSummary({ d }) {
           <p className="caption">Each participant practises two skills with diagnosis and two without. The six pairs are given out in random blocks of six.</p>
           <table className="table is-plain">
             <thead><tr><th scope="col">Skill</th><th scope="col" className="num">With diagnosis</th><th scope="col" className="num">Struggle only</th></tr></thead>
-            <tbody>{Object.entries(d.per_skill).map(([k, v], i) => <tr key={k}><th scope="row">{k}. {L[i]}</th><td className="num">{v.diagnosis}</td><td className="num">{v.struggle}</td></tr>)}</tbody>
+            <tbody>{Object.entries(d.per_skill).map(([k, v]) => <tr key={k}><th scope="row">{k}. {d.skill_names[k]}</th><td className="num">{v.diagnosis}</td><td className="num">{v.struggle}</td></tr>)}</tbody>
           </table>
           <p className="caption">Pairs used: {Object.entries(d.allocations).map(([k, v]) => `${k} ${v}`).join(", ")}</p>
         </section>

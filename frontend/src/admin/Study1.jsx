@@ -1,7 +1,7 @@
 // Study 1: two people name the misconception behind real wrong answers, without seeing what the engine said.
 // The researcher settles the differences and compares the engine with the agreed labels.
 import { useEffect, useState } from "react";
-import { MarkedPattern } from "../regex-ui.jsx";
+import { courseUi } from "../courses/index.js";
 import { Button, Empty, ErrorBox, Field, Loading, PageHead, useAction } from "../ui.jsx";
 import { num, pct } from "./labels.js";
 
@@ -27,7 +27,7 @@ function Next({ api, onSaved }) {
   if (load.error) return <ErrorBox error={load.error} />;
   if (!d) return <Loading />;
   if (!d.item) return <Empty title={d.progress.total ? "You have labelled every answer" : "No answers to label yet"}>{d.progress.total ? `${d.progress.total} of ${d.progress.total} done.` : "The researcher first draws a sample of recorded wrong answers."}</Empty>;
-  const it = d.item;
+  const it = d.item, { MarkedAnswer } = courseUi(d.course);
   async function submit(e) {
     e.preventDefault();
     if (await save.run(() => api.study(1, `items/${it.item_id}/label`, { label }))) { if (onSaved) onSaved(); else next(); }
@@ -37,7 +37,7 @@ function Next({ api, onSaved }) {
       <div className="stack">
         <p className="muted small">Answer {d.progress.rated + 1} of {d.progress.total}</p>
         <h2 className="section-title">{it.prompt}</h2>
-        <MarkedPattern value={it.pattern} />
+        <MarkedAnswer value={it.pattern} />
         {it.message && <blockquote>{it.message}</blockquote>}
         <ul className="test-list">{it.failing.map((f) => <li key={f.text}><code>{f.text || "(empty)"}</code> should {f.should_match ? "match, but does not" : "not match, but does"}</li>)}</ul>
       </div>

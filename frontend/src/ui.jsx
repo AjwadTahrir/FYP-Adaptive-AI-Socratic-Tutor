@@ -247,3 +247,10 @@ export function Redirect({ to }) {
   useEffect(() => { go(to); }, [to]);
   return null;
 }
+
+const NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+/** "four skills", "one skill"; `start` for the start of a sentence. */
+export function count(n, noun, start) {
+  const text = `${NUMBERS[n] ?? n} ${noun}${n === 1 ? "" : "s"}`;
+  return start ? text[0].toUpperCase() + text.slice(1) : text;
+}

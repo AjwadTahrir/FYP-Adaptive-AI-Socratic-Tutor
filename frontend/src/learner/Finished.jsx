@@ -1,9 +1,9 @@
 // The end of a practice: what happened, from the learner's own record, and one next step.
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
-import { Dot, OUTCOMES, ProblemSet, outcomeOf } from "../regex-ui.jsx";
 import { Button, ErrorBox, Loading, useAction } from "../ui.jsx";
 import { CoursePath, nextStep } from "./course.jsx";
+import { Dot, OUTCOMES, ProblemSet, outcomeOf } from "./record.jsx";
 
 const NEXT_STAGE = { posttest: "All four skills are done. A second short test comes next.", survey: "The questionnaire comes next." };
 

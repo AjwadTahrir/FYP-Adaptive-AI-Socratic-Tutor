@@ -1,6 +1,7 @@
 // What the skill map says, in one place for Home, Learn and the end of a practice.
 import { Check } from "lucide-react";
-import { SkillSign } from "../regex-ui.jsx";
+import { count } from "../ui.jsx";
+import { SkillSign } from "./record.jsx";
 
 export const STATUS = { not_started: "Not started", practising: "Practising", ready: "Ready" };
 
@@ -9,10 +10,10 @@ export function nextStep(map) {
   const n = map.next;
   const s = map.skills.find((x) => x.skill === n?.skill);
   const read = map.skills.filter((x) => x.lesson_done).length;
-  if (!n) return { title: "You are ready in all four skills", text: "Open any lesson or practice again whenever you like." };
+  if (!n) return { title: "You are ready in every skill", text: "Open any lesson or practice again whenever you like." };
   if (n.kind === "lesson") {
-    return { ...n, title: s.name, label: `Lesson ${map.skills.indexOf(s) + 1} of 4, about ${s.minutes} minutes`, href: `#/lesson/${n.skill}`, action: "Read the lesson",
-             text: n.reason || (read ? s.summary : "Four short lessons come first. They introduce every symbol you will need.") };
+    return { ...n, title: s.name, label: `Lesson ${map.skills.indexOf(s) + 1} of ${map.skills.length}, about ${s.minutes} minutes`, href: `#/lesson/${n.skill}`, action: "Read the lesson",
+             text: n.reason || (read ? s.summary : `${count(map.skills.length, "short lesson", true)} ${map.skills.length === 1 ? "comes" : "come"} first, with everything you will need.`) };
   }
   if (n.kind === "practice") {
     return { ...n, title: s.name, label: n.resume ? "You left a problem open here" : `Practice, ${s.problems} problems with a tutor beside you`, href: `#/practice/${n.skill}`,
@@ -29,7 +30,7 @@ export function fact(s) {
   return s.lesson_done ? "Lesson read" : `Lesson, about ${s.minutes} minutes`;
 }
 
-/** The four skills as stops on one line. */
+/** The skills as stops on one line. */
 export function CoursePath({ map }) {
   return (
     <ol className="path">

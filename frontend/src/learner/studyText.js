@@ -44,15 +44,15 @@ export const PRIOR_EXPERIENCE = [
 export const INFO_CLASS = [
   {
     heading: "What this is",
-    body: "Klass teaches regular expressions through short lessons and problems, with an AI tutor beside you. You can use it at your own pace.",
+    body: "Klass teaches through short lessons and problems, with an AI tutor beside you. You can use it at your own pace.",
   },
   {
     heading: "What is stored",
-    body: "Your patterns, your messages and your progress, linked to a random code. Your name and email are not asked for. Your lecturer sees totals for the class when at least five people have practised a skill, and never your own work.",
+    body: "Your answers, your messages and your progress, linked to a random code. Your name and email are not asked for. Your lecturer sees totals for the class when at least five people have practised a skill, and never your own work.",
   },
   {
     heading: "The AI tutor",
-    body: "Your messages are sent to an AI language model provider to write the replies. Do not type personal information into them. The system also makes automatic judgements about your patterns, and these can be wrong.",
+    body: "Your messages are sent to an AI language model provider to write the replies. Do not type personal information into them. The system also makes automatic judgements about your answers, and these can be wrong.",
   },
   {
     heading: "Leaving",

@@ -63,7 +63,7 @@ def test_one_full_loop_without_regular_expressions(only_sums, monkeypatch):
     # a wrong answer, its diagnosis and a targeted reply
     s = klass.post(who, "/sessions", {"skill": "carrying"})
     sid = s["session_id"]
-    assert s["course"] == "sums" and s["opening"].startswith("Write a number for the task")
+    assert (s["course"], s["skill_name"]) == ("sums", "Carrying") and s["opening"].startswith("Write a number for the task")
     bad = klass.turn(who, sid, kind="attempt", pattern="forty")
     assert bad["items"][-1]["feedback"]["text"] == "That number cannot run yet: write digits only"
     s = klass.turn(who, sid, kind="attempt", pattern="32")

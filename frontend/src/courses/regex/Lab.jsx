@@ -3,9 +3,9 @@
 // the same for every learner.
 import { useState } from "react";
 import { RotateCcw } from "lucide-react";
-import { compile } from "../lib/regex.js";
-import { Found, PatternEditor } from "../regex-ui.jsx";
-import { Button } from "../ui.jsx";
+import { compile } from "./regex.js";
+import { Found, PatternEditor } from "./ui.jsx";
+import { Button } from "../../ui.jsx";
 
 function Toggle({ on, onClick, children, label }) {
   return <button type="button" className="lab-toggle" aria-pressed={on} aria-label={label} onClick={onClick}>{children}</button>;

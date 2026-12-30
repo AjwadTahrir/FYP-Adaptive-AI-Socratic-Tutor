@@ -1,10 +1,9 @@
 // The lecturer's page: which ideas the class finds hard. Totals only, and nothing for small groups.
 import { useEffect, useState } from "react";
-import { MarkedPattern } from "../regex-ui.jsx";
+import { courseUi } from "../courses/index.js";
 import { Empty, ErrorBox, Loading, PageHead, useAction } from "../ui.jsx";
-import { SKILLS } from "./labels.js";
 
-export default function ClassView({ api }) {
+export default function ClassView({ api, skills }) {
   const [skill, setSkill] = useState("");
   const [data, setData] = useState(null);
   const [open, setOpen] = useState(null);
@@ -20,7 +19,7 @@ export default function ClassView({ api }) {
       <PageHead title="Class insights" lead="Which ideas are hard: how many learners have shown each mistake at least once while practising.">
         <label className="row-tight"><span className="small">Skill</span>
           <select className="select input-sm" value={skill} onChange={(e) => setSkill(e.target.value)}>
-            <option value="">All four</option>{Object.entries(SKILLS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            <option value="">All skills</option>{skills.map((s) => <option key={s.skill} value={s.skill}>{s.name}</option>)}
           </select></label>
       </PageHead>
       <ErrorBox error={load.error} />
@@ -53,12 +52,13 @@ function Detail({ api, code }) {
   useEffect(() => { load.run(async () => setD(await api.misconception(code))); /* eslint-disable-line react-hooks/exhaustive-deps */ }, [api, code]);
   if (load.error) return <ErrorBox error={load.error} />;
   if (!d) return <Loading />;
+  const { MarkedAnswer } = courseUi(d.course);
   const n = (v) => (v == null ? `fewer than ${d.min_group}` : v);
   return (
     <section className="mistake-detail" aria-label={d.name}>
       <h2 className="section-title">{d.name}</h2>
       <p>{d.description}</p>
-      <figure className="marked"><MarkedPattern value={d.example} /><figcaption>A typical answer when the task is: {d.example_task}</figcaption></figure>
+      <figure className="marked"><MarkedAnswer value={d.example} /><figcaption>A typical answer when the task is: {d.example_task}</figcaption></figure>
       <dl className="pairs">
         <dt>Learners who showed it</dt><dd>{n(d.learners)}</dd>
         <dt>Later passed a check without help</dt><dd>{n(d.passed_check)}</dd>

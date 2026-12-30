@@ -1,10 +1,11 @@
 // The independent check: the same idea, a new problem, nobody in the margin.
 import { useEffect, useRef, useState } from "react";
-import { Examples, PatternEditor } from "../regex-ui.jsx";
+import { courseUi } from "../courses/index.js";
 import { Button, ErrorBox, Loading, useAction } from "../ui.jsx";
 
 export default function CheckQuestion({ api, sessionId, onContinue, onFinished }) {
-  const [problem, setProblem] = useState(null);
+  const [data, setData] = useState(null);
+  const problem = data?.problem;
   const [pattern, setPattern] = useState("");
   const [result, setResult] = useState(null);
   const load = useAction();
@@ -12,7 +13,7 @@ export default function CheckQuestion({ api, sessionId, onContinue, onFinished }
   const shownAt = useRef(0);
   const title = useRef(null);
   const done = useRef(null);
-  useEffect(() => { load.run(async () => { setProblem((await api.check(sessionId)).problem); shownAt.current = Date.now(); }); /* eslint-disable-line react-hooks/exhaustive-deps */ }, [api, sessionId]);
+  useEffect(() => { load.run(async () => { setData(await api.check(sessionId)); shownAt.current = Date.now(); }); /* eslint-disable-line react-hooks/exhaustive-deps */ }, [api, sessionId]);
   useEffect(() => { if (problem) title.current?.focus(); }, [problem]);
   useEffect(() => { if (result?.accepted) done.current?.focus(); }, [result]);
 
@@ -23,6 +24,7 @@ export default function CheckQuestion({ api, sessionId, onContinue, onFinished }
   }
   if (load.error) return <div className="page"><div className="measure stack"><ErrorBox error={load.error} /><div><Button onClick={onContinue}>Back to practice</Button></div></div></div>;
   if (!problem) return <div className="solo"><div className="solo-inner"><Loading text="Preparing the question" /></div></div>;
+  const ui = courseUi(data.course);
   const fb = result?.feedback;
   return (
     <div className="solo">
@@ -31,9 +33,9 @@ export default function CheckQuestion({ api, sessionId, onContinue, onFinished }
         <p className="solo-why">Same idea, new problem, no hints. You can submit once, so read it through before you send it.</p>
         <section aria-label="Check question">
           <p className="desk-prompt">{problem.prompt}</p>
-          <Examples rows={problem.examples} results={fb?.examples} />
+          <ui.Examples rows={problem.examples} results={fb?.examples} />
           <form className="desk-form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
-            <PatternEditor label="Your pattern" value={pattern} onChange={setPattern} onSubmit={submit} disabled={result?.accepted}
+            <ui.AnswerEditor label={`Your ${ui.answer}`} value={pattern} onChange={setPattern} onSubmit={submit} disabled={result?.accepted}
                            invalid={fb && !fb.valid} describedBy="check-result" />
             <div id="check-result" role="status">{fb && !fb.valid && <p className="solo-fix">{fb.text}. This did not count, so you can correct it.</p>}</div>
             <ErrorBox error={send.error} />

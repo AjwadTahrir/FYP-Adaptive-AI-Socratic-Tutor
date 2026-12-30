@@ -1,9 +1,9 @@
 // Home answers one question: what should I do next? The board holds the answer, the path shows where it sits.
 import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
-import { Preview, ProblemSet, SkillSign } from "../regex-ui.jsx";
-import { ErrorBox, Loading, useAction } from "../ui.jsx";
+import { ErrorBox, Loading, count, useAction } from "../ui.jsx";
 import { CoursePath, nextStep } from "./course.jsx";
+import { Preview, ProblemSet, SkillSign } from "./record.jsx";
 
 const STAGES = [["lesson", "Lessons"], ["pretest", "First test"], ["session", "Practice"], ["posttest", "Second test"], ["survey", "Questionnaire"], ["delayed", "Last test, a week later"]];
 
@@ -22,7 +22,7 @@ export default function Home({ api, me }) {
     <div className="home container">
       <header className="home-head">
         <h1>{begun ? "Welcome back" : "Welcome to Klass"}</h1>
-        <p className="lead">Your course is Regular expressions, in four skills.</p>
+        <p className="lead">Your course is {map.course.title}, in {count(map.skills.length, "skill")}.</p>
       </header>
       <section className="board home-board" aria-labelledby="next">
         <div className="board-text">

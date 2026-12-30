@@ -23,7 +23,7 @@ from app.learner.bkt import BktParams
 from app.llm import client as llm
 from app.llm import klass_prompts as kp
 from app.llm import verify
-from app.models import Decision, DiagnosisRow, Participant, PolicyVersion, Problem, Session, Signal, Turn, now
+from app.models import Decision, DiagnosisRow, Participant, PolicyVersion, Problem, Session, Skill, Signal, Turn, now
 from app.policy import klass as k
 from app.policy import signals as sg
 from app.services import learner_model as lm
@@ -133,7 +133,8 @@ def view(db: DB, sess: Session, p: Participant) -> dict:
     items = [_item(problem, t, marks.get(t.turn_id)) for t in turns if t.problem_id == problem.problem_id]
     solved = {t.problem_id for t in turns if t.kind == "attempt" and t.is_correct}
     end = deadline(sess, p)
-    return {"session_id": sess.session_id, "course": course.course, "skill": sess.skill_id, "phase": sess.phase,
+    return {"session_id": sess.session_id, "course": course.course, "skill": sess.skill_id,
+            "skill_name": db.get(Skill, sess.skill_id).name, "phase": sess.phase,
             "session_over": sess.ended_at is not None, "problem": public_problem(db, problem), "items": items,
             "solved": problem.problem_id in solved, "problems_solved": len(solved), "opening": kp.say(course, kp.OPENING),
             "checkin_due": checkin_due(sess, turns, problem.problem_id in solved),

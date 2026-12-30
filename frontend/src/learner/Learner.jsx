@@ -1,12 +1,13 @@
 // Everything after joining. The server says which stage the learner is in; a test or the questionnaire
 // takes over whatever address was opened, so no lesson or tutor is reachable beside it.
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, BookOpen, CalendarPlus, ChartNoAxesColumn, House, Settings2 } from "lucide-react";
-import { learnerApi } from "../lib/api.js";
+import { ArrowLeft, BookOpen, CalendarPlus, ChartNoAxesColumn, House, LibraryBig, Settings2 } from "lucide-react";
+import { learnerApi, publicApi } from "../lib/api.js";
 import { delayedTestIcs, downloadIcs } from "../lib/calendar.js";
 import { go } from "../lib/router.js";
 import { store } from "../lib/store.js";
 import { Button, ErrorBox, Loading, MaskedCode, Menu, Redirect, Wordmark, formatDate } from "../ui.jsx";
+import Courses from "./Courses.jsx";
 import Home from "./Home.jsx";
 import Learn from "./Learn.jsx";
 import Lesson from "./Lesson.jsx";
@@ -16,18 +17,25 @@ import Survey from "./Survey.jsx";
 import TestPage from "./TestPage.jsx";
 
 const TESTS = { pretest: "pre", posttest: "post", delayed: "delayed" };
-const TITLES = { study: "Home", learn: "Learn", progress: "Progress", lesson: "Lesson", practice: "Practice" };
+const TITLES = { courses: "Courses", study: "Home", learn: "Learn", progress: "Progress", lesson: "Lesson", practice: "Practice" };
 
 const NAV = [["study", "Home", House], ["learn", "Learn", BookOpen], ["progress", "Progress", ChartNoAxesColumn]];
+const CATALOGUE = ["courses", "Courses", LibraryBig];          // class learners only: the study is about one course
 
 export default function Learner({ path }) {
   const code = store.getCode();
   const api = useMemo(() => (code ? learnerApi(code) : null), [code]);
   const [me, setMe] = useState(null);
+  const [courses, setCourses] = useState(null);
+  const [chosen, setChosen] = useState(store.getCourse);
   const [error, setError] = useState(null);
   const refresh = useCallback(async () => {
     setError(null);
-    try { setMe(await api.me()); } catch (e) { setError(e); }
+    try {
+      const who = await api.me();
+      if (who.mode === "open") setCourses(await publicApi.courses());
+      setMe(who);
+    } catch (e) { setError(e); }
   }, [api]);
   useEffect(() => { if (api) refresh(); }, [api, refresh]);
 
@@ -35,6 +43,11 @@ export default function Learner({ path }) {
 
   const [, page, skill] = path.split("/");
   const stage = me?.stage;
+  const free = me?.mode === "open" && courses;
+  // The course of an open lesson or practice is the course of its skill; elsewhere it is the one opened last.
+  const course = !free ? undefined : (courses.find((c) => c.skills.some((s) => s.skill === skill)) || courses.find((c) => c.course === chosen))?.course;
+  const inCourse = useMemo(() => learnerApi(code, course), [code, course]);
+  useEffect(() => { if (course) { store.setCourse(course); setChosen(course); } }, [course]);
   const focused = stage in TESTS || stage === "survey";
   const working = page === "lesson" || page === "practice";       // focus mode: one way back and nothing else
   useEffect(() => { document.title = `${focused ? "Klass" : `${TITLES[page]} - Klass`}`; }, [page, focused]);
@@ -60,11 +73,13 @@ export default function Learner({ path }) {
   } else if (TESTS[stage]) body = <TestPage key={stage} api={api} type={TESTS[stage]} onDone={toMap} />;
   else if (stage === "survey") body = <Survey api={api} onDone={toMap} />;
   else if (stage === "waiting") body = <Waiting code={code} opensAt={me.delayed_opens_at} />;
-  else if (page === "lesson") body = <Lesson key={skill} api={api} skill={skill} mode={me.mode} onDone={refresh} />;
-  else if (page === "practice") body = <Practice key={skill} api={api} skill={skill} onDone={refresh} />;
-  else if (page === "progress") body = <Progress api={api} />;
-  else if (page === "learn") body = <Learn api={api} me={me} />;
-  else body = <Home api={api} me={me} />;
+  else if (page === "courses") body = free ? <Courses courses={courses} onOpen={setChosen} /> : <Redirect to="/study" />;
+  else if (free && !course) body = <Redirect to="/courses" />;
+  else if (page === "lesson") body = <Lesson key={skill} api={inCourse} skill={skill} mode={me.mode} onDone={refresh} />;
+  else if (page === "practice") body = <Practice key={skill} api={inCourse} skill={skill} onDone={refresh} />;
+  else if (page === "progress") body = <Progress api={inCourse} />;
+  else if (page === "learn") body = <Learn api={inCourse} me={me} />;
+  else body = <Home api={inCourse} me={me} />;
 
   const open = me?.design === "klass" && !focused && stage !== "waiting" && !error;
   const nav = open && !working;
@@ -76,7 +91,7 @@ export default function Learner({ path }) {
           <Wordmark href="#/study" />
           {nav && (
             <nav className="topnav" aria-label="Klass">
-              {NAV.map(([key, label, Icon]) => (
+              {(free ? [...NAV, CATALOGUE] : NAV).map(([key, label, Icon]) => (
                 <a key={key} href={`#/${key}`} aria-current={page === key ? "page" : undefined}><Icon aria-hidden="true" />{label}</a>))}
             </nav>
           )}

@@ -254,3 +254,34 @@ export and study reports.
 - The public entry page explains no symbol and has no pattern to try, so nobody is taught before the first lesson.
 - The consent statement says "information above". On wide screens the information is now beside it. The wording was left
   for the author, because it is ethics text.
+
+## Klass as a general platform
+
+Klass is now presented and built as a platform. Regular expressions is its first course, and the only one. The policy, the
+learner model, the diagnosis engine, the database and the study flow did not change. A test holds the exact prompts and
+fixed texts of the tutor from before this work: they come out the same.
+
+### What the report has to say differently
+
+| Report | Now | Change to make |
+|---|---|---|
+| Section 4.5: the course module "provides two functions, check(answer, problem) and diagnose(answer, problem)" | Those two were not enough. A course also gives its wording for the prompts and fixed texts, the check that a reply does not reveal an answer, the clean-up of an answer, the text of a result, the prompts for scoring reasoning and for labelling in Study 1, and typical wrong answers for the problem editor (`backend/app/course/base.py`). On the screens it gives the answer editor, examples, marks, previews and lesson controls (`frontend/src/courses/`) | Describe the wider interface, on the server and on the screens |
+| Section 4.5: "This is a design aim and has not been tested". Extensibility requirement: "Design review; not tested in this project" | An automatic test runs a very small second course (adding whole numbers) through lesson, wrong answer, diagnosis, tutor reply, check question and progress, with the regular expressions course removed | "The server part was tested with a small artificial course. Teaching another subject was not tested." The test uses the offline model, covers no screens and says nothing about learning, or about how hard a diagnosis engine for another subject would be |
+| Section 4.5: only a new course module is needed | True for the engine. A real course also needs its own screens in `frontend/src/courses/` and one line in each of the two lists of courses | Name both parts |
+| Section 6.3: "add a second course to test whether the design carries over to another subject" | Still future work | Keep |
+| Table 4.50, interface screens | New: Course catalogue (learner with a class code; courses with their skills, link to the skill map). New: a separate address for study invitations | Add both. The catalogue is not part of the study |
+
+### Choices that touch the study
+
+- **Send study participants to `/#/join`, not to the front page.** The front page now says that Klass looks for the
+  misconception and adapts its help. That describes only one of the two versions in the study, so it could change what
+  participants expect. `/#/join` keeps the wording from before. Study codes still work on the front page, so the
+  invitation has to carry the right link.
+- The front page says "looks for", not "finds": the diagnosis can be unknown, and it can be wrong.
+- Study participants never see the catalogue, and the server refuses them any course except regular expressions. The
+  stages, the allocation of the two versions and the order of the skills use the skills of that course only.
+- The information sheet, the consent statements, the question about earlier experience, the tests and the reminder not to
+  practise still name regular expressions. People with a class code are asked the same question about experience.
+- The information for class learners no longer names a subject: "Your answers" instead of "Your patterns".
+- The replies of the offline demonstration model lost the word "pattern", so that they fit any course. It is never used
+  with participants.

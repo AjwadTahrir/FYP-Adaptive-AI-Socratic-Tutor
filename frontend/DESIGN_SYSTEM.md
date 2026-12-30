@@ -40,11 +40,16 @@ Newsreader for titles, Geist for the interface, JetBrains Mono for patterns and 
 
 | Where | What |
 |---|---|
-| `src/regex-ui.jsx` | `PatternEditor`, `MarkedPattern`, `Examples`, `SkillSign`, `Found`, `Preview`, `ProblemSet`, `Dot` |
+| `src/courses/index.js` | what a course brings to the screens, and the lookup by course or skill |
+| `src/courses/regex/ui.jsx` | the regular expressions course: `PatternEditor`, `MarkedPattern`, `Examples`, `LessonExample`, `Found`, `Preview` |
+| `src/learner/record.jsx` | `SkillSign`, `ProblemSet`, `Dot`: a skill and the work on it, for any course |
 | `src/ui.jsx` | `Button`, `Field`, `Option`, `Notice`, `Confirm`, `Empty`, `Loading`, `MaskedCode`, `Menu` |
 | `src/learner/course.jsx` | the wording of the next step and `CoursePath` |
-| `src/learner/Lab.jsx` | the lesson controls for each skill. The first setting must equal the lesson's own pattern |
-| `src/admin/labels.js` | names for the codes in the logs. A test compares this file with the server |
+| `src/courses/regex/Lab.jsx` | the lesson controls for each skill. The first setting must equal the lesson's own pattern |
+| `src/admin/labels.js` | names for the codes in the logs. A test compares this file with the server. Names of skills come from `GET /courses` |
+
+Shared screens do not name a subject or a number of skills. They use the words and pieces of the course, and `count()` for
+numbers. The study's own wording (information sheet, tests, plan) is the exception. The catalogue shows real courses only.
 
 ## Before a change is done
 

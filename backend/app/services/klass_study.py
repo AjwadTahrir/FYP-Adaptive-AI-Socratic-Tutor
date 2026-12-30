@@ -209,6 +209,6 @@ def allocation_table(db: DB) -> dict:
     rows = db.execute(select(Participant.skill_allocation, func.count()).where(Participant.skill_allocation.is_not(None))
                       .group_by(Participant.skill_allocation)).all()
     counts = {a: 0 for a in ALLOCATIONS} | dict(rows)
-    return {"allocations": counts,
+    return {"allocations": counts, "skill_names": {s.letter: s.name for s in skills(db)},
             "per_skill": {L: {k.DIAGNOSIS: sum(n for a, n in counts.items() if L in a),
                               k.STRUGGLE: sum(n for a, n in counts.items() if L not in a)} for L in "ABCD"}}

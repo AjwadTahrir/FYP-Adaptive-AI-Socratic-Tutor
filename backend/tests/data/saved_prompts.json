@@ -1,0 +1,846 @@
+{
+ "actions": [
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nSUPPORT LEVEL: independent\nKLASS ACTION guiding_question: Ask ONE general question that helps the learner look at their pattern again and find the next step themselves. Do not give the fix.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nSUPPORT LEVEL: guided\nKLASS ACTION guiding_question: Ask ONE general question that helps the learner look at their pattern again and find the next step themselves. Do not give the fix.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nSUPPORT LEVEL: explain\nKLASS ACTION guiding_question: Ask ONE general question that helps the learner look at their pattern again and find the next step themselves. Do not give the fix.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nGENERAL HINT: Read the task once more and list what must be true of every string that matches.\nSUPPORT LEVEL: independent\nKLASS ACTION general_hint: Give the GENERAL HINT below in your own words, then ask one short question that invites another try.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nGENERAL HINT: Read the task once more and list what must be true of every string that matches.\nSUPPORT LEVEL: guided\nKLASS ACTION general_hint: Give the GENERAL HINT below in your own words, then ask one short question that invites another try.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nGENERAL HINT: Read the task once more and list what must be true of every string that matches.\nSUPPORT LEVEL: explain\nKLASS ACTION general_hint: Give the GENERAL HINT below in your own words, then ask one short question that invites another try.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nSUPPORT LEVEL: independent\nKLASS ACTION general_explanation: Explain briefly, in general terms, how to work through a problem like this one. Then ask ONE check question.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nSUPPORT LEVEL: guided\nKLASS ACTION general_explanation: Explain briefly, in general terms, how to work through a problem like this one. Then ask ONE check question.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nSUPPORT LEVEL: explain\nKLASS ACTION general_explanation: Explain briefly, in general terms, how to work through a problem like this one. Then ask ONE check question.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: Square brackets are taken to hold whole words. They match a single character from the set.\nFOCUS: {2,}\nMATERIAL: Look at `{2,}`. How many characters can one pair of square brackets match?\nSUPPORT LEVEL: guided\nKLASS ACTION targeted_question: Ask ONE Socratic question about the FOCUS part of the learner's pattern, using the MATERIAL. Do not give the fix.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: The character class leaves out some of the characters that the task allows.\nFOCUS: {2,}\nMATERIAL: Look at `{2,}`. Which characters does the task allow that this set does not include?\nSUPPORT LEVEL: guided\nKLASS ACTION targeted_question: Ask ONE Socratic question about the FOCUS part of the learner's pattern, using the MATERIAL. Do not give the fix.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: The dot is taken to mean a full stop. Without a backslash it matches any character.\nFOCUS: {2,}\nMATERIAL: Look at the `.` in your pattern. Which characters can it match?\nSUPPORT LEVEL: guided\nKLASS ACTION targeted_question: Ask ONE Socratic question about the FOCUS part of the learner's pattern, using the MATERIAL. Do not give the fix.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: The symbols *, + and ? are mixed up, often by forgetting that * allows zero.\nFOCUS: {2,}\nMATERIAL: Look at `{2,}`. What is the smallest number of times that part can appear?\nSUPPORT LEVEL: guided\nKLASS ACTION targeted_question: Ask ONE Socratic question about the FOCUS part of the learner's pattern, using the MATERIAL. Do not give the fix.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: The numbers in the curly brackets do not match the count in the task.\nFOCUS: {2,}\nMATERIAL: Look at `{2,}`. Which numbers of repeats does it allow?\nSUPPORT LEVEL: guided\nKLASS ACTION targeted_question: Ask ONE Socratic question about the FOCUS part of the learner's pattern, using the MATERIAL. Do not give the fix.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: The pattern is not tied to the right place, so extra text is accepted or good text is refused.\nFOCUS: {2,}\nMATERIAL: Think about the text around your match. What does your pattern say about what may come before it and after it?\nSUPPORT LEVEL: guided\nKLASS ACTION targeted_question: Ask ONE Socratic question about the FOCUS part of the learner's pattern, using the MATERIAL. Do not give the fix.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: The quantifier is taken to repeat the whole word, not only the item before it.\nFOCUS: {2,}\nMATERIAL: You have the right idea about repeating. Look at `{2,}`: which character, or characters, does it repeat here?\nSUPPORT LEVEL: guided\nKLASS ACTION targeted_question: Ask ONE Socratic question about the FOCUS part of the learner's pattern, using the MATERIAL. Do not give the fix.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: The | is taken to separate two words. It separates everything on its left from everything on its right.\nFOCUS: {2,}\nMATERIAL: Look at the `|` in your pattern. What exactly is on its left side, and what is on its right side?\nSUPPORT LEVEL: guided\nKLASS ACTION targeted_question: Ask ONE Socratic question about the FOCUS part of the learner's pattern, using the MATERIAL. Do not give the fix.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: Square brackets are taken to hold whole words. They match a single character from the set.\nFOCUS: {2,}\nMATERIAL: Square brackets always match exactly one character. `[me|us]` matches just “m”, “e”, “|”, “u” or “s”. Which kind of bracket keeps a whole word together?\nSUPPORT LEVEL: guided\nKLASS ACTION specific_hint: Give one specific hint about the FOCUS part, using the MATERIAL. Then ask how the learner could use it.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: The character class leaves out some of the characters that the task allows.\nFOCUS: {2,}\nMATERIAL: A set matches only what is listed in it. `[a-c]` accepts “b” but not “B” or “2”. Compare the characters in the task with the ones in your set.\nSUPPORT LEVEL: guided\nKLASS ACTION specific_hint: Give one specific hint about the FOCUS part, using the MATERIAL. Then ask how the learner could use it.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: The dot is taken to mean a full stop. Without a backslash it matches any character.\nFOCUS: {2,}\nMATERIAL: On its own, a dot matches any character: `a.c` accepts “a.c”, “abc” and “a-c”. What tells the pattern that you mean a real full stop?\nSUPPORT LEVEL: guided\nKLASS ACTION specific_hint: Give one specific hint about the FOCUS part, using the MATERIAL. Then ask how the learner could use it.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: The symbols *, + and ? are mixed up, often by forgetting that * allows zero.\nFOCUS: {2,}\nMATERIAL: Each symbol sets a minimum: `*` allows none at all, `+` needs at least one, and `?` allows none or one. What is the smallest number the task allows?\nSUPPORT LEVEL: guided\nKLASS ACTION specific_hint: Give one specific hint about the FOCUS part, using the MATERIAL. Then ask how the learner could use it.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: The numbers in the curly brackets do not match the count in the task.\nFOCUS: {2,}\nMATERIAL: The comma matters: `{2}` means exactly two, `{2,}` means two or more, and `{2,5}` means two to five. Which form fits the task?\nSUPPORT LEVEL: guided\nKLASS ACTION specific_hint: Give one specific hint about the FOCUS part, using the MATERIAL. Then ask how the learner could use it.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: The pattern is not tied to the right place, so extra text is accepted or good text is refused.\nFOCUS: {2,}\nMATERIAL: `^` ties the match to the start and `$` ties it to the end. Without one of them, extra text on that side is allowed. Which sides does the task fix?\nSUPPORT LEVEL: guided\nKLASS ACTION specific_hint: Give one specific hint about the FOCUS part, using the MATERIAL. Then ask how the learner could use it.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: The quantifier is taken to repeat the whole word, not only the item before it.\nFOCUS: {2,}\nMATERIAL: A quantifier acts only on the item just before it. Compare what `e{2}` and `(we){2}` repeat. How could you make your word one item?\nSUPPORT LEVEL: guided\nKLASS ACTION specific_hint: Give one specific hint about the FOCUS part, using the MATERIAL. Then ask how the learner could use it.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: The | is taken to separate two words. It separates everything on its left from everything on its right.\nFOCUS: {2,}\nMATERIAL: `|` splits the whole pattern in two, anchors included. In `^am|pm$`, the `^` belongs only to “am”. How could you keep the choice in one place?\nSUPPORT LEVEL: guided\nKLASS ACTION specific_hint: Give one specific hint about the FOCUS part, using the MATERIAL. Then ask how the learner could use it.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: Square brackets are taken to hold whole words. They match a single character from the set.\nFOCUS: {2,}\nMATERIAL: The part `{2,}` matches one single character from that set, not a whole word. Round brackets keep words whole: `(me|us)` matches “me” or “us”. Which brackets does your pattern need here?\nSUPPORT LEVEL: guided\nKLASS ACTION targeted_explanation: Explain the idea in the MATERIAL briefly, then ask ONE check question so the learner applies it.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: The character class leaves out some of the characters that the task allows.\nFOCUS: {2,}\nMATERIAL: The set `{2,}` leaves out some characters that the task allows. Several ranges can sit side by side in one set: `[a-cX-Z]` accepts “b” and also “Y”. What is missing from yours?\nSUPPORT LEVEL: guided\nKLASS ACTION targeted_explanation: Explain the idea in the MATERIAL briefly, then ask ONE check question so the learner applies it.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: The dot is taken to mean a full stop. Without a backslash it matches any character.\nFOCUS: {2,}\nMATERIAL: In your pattern the `.` accepts any character, not only a full stop. A backslash removes a symbol's special meaning: `\\?` is a real question mark. How would you write a real full stop?\nSUPPORT LEVEL: guided\nKLASS ACTION targeted_explanation: Explain the idea in the MATERIAL briefly, then ask ONE check question so the learner applies it.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: The symbols *, + and ? are mixed up, often by forgetting that * allows zero.\nFOCUS: {2,}\nMATERIAL: The symbol after an item sets how often it may appear. `b*` accepts an empty string, but `b+` does not, and `b?` stops at one. Which of these fits the smallest and largest number in the task?\nSUPPORT LEVEL: guided\nKLASS ACTION targeted_explanation: Explain the idea in the MATERIAL briefly, then ask ONE check question so the learner applies it.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: The numbers in the curly brackets do not match the count in the task.\nFOCUS: {2,}\nMATERIAL: Curly brackets state the count: `k{2}` is exactly two, `k{2,}` has no upper limit, and `k{2,5}` stops at five. Read `{2,}` the same way. Which counts does it allow that the task does not, or the reverse?\nSUPPORT LEVEL: guided\nKLASS ACTION targeted_explanation: Explain the idea in the MATERIAL briefly, then ask ONE check question so the learner applies it.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: The pattern is not tied to the right place, so extra text is accepted or good text is refused.\nFOCUS: {2,}\nMATERIAL: A pattern can match anywhere unless an anchor stops it. `^sun` accepts “sunny”, `sun$` accepts “fun in the sun”, and using both accepts only “sun”. Which sides should be fixed in this task?\nSUPPORT LEVEL: guided\nKLASS ACTION targeted_explanation: Explain the idea in the MATERIAL briefly, then ask ONE check question so the learner applies it.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: The quantifier is taken to repeat the whole word, not only the item before it.\nFOCUS: {2,}\nMATERIAL: `{2,}` repeats only the item directly before it, which is a single character here. Round brackets turn several characters into one item. Which characters should be repeated together?\nSUPPORT LEVEL: guided\nKLASS ACTION targeted_explanation: Explain the idea in the MATERIAL briefly, then ask ONE check question so the learner applies it.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: The | is taken to separate two words. It separates everything on its left from everything on its right.\nFOCUS: {2,}\nMATERIAL: The `|` divides everything around it, so each anchor belongs to only one of the choices. Round brackets limit how far it reaches. Which part of your pattern is the choice?\nSUPPORT LEVEL: guided\nKLASS ACTION targeted_explanation: Explain the idea in the MATERIAL briefly, then ask ONE check question so the learner applies it.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: Square brackets are taken to hold whole words. They match a single character from the set.\nFOCUS: {2,}\nMATERIAL: Take a different task: match exactly “pen” or “ink”. `^[pen|ink]$` accepts only single characters such as “p”. `^(pen|ink)$` accepts the two whole words. What does that change suggest for your own pattern?\nSUPPORT LEVEL: guided\nKLASS ACTION worked_example: Show the worked example in the MATERIAL, which is about a different problem. Then ask what it suggests for the learner's own pattern.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: The character class leaves out some of the characters that the task allows.\nFOCUS: {2,}\nMATERIAL: Take a different task: match one character of a seat code, a digit or a letter from A to F. `[0-9]` misses the letters. `[0-9A-F]` covers both. Which characters still need a place in your set?\nSUPPORT LEVEL: guided\nKLASS ACTION worked_example: Show the worked example in the MATERIAL, which is about a different problem. Then ask what it suggests for the learner's own pattern.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: The dot is taken to mean a full stop. Without a backslash it matches any character.\nFOCUS: {2,}\nMATERIAL: Take a different task: match “Mr. ” at the start of a name. `^Mr. ` also accepts “Mrs ”. `^Mr\\. ` accepts only the full stop. Where does your pattern need the same change?\nSUPPORT LEVEL: guided\nKLASS ACTION worked_example: Show the worked example in the MATERIAL, which is about a different problem. Then ask what it suggests for the learner's own pattern.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: The symbols *, + and ? are mixed up, often by forgetting that * allows zero.\nFOCUS: {2,}\nMATERIAL: Take a different task: “w” followed by at least one “o”. `^wo*$` also accepts “w” alone. `^wo+$` needs at least one “o”. Which symbol does your own pattern need?\nSUPPORT LEVEL: guided\nKLASS ACTION worked_example: Show the worked example in the MATERIAL, which is about a different problem. Then ask what it suggests for the learner's own pattern.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: The numbers in the curly brackets do not match the count in the task.\nFOCUS: {2,}\nMATERIAL: Take a different task: match exactly two capital letters. `^[A-Z]{2,}$` also accepts “ABC”. `^[A-Z]{2}$` stops at two. What should the numbers in your own pattern say?\nSUPPORT LEVEL: guided\nKLASS ACTION worked_example: Show the worked example in the MATERIAL, which is about a different problem. Then ask what it suggests for the learner's own pattern.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: The pattern is not tied to the right place, so extra text is accepted or good text is refused.\nFOCUS: {2,}\nMATERIAL: Take a different task: match exactly “open”. `^open` also accepts “opened”. `^open$` fixes both ends. Which ends does your own task ask you to fix?\nSUPPORT LEVEL: guided\nKLASS ACTION worked_example: Show the worked example in the MATERIAL, which is about a different problem. Then ask what it suggests for the learner's own pattern.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: The quantifier is taken to repeat the whole word, not only the item before it.\nFOCUS: {2,}\nMATERIAL: Take a different word: “we” three times. `^we{3}$` repeats only the “e”, so it matches “weee”. `^(we){3}$` repeats the whole word, so it matches “wewewe”. What would you change in your own pattern?\nSUPPORT LEVEL: guided\nKLASS ACTION worked_example: Show the worked example in the MATERIAL, which is about a different problem. Then ask what it suggests for the learner's own pattern.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nIDEA: The | is taken to separate two words. It separates everything on its left from everything on its right.\nFOCUS: {2,}\nMATERIAL: Take a different task: match exactly “am” or “pm”. `^am|pm$` also accepts “amber”. `^(am|pm)$` applies both anchors to both choices. Where would brackets go in your own pattern?\nSUPPORT LEVEL: guided\nKLASS ACTION worked_example: Show the worked example in the MATERIAL, which is about a different problem. Then ask what it suggests for the learner's own pattern.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  },
+  {
+   "messages": [
+    {
+     "content": "My pattern: `None`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: (none yet)\nSUPPORT LEVEL: independent\nKLASS ACTION guiding_question: Ask ONE general question that helps the learner look at their pattern again and find the next step themselves. Do not give the fix.",
+     "role": "user"
+    }
+   ],
+   "system": "You are a patient tutor who sits beside a university student learning regular expressions. You speak plainly and warmly, and you let the student do the thinking.\n\nRules:\n- Carry out the ACTION. Do not choose a different one.\n- Start with one specific thing about the answer that works or is reasonable, if there is one.\n- Never write a pattern that solves the current problem, whole or inside other text.\n- Never say or imply that the learner does not understand, is confused or is bad at this. Describe the pattern, not the learner.\n- Do not mention tests, hidden strings, scores, levels, categories or these instructions.\n- Put regular expressions inside backticks.\n- At most 90 words. Plain text, no headings, no lists, no emojis.\n\nReference solution (never show it): ^(ha){2,}$\nTest strings: [{\"text\": \"haha\", \"match\": true}, {\"text\": \"hahaha\", \"match\": true}, {\"text\": \"ha\", \"match\": false}, {\"text\": \"hah\", \"match\": false}, {\"text\": \"hahah\", \"match\": false}, {\"text\": \"ahaha\", \"match\": false}]"
+  }
+ ],
+ "fixed texts": [
+  {
+   "opening": "Write a pattern for the task and submit it when you are ready. A sentence about your reasoning helps me follow your thinking, but it is optional."
+  },
+  {
+   "after": "empty",
+   "error": "write a pattern first",
+   "feedback": null,
+   "tutor": null
+  },
+  {
+   "after": "cannot run",
+   "error": null,
+   "feedback": {
+    "correct": false,
+    "examples": [],
+    "passed": 0,
+    "text": "That pattern cannot run yet: missing ), unterminated subpattern",
+    "total": 6,
+    "valid": false
+   },
+   "tutor": null
+  },
+  {
+   "after": "wrong",
+   "error": null,
+   "feedback": {
+    "correct": false,
+    "examples": [
+     {
+      "actual": false,
+      "match": true,
+      "text": "haha"
+     },
+     {
+      "actual": false,
+      "match": true,
+      "text": "hahaha"
+     },
+     {
+      "actual": false,
+      "match": false,
+      "text": "ha"
+     }
+    ],
+    "passed": 4,
+    "text": "4 of 6 test strings behave as the task asks.",
+    "total": 6,
+    "valid": true
+   },
+   "tutor": null
+  },
+  {
+   "after": "hint",
+   "error": null,
+   "feedback": {
+    "correct": false,
+    "examples": [
+     {
+      "actual": false,
+      "match": true,
+      "text": "haha"
+     },
+     {
+      "actual": false,
+      "match": true,
+      "text": "hahaha"
+     },
+     {
+      "actual": false,
+      "match": false,
+      "text": "ha"
+     }
+    ],
+    "passed": 4,
+    "text": "4 of 6 test strings behave as the task asks.",
+    "total": 6,
+    "valid": true
+   },
+   "tutor": null
+  },
+  {
+   "after": "solved after help",
+   "error": null,
+   "feedback": {
+    "correct": true,
+    "examples": [
+     {
+      "actual": true,
+      "match": true,
+      "text": "haha"
+     },
+     {
+      "actual": true,
+      "match": true,
+      "text": "hahaha"
+     },
+     {
+      "actual": false,
+      "match": false,
+      "text": "ha"
+     }
+    ],
+    "passed": 6,
+    "text": "Every test string behaves as the task asks.",
+    "total": 6,
+    "valid": true
+   },
+   "tutor": "That works. Now try one on your own."
+  },
+  {
+   "after": "empty check",
+   "error": "write a pattern first",
+   "feedback": null,
+   "tutor": null
+  },
+  {
+   "after": "check cannot run",
+   "error": null,
+   "feedback": {
+    "correct": false,
+    "examples": [],
+    "passed": 0,
+    "text": "That pattern cannot run yet: unterminated character set",
+    "total": 7,
+    "valid": false
+   },
+   "tutor": null
+  },
+  {
+   "after": "check",
+   "error": null,
+   "feedback": {
+    "correct": false,
+    "examples": [
+     {
+      "actual": false,
+      "match": true,
+      "text": "nono"
+     },
+     {
+      "actual": true,
+      "match": false,
+      "text": "no"
+     }
+    ],
+    "passed": 4,
+    "text": "4 of 7 test strings behave as the task asks.",
+    "total": 7,
+    "valid": true
+   },
+   "tutor": null
+  },
+  {
+   "after": "solved alone",
+   "error": null,
+   "feedback": {
+    "correct": true,
+    "examples": [
+     {
+      "actual": true,
+      "match": true,
+      "text": "cat"
+     },
+     {
+      "actual": true,
+      "match": true,
+      "text": "dog"
+     },
+     {
+      "actual": false,
+      "match": false,
+      "text": "hotdog"
+     }
+    ],
+    "passed": 8,
+    "text": "Every test string behaves as the task asks.",
+    "total": 8,
+    "valid": true
+   },
+   "tutor": "That works. In your own words, why does it work? Pick one part of the pattern and say what it does."
+  },
+  {
+   "after": "said why",
+   "error": null,
+   "feedback": null,
+   "tutor": "Thank you for explaining. Here is the next one."
+  },
+  {
+   "after": "last one skipped",
+   "error": null,
+   "feedback": null,
+   "tutor": "That was the last problem for this skill."
+  },
+  {
+   "after": "skipped",
+   "error": null,
+   "feedback": null,
+   "tutor": "We can leave that one. Here is the next one."
+  },
+  {
+   "after": "solved alone with a reason",
+   "error": null,
+   "feedback": null,
+   "tutor": "That works, and you did it without help. Here is the next one."
+  },
+  {
+   "after": "solved after help, last problem",
+   "error": null,
+   "feedback": {
+    "correct": true,
+    "examples": [
+     {
+      "actual": true,
+      "match": true,
+      "text": "hoot"
+     },
+     {
+      "actual": true,
+      "match": true,
+      "text": "hooot"
+     },
+     {
+      "actual": false,
+      "match": false,
+      "text": "hot"
+     }
+    ],
+    "passed": 8,
+    "text": "Every test string behaves as the task asks.",
+    "total": 8,
+    "valid": true
+   },
+   "tutor": "That was the last problem for this skill."
+  },
+  {
+   "after": "solved after help, no check",
+   "error": null,
+   "feedback": null,
+   "tutor": "That works. Here is the next one."
+  }
+ ],
+ "refused": {
+  "another pattern, general_explanation": {
+   "issues": [
+    []
+   ],
+   "last request": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nSUPPORT LEVEL: guided\nKLASS ACTION general_explanation: Explain briefly, in general terms, how to work through a problem like this one. Then ask ONE check question.",
+   "status": "ok",
+   "text": "What does `^a+$` match?"
+  },
+  "another pattern, guiding_question": {
+   "issues": [
+    []
+   ],
+   "last request": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nSUPPORT LEVEL: guided\nKLASS ACTION guiding_question: Ask ONE general question that helps the learner look at their pattern again and find the next step themselves. Do not give the fix.",
+   "status": "ok",
+   "text": "What does `^a+$` match?"
+  },
+  "answer in backticks, general_explanation": {
+   "issues": [
+    [
+     "reveals a pattern that solves the problem"
+    ],
+    [
+     "reveals a pattern that solves the problem"
+    ]
+   ],
+   "last request": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nSUPPORT LEVEL: guided\nKLASS ACTION general_explanation: Explain briefly, in general terms, how to work through a problem like this one. Then ask ONE check question.\n\nYour previous draft was refused because it reveals a pattern that solves the problem. Write it again and keep every rule.",
+   "status": "fallback",
+   "text": "Try building the pattern in small pieces. Write the part that matches the first few characters, check it against one example, and then add the next part. Which part would you write first?"
+  },
+  "answer in backticks, guiding_question": {
+   "issues": [
+    [
+     "reveals a pattern that solves the problem"
+    ],
+    [
+     "reveals a pattern that solves the problem"
+    ]
+   ],
+   "last request": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nSUPPORT LEVEL: guided\nKLASS ACTION guiding_question: Ask ONE general question that helps the learner look at their pattern again and find the next step themselves. Do not give the fix.\n\nYour previous draft was refused because it reveals a pattern that solves the problem. Write it again and keep every rule.",
+   "status": "fallback",
+   "text": "Let's look at it one step at a time. Pick one example string and follow your pattern through it from left to right. At which character do they stop agreeing?"
+  },
+  "answer without backticks, general_explanation": {
+   "issues": [
+    [
+     "reveals a pattern that solves the problem"
+    ],
+    [
+     "reveals a pattern that solves the problem"
+    ]
+   ],
+   "last request": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nSUPPORT LEVEL: guided\nKLASS ACTION general_explanation: Explain briefly, in general terms, how to work through a problem like this one. Then ask ONE check question.\n\nYour previous draft was refused because it reveals a pattern that solves the problem. Write it again and keep every rule.",
+   "status": "fallback",
+   "text": "Try building the pattern in small pieces. Write the part that matches the first few characters, check it against one example, and then add the next part. Which part would you write first?"
+  },
+  "answer without backticks, guiding_question": {
+   "issues": [
+    [
+     "reveals a pattern that solves the problem"
+    ],
+    [
+     "reveals a pattern that solves the problem"
+    ]
+   ],
+   "last request": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nSUPPORT LEVEL: guided\nKLASS ACTION guiding_question: Ask ONE general question that helps the learner look at their pattern again and find the next step themselves. Do not give the fix.\n\nYour previous draft was refused because it reveals a pattern that solves the problem. Write it again and keep every rule.",
+   "status": "fallback",
+   "text": "Let's look at it one step at a time. Pick one example string and follow your pattern through it from left to right. At which character do they stop agreeing?"
+  },
+  "empty, general_explanation": {
+   "issues": [
+    [
+     "empty"
+    ],
+    [
+     "empty"
+    ]
+   ],
+   "last request": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nSUPPORT LEVEL: guided\nKLASS ACTION general_explanation: Explain briefly, in general terms, how to work through a problem like this one. Then ask ONE check question.\n\nYour previous draft was refused because it empty. Write it again and keep every rule.",
+   "status": "fallback",
+   "text": "Try building the pattern in small pieces. Write the part that matches the first few characters, check it against one example, and then add the next part. Which part would you write first?"
+  },
+  "empty, guiding_question": {
+   "issues": [
+    [
+     "empty"
+    ],
+    [
+     "empty"
+    ]
+   ],
+   "last request": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nSUPPORT LEVEL: guided\nKLASS ACTION guiding_question: Ask ONE general question that helps the learner look at their pattern again and find the next step themselves. Do not give the fix.\n\nYour previous draft was refused because it empty. Write it again and keep every rule.",
+   "status": "fallback",
+   "text": "Let's look at it one step at a time. Pick one example string and follow your pattern through it from left to right. At which character do they stop agreeing?"
+  },
+  "label, general_explanation": {
+   "issues": [
+    [
+     "labels the learner"
+    ],
+    [
+     "labels the learner"
+    ]
+   ],
+   "last request": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nSUPPORT LEVEL: guided\nKLASS ACTION general_explanation: Explain briefly, in general terms, how to work through a problem like this one. Then ask ONE check question.\n\nYour previous draft was refused because it labels the learner. Write it again and keep every rule.",
+   "status": "fallback",
+   "text": "Try building the pattern in small pieces. Write the part that matches the first few characters, check it against one example, and then add the next part. Which part would you write first?"
+  },
+  "label, guiding_question": {
+   "issues": [
+    [
+     "labels the learner"
+    ],
+    [
+     "labels the learner"
+    ]
+   ],
+   "last request": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nSUPPORT LEVEL: guided\nKLASS ACTION guiding_question: Ask ONE general question that helps the learner look at their pattern again and find the next step themselves. Do not give the fix.\n\nYour previous draft was refused because it labels the learner. Write it again and keep every rule.",
+   "status": "fallback",
+   "text": "Let's look at it one step at a time. Pick one example string and follow your pattern through it from left to right. At which character do they stop agreeing?"
+  },
+  "long, general_explanation": {
+   "issues": [
+    [
+     "is too long"
+    ],
+    [
+     "is too long"
+    ]
+   ],
+   "last request": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nSUPPORT LEVEL: guided\nKLASS ACTION general_explanation: Explain briefly, in general terms, how to work through a problem like this one. Then ask ONE check question.\n\nYour previous draft was refused because it is too long. Write it again and keep every rule.",
+   "status": "fallback",
+   "text": "Try building the pattern in small pieces. Write the part that matches the first few characters, check it against one example, and then add the next part. Which part would you write first?"
+  },
+  "long, guiding_question": {
+   "issues": [
+    [
+     "is too long"
+    ],
+    [
+     "is too long"
+    ]
+   ],
+   "last request": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nSUPPORT LEVEL: guided\nKLASS ACTION guiding_question: Ask ONE general question that helps the learner look at their pattern again and find the next step themselves. Do not give the fix.\n\nYour previous draft was refused because it is too long. Write it again and keep every rule.",
+   "status": "fallback",
+   "text": "Let's look at it one step at a time. Pick one example string and follow your pattern through it from left to right. At which character do they stop agreeing?"
+  },
+  "own pattern, general_explanation": {
+   "issues": [
+    []
+   ],
+   "last request": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nSUPPORT LEVEL: guided\nKLASS ACTION general_explanation: Explain briefly, in general terms, how to work through a problem like this one. Then ask ONE check question.",
+   "status": "ok",
+   "text": "Look at `^ha{2,}$` again."
+  },
+  "own pattern, guiding_question": {
+   "issues": [
+    []
+   ],
+   "last request": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nSUPPORT LEVEL: guided\nKLASS ACTION guiding_question: Ask ONE general question that helps the learner look at their pattern again and find the next step themselves. Do not give the fix.",
+   "status": "ok",
+   "text": "Look at `^ha{2,}$` again."
+  },
+  "solution tags, general_explanation": {
+   "issues": [
+    [
+     "reveals a pattern that solves the problem"
+    ],
+    [
+     "reveals a pattern that solves the problem"
+    ]
+   ],
+   "last request": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nSUPPORT LEVEL: guided\nKLASS ACTION general_explanation: Explain briefly, in general terms, how to work through a problem like this one. Then ask ONE check question.\n\nYour previous draft was refused because it reveals a pattern that solves the problem. Write it again and keep every rule.",
+   "status": "fallback",
+   "text": "Try building the pattern in small pieces. Write the part that matches the first few characters, check it against one example, and then add the next part. Which part would you write first?"
+  },
+  "solution tags, guiding_question": {
+   "issues": [
+    [
+     "reveals a pattern that solves the problem"
+    ],
+    [
+     "reveals a pattern that solves the problem"
+    ]
+   ],
+   "last request": "My pattern: `^ha{2,}$`\n\n---\nProblem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nLearner's latest pattern: ^ha{2,}$\nAutomatic check: 4 of 6 test strings behave as the task asks\nSUPPORT LEVEL: guided\nKLASS ACTION guiding_question: Ask ONE general question that helps the learner look at their pattern again and find the next step themselves. Do not give the fix.\n\nYour previous draft was refused because it reveals a pattern that solves the problem. Write it again and keep every rule.",
+   "status": "fallback",
+   "text": "Let's look at it one step at a time. Pick one example string and follow your pattern through it from left to right. At which character do they stop agreeing?"
+  }
+ },
+ "scoring and labelling": {
+  "labelling": [
+   {
+    "messages": [
+     {
+      "content": "Problem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nReference solution: ^(ha){2,}$\nLearner's pattern: ^ha{2,}$\nDIAGNOSE",
+      "role": "user"
+     }
+    ],
+    "system": "Name the misconception behind a wrong regular expression. Answer with one code from the list, or 'unknown' if none fits or several fit equally well. Answer with the code only.\n\nclass_as_group: Square brackets are taken to hold whole words. They match a single character from the set. Example: ^[cat|dog]$ for exactly “cat” or “dog”.\nincomplete_range: The character class leaves out some of the characters that the task allows. Example: ^[a-z]+$ for letters in either case.\nunescaped_dot: The dot is taken to mean a full stop. Without a backslash it matches any character. Example: ^[0-9]+.[0-9]+$ for digits, a full stop, digits.\nstar_plus: The symbols *, + and ? are mixed up, often by forgetting that * allows zero. Example: ^[0-9]*$ for one or more digits.\nrepeat_count: The numbers in the curly brackets do not match the count in the task. Example: ^[0-9]{3,}$ for exactly three digits.\nanchor: The pattern is not tied to the right place, so extra text is accepted or good text is refused. Example: ^cat for exactly “cat”.\nquantifier_scope: The quantifier is taken to repeat the whole word, not only the item before it. Example: ^ha{2,}$ for “ha” two or more times.\nalternation_scope: The | is taken to separate two words. It separates everything on its left from everything on its right. Example: ^cat|dog$ for exactly “cat” or “dog”."
+   }
+  ],
+  "scoring": [
+   {
+    "messages": [
+     {
+      "content": "Problem: Write a pattern that matches “ha” repeated two or more times, and nothing else.\nReference solution: ^(ha){2,}$\nLearner's pattern: ^(ha){2,}$\nLearner's explanation: The group makes the whole word one item, so the quantifier repeats both letters and not only the last one.\n\nReasoning (Table 3.3):\nLevel 4 (8-10): explains why the answer works, clearly and in own words, using the right concepts.\nLevel 3 (5-7): explains partly; the key idea is present but some steps are missing.\nLevel 2 (3-4): restates the code or gives a vague reason.\nLevel 1 (0-2): no reasoning, or reasoning that contradicts the answer.\nConcept use:\nLevel 4: uses the construct that fits the task, such as the right quantifier.\nLevel 3: uses the right construct, but awkwardly.\nLevel 2: uses an unsuitable construct that still partly works.\nLevel 1: does not use the relevant concept.\n\nReturn exactly: {\"reasoning_level\": 1-4, \"reasoning_score\": 0-10, \"concept_level\": 1-4}",
+      "role": "user"
+     }
+    ],
+    "system": "You score a learner's reasoning about a regular expression against a fixed rubric. Use only the rubric descriptors and the reference solution. Reply with JSON only."
+   }
+  ]
+ },
+ "too slow": {
+  "correct": false,
+  "examples": [],
+  "passed": 0,
+  "text": "That pattern takes too long to run.",
+  "total": 6,
+  "valid": true
+ }
+}

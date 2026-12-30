@@ -43,10 +43,10 @@ export default function Study() {
   if (!me) return <div className="page"><div className="measure"><Loading /></div></div>;
 
   switch (me.stage) {
-    case "pretest":
-      return <TestPage key="pre" api={api} type="pre" onDone={refresh} />;
     case "lesson":
       return <Lesson api={api} onDone={refresh} />;
+    case "pretest":
+      return <TestPage key="pre" api={api} type="pre" onDone={refresh} />;
     case "session":
       return <Tutor api={api} onDone={refresh} />;
     case "posttest":

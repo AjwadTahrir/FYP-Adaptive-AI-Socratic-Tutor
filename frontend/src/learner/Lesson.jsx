@@ -1,5 +1,5 @@
-// The fixed lesson between the first test and the tutoring session. Static text, identical in
-// all conditions. The session, its timer and the webcam start only after this page.
+// The fixed lesson before the first test. Static text, identical for everyone: conditions are
+// assigned only after the test. The session, its timer and the webcam start later.
 import { Fragment, useEffect } from "react";
 import { Button, ErrorBox, PageHead, RichText, useAction } from "../ui.jsx";
 import {
@@ -9,7 +9,7 @@ import {
 export default function Lesson({ api, onDone }) {
   const finish = useAction();
 
-  // The learner arrives from the bottom of the test page.
+  // Always start reading from the top.
   useEffect(() => { window.scrollTo(0, 0); }, []);
 
   async function start() {

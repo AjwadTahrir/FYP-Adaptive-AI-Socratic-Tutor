@@ -46,7 +46,7 @@ def stage(client, code):
 
 def finish_lesson(client, code):
     r = client.post("/lesson/complete", headers=H(code))
-    assert r.status_code == 200 and r.json() == {"stage": "session"}, r.text
+    assert r.status_code == 200 and r.json() == {"stage": "pretest"}, r.text
 
 
 def test_full_learner_flow(client, factory):
@@ -56,10 +56,16 @@ def test_full_learner_flow(client, factory):
     assert client.post("/participants", json={**PROFILE, "study_code": "x"}).status_code == 403
 
     code = join(client)
-    assert len(code) == 8 and stage(client, code) == "pretest"
+    assert len(code) == 8 and stage(client, code) == "lesson"
     assert client.get("/participants/me", headers=H("NOPE")).status_code == 401
     assert client.post("/sessions", headers=H(code)).status_code == 409
     assert client.get("/tests/post", headers=H(code)).status_code == 409
+
+    # lesson: neither the pre-test nor the session can start before it is finished
+    assert client.get("/tests/pre", headers=H(code)).status_code == 409
+    finish_lesson(client, code)
+    assert stage(client, code) == "pretest"
+    assert client.post("/sessions", headers=H(code)).status_code == 409
 
     # pre-test: form A for the first participant, no answer keys
     r = client.get("/tests/pre", headers=H(code))
@@ -67,17 +73,12 @@ def test_full_learner_flow(client, factory):
     assert r.json()["items"][0]["prompt"] == content.TEST_FORMS["A"][0]["prompt"]
     r = client.post("/tests/pre/attempts", headers=H(code), json={"answers": answers("A")})
     assert r.status_code == 201 and "score" not in r.json() and "condition" not in r.json()
-    assert r.json()["stage"] == "lesson"
+    assert r.json()["stage"] == "session"
     assert client.post("/tests/pre/attempts", headers=H(code), json={"answers": answers("A")}).status_code == 409
     with factory() as s:
         p = s.get(Participant, code)
         assert p.condition in policy_engine.CONDITIONS and p.stratum == "high"
         assert s.scalar(select(TestAttempt.score).where(TestAttempt.participant_id == code)) == 8
-
-    # lesson: the session cannot start before it is finished
-    assert client.post("/sessions", headers=H(code)).status_code == 409
-    finish_lesson(client, code)
-    assert stage(client, code) == "session"
 
     # tutoring session
     r = client.post("/sessions", headers=H(code))
@@ -145,6 +146,8 @@ def test_form_order_by_sequence(client, factory):
 def test_assignment_is_balanced_within_strata(client, factory):
     low = [join(client) for _ in range(6)]
     high = [join(client) for _ in range(3)]
+    for c in low + high:
+        finish_lesson(client, c)
     for c in low:
         client.post("/tests/pre/attempts", headers=H(c), json={"answers": answers("A", False)})
     for c in high:
@@ -161,8 +164,8 @@ def test_assignment_is_balanced_within_strata(client, factory):
 
 def _in_session(client, **kw):
     code = join(client, **kw)
-    client.post("/tests/pre/attempts", headers=H(code), json={"answers": answers("A")})
     finish_lesson(client, code)
+    client.post("/tests/pre/attempts", headers=H(code), json={"answers": answers("A")})
     return code, client.post("/sessions", headers=H(code)).json()["session_id"]
 
 

@@ -1,11 +1,11 @@
 // All wording of the lesson page, kept apart from the layout so it can be reviewed on its own.
-// The lesson is the same for every participant: nothing here may depend on condition or score.
+// The lesson is the same for every participant: it is read before the first test, when nobody has a condition yet.
 // Text between `backticks` is shown as code. The example tables are in lessonExamples.json,
 // which backend/tests/test_lesson.py also reads to check every string against its pattern.
 import EXAMPLES from "./lessonExamples.json";
 
 export const LESSON_TITLE = "A short introduction to regular expressions";
-export const LESSON_LEAD = "Read this before you start practising. It takes about 5 minutes. You will not be tested on this page itself.";
+export const LESSON_LEAD = "Read this before the first test. It takes about 5 minutes.";
 
 export const LESSON_COLUMNS = { pattern: "Pattern", matches: "Matches", not_matches: "Does not match" };
 
@@ -42,6 +42,6 @@ export const LESSON_SECTIONS = [
   },
 ];
 
-export const LESSON_CLOSING = "You do not need to memorise this. Try each problem, explain your thinking, and ask for a hint if you need one.";
-export const LESSON_BUTTON = "Start practising with the tutor";
-export const LESSON_BUTTON_BUSY = "Starting";
+export const LESSON_CLOSING = "You do not need to memorise this. Next is a short test to see where you are starting from, and then you will practise with the tutor.";
+export const LESSON_BUTTON = "Continue to the first test";
+export const LESSON_BUTTON_BUSY = "Opening the test";

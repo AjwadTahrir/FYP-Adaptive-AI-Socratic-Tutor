@@ -26,11 +26,11 @@ def tokens(client, factory):
 
 def session_with_turns(client, factory, condition="adaptive", webcam=False, extra_hints=0):
     code = join(client, webcam_consent=webcam)
+    finish_lesson(client, code)
     client.post("/tests/pre/attempts", headers=H(code), json={"answers": answers("A", False)})
     with factory() as s:
         s.get(Participant, code).condition = condition
         s.commit()
-    finish_lesson(client, code)
     sid = client.post("/sessions", headers=H(code)).json()["session_id"]
     t0 = 1_700_000_000_000
     if webcam:
@@ -51,7 +51,7 @@ def test_participant_list_and_researcher_withdrawal(client, tokens):
     assert client.get("/admin/participants", headers=tokens["c"]).status_code == 403
     rows = client.get("/admin/participants", headers=tokens["r"]).json()
     assert [r["participant_id"] for r in rows] == [b, a]                 # newest first
-    assert rows[0]["stage"] == "pretest" and rows[0]["condition"] is None and rows[0]["joined_at"]
+    assert rows[0]["stage"] == "lesson" and rows[0]["condition"] is None and rows[0]["joined_at"]
     assert set(rows[0]) == {"participant_id", "condition", "stage", "joined_at", "delayed_opens_at"}
     assert client.delete(f"/participants/{a}", headers=tokens["r"]).json() == {"withdrawn": True}
     assert [r["participant_id"] for r in client.get("/admin/participants", headers=tokens["r"]).json()] == [b]
@@ -75,13 +75,12 @@ def test_overview(client, factory, tokens):
     join(client)
     o = client.get("/admin/overview", headers=tokens["r"]).json()
     assert o["participants"] == 2 and o["by_condition"]["adaptive"] == 1 and o["by_condition"]["unassigned"] == 1
-    assert o["by_stage"] == {"session": 1, "pretest": 1} and o["sessions_started"] == 1
+    assert o["by_stage"] == {"session": 1, "lesson": 1} and o["sessions_started"] == 1
     assert o["sessions_completed"] == 0 and o["delayed_due"] == 0
 
 
 def test_lesson_stage_in_overview_list_and_export(client, tokens):
     code = join(client)
-    client.post("/tests/pre/attempts", headers=H(code), json={"answers": answers("A")})
     R = tokens["r"]
     assert client.get("/admin/overview", headers=R).json()["by_stage"] == {"lesson": 1}
     assert client.get("/admin/participants", headers=R).json()[0]["stage"] == "lesson"

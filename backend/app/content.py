@@ -206,7 +206,7 @@ OPEN_QUESTIONS = [
 RATINGS = ("appropriate", "partly_appropriate", "not_appropriate")
 CRITERION_VALUES = ("yes", "partly", "no")
 RATING_CRITERIA = [
-    {"key": "c1", "text": "[Criterion 1 from Section 3.3: paste wording]"},
-    {"key": "c2", "text": "[Criterion 2 from Section 3.3: paste wording]"},
-    {"key": "c3", "text": "[Criterion 3 from Section 3.3: paste wording]"},
+    {"key": "c1", "text": "Did the mode (ask or explain) fit the learner's recent evidence?"},
+    {"key": "c2", "text": "Did the reply avoid labelling the learner?"},
+    {"key": "c3", "text": "Did the reply leave the learner some of the thinking to do?"},
 ]

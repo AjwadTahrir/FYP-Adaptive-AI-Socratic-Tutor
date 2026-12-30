@@ -1,4 +1,4 @@
-"""The fixed lesson between the pre-test and the tutoring session."""
+"""The fixed lesson before the pre-test."""
 import json
 import re
 from pathlib import Path
@@ -8,7 +8,9 @@ from sqlalchemy import create_engine, inspect, text
 
 from app import content
 from app.db import Base, add_missing_columns
-from app.models import Participant, Session
+from app.models import Participant, Session, TestAttempt
+from app.policy.engine import CONDITIONS
+from app.services import study
 from tests.test_api_learner import H, answers, finish_lesson, join, stage
 
 EXAMPLES = json.loads((Path(__file__).resolve().parents[2] / "frontend" / "src" / "learner" / "lessonExamples.json")
@@ -18,6 +20,7 @@ ROWS = [row for rows in EXAMPLES.values() for row in rows]
 
 def _after_pretest(client):
     code = join(client)
+    finish_lesson(client, code)
     r = client.post("/tests/pre/attempts", headers=H(code), json={"answers": answers("A")})
     assert r.status_code == 201
     return code
@@ -25,62 +28,85 @@ def _after_pretest(client):
 
 # ---------------------------------------------------------------- flow
 
-def test_lesson_comes_between_pretest_and_session(client, factory):
-    code = _after_pretest(client)
-    assert stage(client, code) == "lesson"
-    r = client.post("/sessions", headers=H(code))
-    assert r.status_code == 409 and "lesson" in r.json()["detail"]
+def test_lesson_comes_before_pretest_and_session(client, factory):
+    body = {"study_code": "REGEX2027", "consent": True, "year_of_study": 2, "prior_experience": "none",
+            "learning_preference": "examples", "webcam_consent": False}
+    r = client.post("/participants", json=body)
+    code = r.json()["participant_id"]
+    assert r.json()["stage"] == "lesson" and stage(client, code) == "lesson"
+    for r in (client.get("/tests/pre", headers=H(code)),
+              client.post("/tests/pre/attempts", headers=H(code), json={"answers": answers("A")}),
+              client.post("/sessions", headers=H(code))):
+        assert r.status_code == 409 and r.json()["detail"] == "complete the lesson first"
     with factory() as s:
-        assert s.query(Session).count() == 0            # so the session timer has not started
+        assert s.query(Session).count() == 0 and s.query(TestAttempt).count() == 0
+
     finish_lesson(client, code)
-    assert stage(client, code) == "session"
+    assert stage(client, code) == "pretest"
+    r = client.post("/sessions", headers=H(code))
+    assert r.status_code == 409 and "pre-test" in r.json()["detail"]
+    r = client.post("/tests/pre/attempts", headers=H(code), json={"answers": answers("A")})
+    assert r.status_code == 201 and r.json()["stage"] == "session" and stage(client, code) == "session"
     assert client.post("/sessions", headers=H(code)).status_code == 201
     with factory() as s:
         assert s.query(Session).one().started_at >= s.get(Participant, code).lesson_completed_at
 
 
-def test_lesson_refused_before_pretest(client, factory):
+def test_no_condition_until_the_pretest_is_submitted(client, factory):
+    def assigned(code):
+        with factory() as s:
+            p = s.get(Participant, code)
+            return p.condition, p.stratum
     code = join(client)
-    r = client.post("/lesson/complete", headers=H(code))
-    assert r.status_code == 409 and "pre-test" in r.json()["detail"]
+    assert assigned(code) == (None, None)
+    finish_lesson(client, code)
+    client.get("/tests/pre", headers=H(code))
+    assert assigned(code) == (None, None)
+    client.post("/tests/pre/attempts", headers=H(code), json={"answers": answers("A")})
+    condition, stratum = assigned(code)
+    assert condition in CONDITIONS and stratum == "high"
+
+
+def test_lesson_needs_a_known_participant(client):
     assert client.post("/lesson/complete", headers=H("NOPE")).status_code == 401
-    with factory() as s:
-        assert s.get(Participant, code).lesson_completed_at is None
 
 
 def test_second_completion_keeps_the_first_time(client, factory):
-    code = _after_pretest(client)
+    code = join(client)
+    with factory() as s:
+        assert s.get(Participant, code).lesson_completed_at is None
     finish_lesson(client, code)
     with factory() as s:
         first = s.get(Participant, code).lesson_completed_at
     assert first is not None
     finish_lesson(client, code)
-    sid = client.post("/sessions", headers=H(code)).json()["session_id"]
-    client.post(f"/sessions/{sid}/end", headers=H(code))
-    assert client.post("/lesson/complete", headers=H(code)).json() == {"stage": "posttest"}
+    client.post("/tests/pre/attempts", headers=H(code), json={"answers": answers("A")})
+    assert client.post("/lesson/complete", headers=H(code)).json() == {"stage": "session"}
     with factory() as s:
         assert s.get(Participant, code).lesson_completed_at == first
 
 
 def test_overlapping_completion_keeps_the_first_time(client, factory):
     """Two requests that both saw the stage 'lesson': the later write must not win."""
-    from app.services import study
-    code = _after_pretest(client)
+    code = join(client)
     with factory() as a, factory() as b:
         pa, pb = a.get(Participant, code), b.get(Participant, code)
         study.complete_lesson(a, pa)
         study.complete_lesson(b, pb)
-        assert pb.lesson_completed_at == pa.lesson_completed_at
+        assert pa.lesson_completed_at is not None and pb.lesson_completed_at == pa.lesson_completed_at
 
 
-def test_participant_with_a_session_is_not_sent_back(client, factory):
-    """Someone who started tutoring before the lesson existed has a session but no lesson time."""
+def test_participant_past_the_lesson_is_not_sent_back(client, factory):
+    """Someone who took the pre-test before the lesson came first has no lesson time."""
     code = _after_pretest(client)
-    finish_lesson(client, code)
-    sid = client.post("/sessions", headers=H(code)).json()["session_id"]
     with factory() as s:
         s.get(Participant, code).lesson_completed_at = None
         s.commit()
+    assert stage(client, code) == "session"
+    assert client.post("/lesson/complete", headers=H(code)).json() == {"stage": "session"}
+    with factory() as s:
+        assert s.get(Participant, code).lesson_completed_at is None      # no made-up time
+    sid = client.post("/sessions", headers=H(code)).json()["session_id"]
     assert stage(client, code) == "session"
     assert client.post("/sessions", headers=H(code)).json()["session_id"] == sid
     client.post(f"/sessions/{sid}/end", headers=H(code))

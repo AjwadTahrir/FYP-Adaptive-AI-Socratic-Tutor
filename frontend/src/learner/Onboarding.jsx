@@ -14,8 +14,8 @@ const saveDraft = (patch) => store.set(DRAFT, { ...draft(), ...patch });
 
 // What taking part involves, in order (from the information sheet).
 const PLAN = [
-  ["A short test", "Session 1"],
   ["Read a short lesson", "About 5 minutes"],
+  ["A short test", "Session 1"],
   ["Work through problems with the tutor", "About 25 minutes"],
   ["Another short test and a questionnaire", "Session 1"],
   ["One more short test", "7 days later"],
@@ -213,7 +213,7 @@ export function ShowCode() {
         <div><CodeDisplay code={code} /></div>
         <Check label="I have written down my code" checked={saved} onChange={(e) => setSaved(e.target.checked)} />
         <div className="form-actions">
-          <Button variant="primary" disabled={!saved} onClick={() => go("/study")}>Start the first test</Button>
+          <Button variant="primary" disabled={!saved} onClick={() => go("/study")}>Start with a short lesson</Button>
         </div>
       </div></div>
     </div></div>

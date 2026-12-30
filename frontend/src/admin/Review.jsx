@@ -100,7 +100,6 @@ function RateNext({ api }) {
                   <h3>What the tutor did</h3>
                   <div className="decision-line">
                     <Tag tone={d.decision.mode === "explain" ? "accent" : undefined}>{MODE_LABELS[d.decision.mode] || d.decision.mode}</Tag>
-                    <span className="muted">move</span><code>{d.decision.action}</code>
                   </div>
                   <div className="reply-quote"><RichText text={d.tutor_reply || "(no reply logged)"} /></div>
                 </div>

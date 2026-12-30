@@ -7,16 +7,16 @@
     { "pattern": "[g-k]", "matches": ["h", "joy"], "not_matches": ["bed", "7"] }
   ],
   "quantifiers": [
-    { "pattern": "lo+k", "matches": ["lok", "look", "loook"], "not_matches": ["lk"] },
+    { "pattern": "go*l", "matches": ["gl", "gol", "goool"], "not_matches": ["gal", "go"] },
     { "pattern": "boats?", "matches": ["boat", "boats"], "not_matches": ["boa"] }
   ],
   "anchors": [
-    { "pattern": "^rain", "matches": ["rainy", "rain hat"], "not_matches": ["the rain"] },
-    { "pattern": "^rain$", "matches": ["rain"], "not_matches": ["rainy", "the rain"] }
+    { "pattern": "^T", "matches": ["Tea", "The end"], "not_matches": ["my Tea", "tea"] },
+    { "pattern": "^\\w+$", "matches": ["lion", "cat9"], "not_matches": ["two words", "x&y"] }
   ],
   "groups": [
-    { "pattern": "^(la)+$", "matches": ["la", "lala"], "not_matches": ["lal", "a"] },
-    { "pattern": "^(tea|milk)$", "matches": ["tea", "milk"], "not_matches": ["teamilk", "coffee"] }
+    { "pattern": "(bla)+!", "matches": ["bla!", "blabla!"], "not_matches": ["bla", "bl!"] },
+    { "pattern": "gr(a|e)y", "matches": ["gray", "grey"], "not_matches": ["groy", "gry"] }
   ],
   "escaping": [
     { "pattern": "3.5", "matches": ["3.5", "3x5"], "not_matches": ["35"] },

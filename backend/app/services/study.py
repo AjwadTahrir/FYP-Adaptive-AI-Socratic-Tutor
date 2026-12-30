@@ -67,16 +67,16 @@ def delayed_opens_at(p: Participant) -> Optional[datetime]:
 
 
 def stage(db: DB, p: Participant) -> str:
-    """pretest -> lesson -> session -> posttest -> survey -> waiting -> delayed -> done
+    """lesson -> pretest -> session -> posttest -> survey -> waiting -> delayed -> done
 
-    A participant who already has a session is never sent back to the lesson."""
+    A participant who has taken the pre-test or has a session is never sent back to the lesson."""
     done = attempts(db, p)
+    sess = latest_session(db, p)
+    if p.lesson_completed_at is None and "pre" not in done and sess is None:
+        return "lesson"
     if "pre" not in done:
         return "pretest"
-    sess = latest_session(db, p)
     close_if_time_up(db, sess)
-    if sess is None and p.lesson_completed_at is None:
-        return "lesson"
     if sess is None or sess.ended_at is None:
         return "session"
     if "post" not in done:

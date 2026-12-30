@@ -35,7 +35,7 @@ Endpoints beyond Table 4.30:
 
 Other choices:
 
-- **Stages** (`GET /participants/me`): pretest → lesson → session → posttest → survey → waiting → delayed → done.
+- **Stages** (`GET /participants/me`): lesson → pretest → session → posttest → survey → waiting → delayed → done.
 - **When the delayed test opens:** `DELAYED_DAYS` after session 1 is completed (the questionnaire is submitted, `participants.session1_completed_at`).
 - **Resuming:** `POST /sessions` resumes the open session after a page reload. Only one tutoring session per participant.
 - **Leaving early:** a session left open past `SESSION_MINUTES` is closed the next time the participant's stage is checked.
@@ -168,14 +168,15 @@ No schema or API changes. The interface is now called **Klass** and follows `fro
 
 ## Introductory lesson
 
-A short fixed lesson between the pre-test and the tutoring session, because the learners have not studied regular expressions. It is static text, identical in all three conditions: no LLM call, and nothing on it depends on the condition or the pre-test score.
+A short fixed lesson before the pre-test, because the learners have not studied regular expressions. A pre-test without it would give scores close to zero: a poor baseline, with nothing to balance the conditions on. The lesson is static text, identical for everyone: no LLM call, and nobody has a condition yet when they read it. The condition is still assigned after the pre-test.
 
-- **Stage:** `lesson`, so the flow is pretest → lesson → session → posttest → survey → waiting → delayed → done. A participant who already has a tutoring session is never sent back to it.
-- **Column:** `participants.lesson_completed_at` (nullable, timezone-aware). Set once; later calls do not change it. It is in `participants.csv` in the export. Time on the lesson = `lesson_completed_at` − the pre-test's `test_attempts.submitted_at`; this includes any time the learner was away from the page.
+- **Meaning of the scores:** the pre-test now measures what a learner knows after the lesson. Gains from pre-test to post-test and to the delayed test therefore exclude what the lesson itself taught.
+- **Stage:** `lesson`, so the flow is lesson → pretest → session → posttest → survey → waiting → delayed → done. A participant who has taken the pre-test or has a tutoring session is never sent back to it.
+- **Column:** `participants.lesson_completed_at` (nullable, timezone-aware). Set once; later calls do not change it. It is in `participants.csv` in the export. Time on the lesson is approximately `lesson_completed_at` − `consented_at`. This includes the time on the participant code page and any time the learner was away.
 - **Existing databases:** the column is added at startup if it is missing (SQLite and PostgreSQL). No manual step, and no rows change.
-- **Endpoint:** `POST /lesson/complete` (`X-Participant` header) returns the current stage. 409 before the pre-test. `POST /sessions` returns 409 until the lesson is completed.
-- **Timing and webcam:** the tutoring session row is created only after the lesson, so the 25-minute timer, the response-time signal and the webcam all start after it.
-- **Screen:** `frontend/src/learner/Lesson.jsx`. Six sections (what a regex is, character classes, quantifiers, anchors, groups, escaping), each with a table of examples, and one button, "Start practising with the tutor". There is no minimum reading time.
-- **Wording for review:** the text is in `frontend/src/learner/lessonText.js` and the examples in `lessonExamples.json`. A test checks every example with `re.search`, and that no pattern or string is reused from the tutoring problems or test forms.
-- **Participant-facing wording that changed:** the entry page outline has a new step, "Read a short lesson (About 5 minutes)", and "What is this study about?" in the information sheet mentions the lesson. Update the ethics text to match.
-- **Researcher screens:** "Lesson" is a stage in the overview chart and the participant list.
+- **Endpoint:** `POST /lesson/complete` (`X-Participant` header) returns the current stage. `GET /tests/pre`, `POST /tests/pre/attempts` and `POST /sessions` return 409 until the lesson is completed. `POST /participants` returns stage `lesson`.
+- **Timing and webcam:** the tutoring session row is created only after the lesson and the pre-test, so the 25-minute timer, the response-time signal and the webcam all start after them.
+- **Screen:** `frontend/src/learner/Lesson.jsx`. Six sections (what a regex is, character classes, quantifiers, anchors, groups, escaping), each with a table of examples, and one button, "Continue to the first test". There is no minimum reading time and no link back to the lesson from the test.
+- **Wording for review:** the text is in `frontend/src/learner/lessonText.js` and the examples in `lessonExamples.json`. The examples avoid the shapes of the test items, because the pre-test follows directly. A test checks every example with `re.search`, and that no pattern or string is reused from the tutoring problems or test forms.
+- **Participant-facing wording that changed:** the entry page outline starts with "Read a short lesson (About 5 minutes)", the participant code page button is "Start with a short lesson", and "What is this study about?" in the information sheet puts the lesson first. Update the ethics text to match.
+- **Researcher screens:** "Lesson" is the first stage in the overview chart and the participant list.

@@ -54,7 +54,7 @@ def join(body: JoinIn, db: DB = Depends(get_db)):
         except IntegrityError:
             db.rollback()
             continue
-        return {"participant_id": p.participant_id, "stage": "pretest"}
+        return {"participant_id": p.participant_id, "stage": study.stage(db, p)}
     raise HTTPException(503, "too many people are joining at once, please try again")
 
 
@@ -96,6 +96,8 @@ def _test_gate(db: DB, p: Participant, test_type: str) -> None:
     st = study.stage(db, p)
     if test_type in study.attempts(db, p):
         raise HTTPException(409, "this test has already been submitted")
+    if st == "lesson":
+        raise HTTPException(409, "complete the lesson first")
     if test_type == "delayed" and st == "waiting":
         raise HTTPException(403, f"the delayed test opens on {study.delayed_opens_at(p).isoformat()}")
     if st != study.TEST_STAGE[test_type]:
@@ -131,11 +133,8 @@ def submit_test(test_type: str, body: TestIn, p: Participant = Depends(current_p
 
 @router.post("/lesson/complete")
 def complete_lesson(p: Participant = Depends(current_participant), db: DB = Depends(get_db)):
-    """The fixed lesson between the pre-test and the tutoring session, identical in all conditions."""
-    st = study.stage(db, p)
-    if st == "pretest":
-        raise HTTPException(409, "complete the pre-test first")
-    if st == "lesson":
+    """The fixed lesson before the pre-test, identical for everyone (no condition is assigned yet)."""
+    if study.stage(db, p) == "lesson":
         study.complete_lesson(db, p)
     return {"stage": study.stage(db, p)}
 
@@ -164,10 +163,10 @@ def _session_view(db: DB, sess: Session) -> dict:
 @router.post("/sessions", status_code=201)
 def start_session(p: Participant = Depends(current_participant), db: DB = Depends(get_db)):
     st = study.stage(db, p)
-    if st == "pretest":
-        raise HTTPException(409, "complete the pre-test first")
     if st == "lesson":
         raise HTTPException(409, "complete the lesson first")
+    if st == "pretest":
+        raise HTTPException(409, "complete the pre-test first")
     sess = study.latest_session(db, p)
     if sess is not None:
         if sess.ended_at is None:

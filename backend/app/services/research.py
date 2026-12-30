@@ -11,8 +11,8 @@ from typing import Optional
 from sqlalchemy import Integer, cast, func, select
 from sqlalchemy.orm import Session as DB
 
-from app.course.base import UNKNOWN
-from app.course.registry import DEFAULT as course
+from app.course.base import UNKNOWN, CourseModule
+from app.course.registry import STUDY_COURSE, for_skill, get
 from app.llm import client as llm
 from app.models import (Decision, DiagnosisItem, DiagnosisLabel, DiagnosisRow, LearnerEvent, Participant, PolicyReply,
                         PolicyReplyRating, PolicyVersion, Problem, Session, Signal, Turn, User, now)
@@ -138,7 +138,8 @@ def next_answer(db: DB, rater: User) -> dict:
     ids = list(db.scalars(select(DiagnosisItem.item_id)))
     done = set(db.scalars(select(DiagnosisLabel.item_id).where(DiagnosisLabel.rater_id == rater.user_id)))
     todo = sorted((i for i in ids if i not in done), key=lambda i: _order("s1", i))
-    out = {"progress": {"rated": len(done), "total": len(ids)}, "item": None,
+    course = _item_course(db, db.get(DiagnosisItem, todo[0])) if todo else get(STUDY_COURSE)
+    out = {"progress": {"rated": len(done), "total": len(ids)}, "item": None, "course": course.course,
            "labels": [{"code": m.code, "name": m.name, "description": m.description, "example": m.example,
                        "example_task": m.example_task} for m in course.misconceptions]}
     if todo:
@@ -151,12 +152,17 @@ def next_answer(db: DB, rater: User) -> dict:
     return out
 
 
-def _valid_label(label: str) -> bool:
+def _item_course(db: DB, item: DiagnosisItem) -> CourseModule:
+    return for_skill(db.get(Problem, db.get(Turn, item.turn_id).problem_id).skill_id)
+
+
+def _valid_label(course: CourseModule, label: str) -> bool:
     return label == UNKNOWN or label in {m.code for m in course.misconceptions}
 
 
 def add_label(db: DB, rater: User, item_id: int, label: str) -> bool:
-    if db.get(DiagnosisItem, item_id) is None or not _valid_label(label):
+    item = db.get(DiagnosisItem, item_id)
+    if item is None or not _valid_label(_item_course(db, item), label):
         return False
     row = db.scalars(select(DiagnosisLabel).where(DiagnosisLabel.item_id == item_id,
                                                   DiagnosisLabel.rater_id == rater.user_id)).first()
@@ -170,7 +176,7 @@ def add_label(db: DB, rater: User, item_id: int, label: str) -> bool:
 
 def set_agreed(db: DB, item_id: int, label: str) -> bool:
     item = db.get(DiagnosisItem, item_id)
-    if item is None or not _valid_label(label):
+    if item is None or not _valid_label(_item_course(db, item), label):
         return False
     item.agreed = label
     db.commit()
@@ -184,6 +190,7 @@ async def llm_labels(db: DB, limit: int = 50) -> dict:
     for item in todo:
         t = db.get(Turn, item.turn_id)
         p = db.get(Problem, t.problem_id)
+        course = for_skill(p.skill_id)
         try:
             res = await llm.complete(*course.labelling_messages(prompt=p.prompt, reference=p.reference_solution,
                                                                 answer=t.pattern))
@@ -191,7 +198,7 @@ async def llm_labels(db: DB, limit: int = 50) -> dict:
             failed += 1
             continue
         label = res.text.strip().strip("`'\". ").lower()
-        item.llm_label = label if _valid_label(label) else UNKNOWN
+        item.llm_label = label if _valid_label(course, label) else UNKNOWN
     db.commit()
     return {"labelled": len(todo) - failed, "failed": failed}
 
@@ -217,11 +224,13 @@ def study1(db: DB) -> dict:
         truth.append(final)
         engine.append(db.scalar(select(DiagnosisRow.misconception_id).where(DiagnosisRow.turn_id == it.turn_id)) or UNKNOWN)
         model.append(it.llm_label)
-    codes = [m.code for m in course.misconceptions]
+    used = {_item_course(db, it).course for it in items} or {STUDY_COURSE}      # the labels of the courses in the set
+    known = [m for c in sorted(used) for m in get(c).misconceptions]
+    codes = [m.code for m in known]
     named = [t for t in truth if t != UNKNOWN]
     majority = min(sorted(set(named)), key=lambda c: -named.count(c)) if named else None
     out = {"items": len(items), "agreed": len(truth), "disputes": disputes, "kappa": cohens_kappa(a, b) if a else None,
-           "double_labelled": len(a), "names": {m.code: m.name for m in course.misconceptions}, "gate": 0.8,
+           "double_labelled": len(a), "names": {m.code: m.name for m in known}, "gate": 0.8,
            "engine": classification_report(truth, engine, codes, UNKNOWN) if truth else None,
            "majority": {"label": majority, **classification_report(truth, [majority] * len(truth), codes, UNKNOWN)}
            if majority else None, "llm": None, "llm_missing": sum(m is None for m in model)}
@@ -247,6 +256,7 @@ async def make_pairs(db: DB, n: int, seed: Optional[int] = None) -> dict:
     picked = rng.sample(todo, min(n, len(todo)))
     for t, dx, pv, *choices in picked:
         prob = db.get(Problem, t.problem_id)
+        course = for_skill(prob.skill_id)
         before = list(db.scalars(select(Turn).where(Turn.session_id == t.session_id, Turn.turn_id <= t.turn_id)
                                  .order_by(Turn.turn_id)))
         res = course.check(t.pattern, problem_dict(prob)["tests"])
@@ -254,7 +264,7 @@ async def make_pairs(db: DB, n: int, seed: Optional[int] = None) -> dict:
             target = course.misconception(c.target) if c.target else None
             focus = t.pattern[slice(*dx.focus)] if target and dx.focus else ""
             gen, _ = await klass_tutor.generate(
-                prob, klass_tutor._transcript(before, prob.problem_id), c, t.pattern,
+                prob, klass_tutor._transcript(before, prob), c, t.pattern,
                 course.result_text(res), target, focus,
                 (prob.hints or course.general_hints)[0], tuple({x.pattern for x in before if x.pattern}))
             db.add(PolicyReply(turn_id=t.turn_id, condition=cond, policy_version_id=pv.version_id, level=c.level,
@@ -275,8 +285,9 @@ def next_reply(db: DB, rater: User) -> dict:
         p = db.get(Problem, t.problem_id)
         before = db.scalars(select(Turn).where(Turn.session_id == t.session_id, Turn.problem_id == t.problem_id,
                                                Turn.turn_id < t.turn_id).order_by(Turn.turn_id))
+        out["course"] = for_skill(p.skill_id).course
         out["item"] = {"reply_id": r.reply_id, "prompt": p.prompt, "reference": p.reference_solution,
-                       "context": klass_tutor._transcript(list(before), t.problem_id), "pattern": t.pattern,
+                       "context": klass_tutor._transcript(list(before), p), "pattern": t.pattern,
                        "message": t.message, "reply": r.message}
     return out
 

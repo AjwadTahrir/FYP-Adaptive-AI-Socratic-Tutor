@@ -14,7 +14,7 @@ from app.auth import current_participant
 from app.config import settings
 from app.db import get_db
 from app.models import Participant, Problem, Session, Skill, SurveyResponse, TestAttempt, Turn, WebcamWindow, now
-from app.course.registry import DEFAULT as course
+from app.course.registry import COURSES, STUDY_COURSE, for_skill
 from app.schemas import CheckIn, CodeIn, JoinIn, SkillIn, SurveyIn, TestIn, TurnBody, WebcamIn
 from app.services import klass_study, klass_tutor, study, tutor
 
@@ -172,33 +172,48 @@ def _lesson_open(db: DB, p: Participant, skill: str | None) -> Skill:
         raise HTTPException(404, "unknown skill")
     if study.stage(db, p) not in klass_study.LESSONS_OPEN:
         raise HTTPException(409, "the lessons are closed at this point of the study")
+    order = [s.skill_id for s in klass_study.skills(db)]
+    if p.mode == "study" and skill not in order:
+        raise HTTPException(404, "unknown skill")                     # the study is about one course
     if p.mode == "study" and study.stage(db, p) == "lesson":          # FR2-6: a fixed order during the study
-        order = [s.skill_id for s in klass_study.skills(db)]
         if not set(order[:order.index(skill)]) <= klass_study.lessons_done(db, p):
             raise HTTPException(409, "read the lessons in order: finish the one before this first")
     return row
 
 
+def _course_code(p: Participant, course: str) -> str:
+    if course not in COURSES or p.mode == "study" and course != STUDY_COURSE:
+        raise HTTPException(404, "unknown course")
+    return course
+
+
+@router.get("/courses")
+def list_courses():
+    """The catalogue: names only, so it needs no login."""
+    return [{"course": c.course, "title": c.title, "summary": c.summary,
+             "skills": [{"skill": s.code, "name": s.name, "letter": s.letter} for s in c.skills]} for c in COURSES.values()]
+
+
 @router.get("/skills")
-def list_skills(p: Participant = Depends(current_participant), db: DB = Depends(get_db)):
+def list_skills(course: str = STUDY_COURSE, p: Participant = Depends(current_participant), db: DB = Depends(get_db)):
     _klass(p)
-    return _run(klass_study.skill_map, db, p)
+    return _run(klass_study.skill_map, db, p, _course_code(p, course))
 
 
 @router.get("/skills/{skill}/lesson")
 def get_lesson(skill: str, p: Participant = Depends(current_participant), db: DB = Depends(get_db)):
     row = _lesson_open(db, p, skill)
-    order = [s.skill_id for s in klass_study.skills(db)]
+    order = [s.skill_id for s in klass_study.skills(db, row.course)]
     ex = row.lesson["exercise"]
-    return {"skill": row.skill_id, "name": row.name, "number": order.index(skill) + 1, "of": len(order),
+    return {"course": row.course, "skill": row.skill_id, "name": row.name, "number": order.index(skill) + 1, "of": len(order),
             "done": skill in klass_study.lessons_done(db, p),
-            **row.lesson, "exercise": {**ex, "key": course.matches(ex["pattern"], ex["options"])}}
+            **row.lesson, "exercise": {**ex, "key": for_skill(skill).matches(ex["pattern"], ex["options"])}}
 
 
 @router.get("/progress")
-def get_progress(p: Participant = Depends(current_participant), db: DB = Depends(get_db)):
+def get_progress(course: str = STUDY_COURSE, p: Participant = Depends(current_participant), db: DB = Depends(get_db)):
     _klass(p)
-    return _run(klass_study.progress, db, p)
+    return _run(klass_study.progress, db, p, _course_code(p, course))
 
 
 @router.post("/lesson/complete")

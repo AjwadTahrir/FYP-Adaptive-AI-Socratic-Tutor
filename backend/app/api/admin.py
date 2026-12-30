@@ -10,8 +10,9 @@ from sqlalchemy.orm import Session as DB
 from app import content
 from app.auth import lecturer, researcher, reviewer
 from app.config import settings
+from app.course.base import CourseModule
+from app.course.registry import for_skill
 from app.db import get_db
-from app.course.registry import DEFAULT as course
 from app.models import (Decision, DecisionRating, PolicyVersion, Problem, ProblemRevision, Skill, Turn, User,
                         now)
 from app.policy import engine as pe
@@ -33,6 +34,13 @@ def list_participants(_: User = Depends(researcher), db: DB = Depends(get_db)):
 
 
 # ---------------------------------------------------------------- problems
+
+def _course(skill: str | None) -> CourseModule:
+    try:
+        return for_skill(skill or None)
+    except LookupError:
+        raise HTTPException(422, "choose a skill")
+
 
 def _problem_out(p: Problem) -> dict:
     ak = p.answer_key or {}
@@ -57,6 +65,7 @@ def _apply_klass(p: Problem, body: ProblemIn, tests: list[dict], db: DB) -> None
     skill = db.get(Skill, body.skill) if body.skill else None
     if skill is None:
         raise HTTPException(422, "choose a skill")
+    course = _course(body.skill)
     known = {m.code for m in course.misconceptions}
     if set(body.expected) - known:
         raise HTTPException(422, "unknown misconception")
@@ -68,7 +77,7 @@ def _apply_klass(p: Problem, body: ProblemIn, tests: list[dict], db: DB) -> None
     for r in course.coverage(body.reference_solution, tests):
         if r["code"] in body.expected and not r["rejected"]:
             fix = r["suggestion"]
-            raise HTTPException(422, f"the wrong pattern {r['pattern']} passes every test string "
+            raise HTTPException(422, f"the wrong {course.wording.answer} {r['pattern']} passes every test string "
                                      f"({course.misconception(r['code']).name}). Add '{fix['text']}', which should "
                                      f"{'match' if fix['match'] else 'not match'}.")
     if body.kind == "check":
@@ -91,6 +100,7 @@ def _keep_revision(db: DB, p: Problem, user: User) -> None:
 def _apply(p: Problem, body: ProblemIn, db: DB) -> None:
     """Validate the item and copy it onto the row. A reference must pass its own tests."""
     is_predict = body.kind == "test" and body.item_type == "predict"
+    course = _course(body.skill)
     if body.kind == "test" and (not body.form or not body.item_no or not body.item_type):
         raise HTTPException(422, "test items need form, item_no and item_type")
     if is_predict:
@@ -99,7 +109,7 @@ def _apply(p: Problem, body: ProblemIn, db: DB) -> None:
         try:
             key = course.matches(body.reference_solution, body.options)
         except Exception as exc:  # noqa: BLE001
-            raise HTTPException(422, f"pattern does not compile: {exc}")
+            raise HTTPException(422, f"{course.wording.answer} does not compile: {exc}")
         answer_key = {"pattern": body.reference_solution, "options": body.options, "key": key}
     else:
         tests = [t.model_dump() for t in body.tests]

@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session as DB
 
 from app.config import settings
 from app.course.base import CheckResult, Diagnosis, Misconception
-from app.course.registry import DEFAULT as course
+from app.course.registry import for_skill
 from app.learner.bkt import BktParams
 from app.llm import client as llm
 from app.llm import klass_prompts as kp
@@ -106,6 +106,7 @@ def close_if_time_up(db: DB, sess: Optional[Session], p: Participant) -> None:
 
 def feedback(problem: Problem, pattern: str, chk: CheckResult) -> dict:
     """Factual result, the same in both versions. Hidden strings are counted but never named."""
+    course = for_skill(problem.skill_id)
     return {"valid": chk.valid or chk.timed_out, "correct": chk.is_correct, "passed": chk.passed, "total": chk.total,
             "text": course.feedback_text(chk),
             "examples": course.example_results(pattern, problem.examples or []) if chk.valid else []}
@@ -125,14 +126,14 @@ def checkin_due(sess: Session, turns: list[Turn], solved: bool) -> bool:
 
 def view(db: DB, sess: Session, p: Participant) -> dict:
     """The practice screen: the current problem and the conversation about it."""
-    problem = db.get(Problem, sess.current_problem_id)
+    problem, course = db.get(Problem, sess.current_problem_id), for_skill(sess.skill_id)
     turns = _turns(db, sess)
     marks = {d.reply_turn_id: d.annotation for d in db.scalars(
         select(Decision).join(Turn, Turn.turn_id == Decision.turn_id).where(Turn.session_id == sess.session_id))}
     items = [_item(problem, t, marks.get(t.turn_id)) for t in turns if t.problem_id == problem.problem_id]
     solved = {t.problem_id for t in turns if t.kind == "attempt" and t.is_correct}
     end = deadline(sess, p)
-    return {"session_id": sess.session_id, "skill": sess.skill_id, "phase": sess.phase,
+    return {"session_id": sess.session_id, "course": course.course, "skill": sess.skill_id, "phase": sess.phase,
             "session_over": sess.ended_at is not None, "problem": public_problem(db, problem), "items": items,
             "solved": problem.problem_id in solved, "problems_solved": len(solved), "opening": kp.say(course, kp.OPENING),
             "checkin_due": checkin_due(sess, turns, problem.problem_id in solved),
@@ -145,13 +146,14 @@ def _item(problem: Problem, t: Turn, annotation: Optional[dict]) -> dict:
         out["annotation"] = annotation
     if t.kind == "attempt" and t.pattern:
         out["pattern"] = t.pattern
-        out["feedback"] = feedback(problem, t.pattern, course.check(t.pattern, problem_dict(problem)["tests"]))
+        out["feedback"] = feedback(problem, t.pattern, for_skill(problem.skill_id).check(t.pattern, problem_dict(problem)["tests"]))
     return out
 
 
 # ---------------------------------------------------------------- one turn
 
-def _diagnose(db: DB, p: Participant, turn: Turn, tests: list[dict]) -> Diagnosis:
+def _diagnose(db: DB, p: Participant, turn: Turn, problem: Problem) -> Diagnosis:
+    course, tests = for_skill(problem.skill_id), problem_dict(problem)["tests"]
     try:
         d = course.diagnose(turn.pattern, tests)
     except Exception:  # noqa: BLE001  a failed diagnosis must never stop the learner (NFR)
@@ -191,7 +193,7 @@ async def generate(problem: Problem, transcript: list[dict], c: k.Choice, patter
                    result: Optional[str], target: Optional[Misconception], focus: str, hint: str,
                    allowed: tuple) -> tuple[Generation, list[dict]]:
     """Word the chosen action. Two drafts at most, then a fixed general text."""
-    pdict = problem_dict(problem)
+    pdict, course = problem_dict(problem), for_skill(problem.skill_id)
     system, msgs = kp.messages(course=course, problem=pdict, transcript=transcript, action=c.action, level=c.level, pattern=pattern,
                                result=result, target=target, focus=focus, hint=hint)
     gen = Generation("", "fallback", model=settings.llm_model, tokens_in=0, tokens_out=0, latency_ms=0)
@@ -218,14 +220,14 @@ async def generate(problem: Problem, transcript: list[dict], c: k.Choice, patter
     return gen, drafts
 
 
-def _transcript(turns: list[Turn], problem_id: int) -> list[dict]:
-    out = []
+def _transcript(turns: list[Turn], problem: Problem) -> list[dict]:
+    out, answer = [], for_skill(problem.skill_id).wording.answer
     for t in turns:
-        if t.problem_id != problem_id:
+        if t.problem_id != problem.problem_id:
             continue
         text = t.message
         if t.kind == "attempt":
-            text = f"My {course.wording.answer}: `{t.pattern}`" + (f"\nMy reasoning: {t.message}" if t.message else "")
+            text = f"My {answer}: `{t.pattern}`" + (f"\nMy reasoning: {t.message}" if t.message else "")
         elif t.kind == "hint":
             text = "Can I have a hint?"
         elif t.kind == "stuck":
@@ -236,7 +238,7 @@ def _transcript(turns: list[Turn], problem_id: int) -> list[dict]:
 
 
 async def handle_turn(db: DB, sess: Session, p: Participant, tin: TurnIn) -> dict:
-    kind = "stuck" if tin.kind == "checkin" else tin.kind
+    kind, course = "stuck" if tin.kind == "checkin" else tin.kind, for_skill(sess.skill_id)
     if sess.ended_at is not None:
         raise TurnError(409, "this session has ended")
     if sess.phase == "check":
@@ -303,7 +305,7 @@ async def handle_turn(db: DB, sess: Session, p: Participant, tin: TurnIn) -> dic
     if chk is not None:
         lm.record_answer(db, p.participant_id, problem.skill_id, turn, chk.is_correct, helped, bkt)
         if not chk.is_correct:
-            _diagnose(db, p, turn, tests)
+            _diagnose(db, p, turn, problem)
     dx, dx_turn = _last_diagnosis(db, sess, pid)
 
     # ---- 4. signals and policy
@@ -349,7 +351,7 @@ async def handle_turn(db: DB, sess: Session, p: Participant, tin: TurnIn) -> dic
         # SQLite locked for every other learner until the reply arrives. If the server stops while it waits, the
         # answer and the learner model are kept and only the reply is missing.
         db.commit()
-        gen, drafts = await generate(problem, _transcript(turns + [turn], pid), c, attempt.pattern if attempt else None,
+        gen, drafts = await generate(problem, _transcript(turns + [turn], problem), c, attempt.pattern if attempt else None,
                                      summary, target, focus, hints[min(n_hints, len(hints) - 1)], allowed)
         if target and gen.status != "fallback":
             if dx.focus:
@@ -405,14 +407,14 @@ def get_check(db: DB, sess: Session) -> dict:
     check = check_for(db, db.get(Problem, sess.current_problem_id))
     out = public_problem(db, check)
     out.pop("position"), out.pop("total")
-    return {"session_id": sess.session_id, "problem": out}
+    return {"session_id": sess.session_id, "course": for_skill(sess.skill_id).course, "problem": out}
 
 
 def submit_check(db: DB, sess: Session, p: Participant, tin: TurnIn) -> dict:
     """One counted submission, no tutor. A pattern that cannot run may be corrected first."""
     if sess.ended_at is not None or sess.phase != "check":
         raise TurnError(409, "there is no check question right now")
-    source = db.get(Problem, sess.current_problem_id)
+    source, course = db.get(Problem, sess.current_problem_id), for_skill(sess.skill_id)
     check = check_for(db, source)
     pattern, tests = course.clean(tin.pattern or ""), problem_dict(check)["tests"]
     if not pattern:
@@ -436,7 +438,7 @@ def submit_check(db: DB, sess: Session, p: Participant, tin: TurnIn) -> dict:
     if chk.is_correct:
         lm.record_check_passed(db, p.participant_id, sess.session_id, source.problem_id, turn)
     else:
-        _diagnose(db, p, turn, tests)             # recorded only: a check question gets no help
+        _diagnose(db, p, turn, check)             # recorded only: a check question gets no help
     sess.problems_solved = (sess.problems_solved or 0) + 1
     out = _advance(db, sess, p, next_problem(db, source), None)
     return {"accepted": True, "feedback": fb, "session_over": out["session_over"]}

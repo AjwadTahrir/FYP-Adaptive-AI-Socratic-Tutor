@@ -7,10 +7,11 @@ import pytest
 from sqlalchemy import select
 
 from app.config import settings
+from app.course.regex import REGEX
 from app.db import Base
 from app.models import (Decision, DiagnosisRow, LearnerEvent, Participant, PolicyVersion, Problem, Session, SkillState,
                         Turn)
-from app.services import klass_study, klass_tutor, learner_model
+from app.services import klass_study, learner_model
 from tests.klass_helpers import SKILLS
 
 
@@ -202,7 +203,7 @@ def test_study_progress_shows_no_diagnosis(klass):
 
 
 def test_diagnosis_failure_never_stops_the_learner(klass, monkeypatch):
-    monkeypatch.setattr(klass_tutor.course, "diagnose", lambda *a, **k: 1 / 0)
+    monkeypatch.setattr(REGEX, "diagnose", lambda *a, **k: 1 / 0)
     who = klass.to_practice("AB")
     sid = klass.post(who, "/sessions", {"skill": "classes"})["session_id"]
     assert klass.turn(who, sid, kind="attempt", pattern="^[a-z]+$")["items"][-1]["role"] == "tutor"

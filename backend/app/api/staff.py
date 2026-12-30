@@ -7,8 +7,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session as DB
 
+from app.api.admin import _course
 from app.auth import lecturer, researcher, reviewer
-from app.course.registry import DEFAULT as course
 from app.db import get_db
 from app.learner.bkt import BktParams
 from app.models import PolicyVersion, User, now
@@ -37,7 +37,8 @@ def misconception(code: str, _: User = Depends(lecturer), db: DB = Depends(get_d
 
 @router.post("/admin/problems/check-strings")
 def check_strings(body: CoverageIn, _: User = Depends(lecturer)):
-    """Do the test strings accept the reference and reject likely wrong patterns? Saves nothing."""
+    """Do the test strings accept the reference and reject likely wrong answers? Saves nothing."""
+    course = _course(body.skill)
     tests = [t.model_dump() for t in body.tests]
     chk = course.check(body.reference_solution, tests)
     return {"reference_ok": chk.is_correct, "error": chk.error,

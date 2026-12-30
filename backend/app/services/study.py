@@ -12,7 +12,7 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session as DB
 
 from app import content
-from app.course.registry import DEFAULT as course
+from app.course.registry import for_skill
 from app.config import settings
 from app.models import (Decision, DecisionRating, DiagnosisItem, DiagnosisLabel, DiagnosisRow, LearnerEvent,
                         LessonProgress, MisconceptionState, Participant, PolicyReply, PolicyReplyRating, Problem, Session,
@@ -124,7 +124,7 @@ def score_test(items: list[Problem], answers: dict) -> tuple[float, dict]:
     for it in items:
         given = answers.get(it.item_no)
         if it.item_type == "write":
-            ok = isinstance(given, str) and course.check(given, it.answer_key["tests"]).is_correct
+            ok = isinstance(given, str) and for_skill(it.skill_id).check(given, it.answer_key["tests"]).is_correct
         else:
             ok = isinstance(given, list) and set(given) == set(it.answer_key["key"] or [])
         scored[str(it.item_no)] = {"answer": given, "correct": bool(ok)}

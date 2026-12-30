@@ -6,7 +6,7 @@ from typing import Optional
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session as DB
 
-from app.course.registry import DEFAULT as course
+from app.course.registry import for_skill
 from app.models import (Decision, DiagnosisRow, LearnerEvent, MisconceptionRow, MisconceptionState, PolicyVersion,
                         Problem, Session, Signal, Skill, SkillState, Turn)
 from app.services.study import aware
@@ -24,7 +24,7 @@ def class_view(db: DB, skill: Optional[str] = None) -> dict:
     practised = dict(db.execute(select(SkillState.skill_id, func.count()).group_by(SkillState.skill_id)).all())
     seen = dict(db.execute(select(MisconceptionState.misconception_id, func.count())
                            .group_by(MisconceptionState.misconception_id)).all())
-    names = {s.skill_id: s for s in db.scalars(select(Skill).order_by(Skill.sort_order))}
+    names = {s.skill_id: s for s in db.scalars(select(Skill).order_by(Skill.course, Skill.sort_order))}
     rows = []
     for m in db.scalars(select(MisconceptionRow).where(MisconceptionRow.active.is_(True))):
         if skill and m.skill_id != skill:
@@ -35,7 +35,7 @@ def class_view(db: DB, skill: Optional[str] = None) -> dict:
         rows.append({"code": m.misconception_id, "name": m.name, "skill": m.skill_id,
                      "skill_name": names[m.skill_id].name, "learners": _hide(n) if of >= MIN_GROUP else None,
                      "of": max(of, n) if of >= MIN_GROUP else None})
-    rows.sort(key=lambda r: (-(r["learners"] or 0), r["learners"] is None, names[r["skill"]].sort_order, r["name"]))
+    rows.sort(key=lambda r: (-(r["learners"] or 0), r["learners"] is None, names[r["skill"]].course, names[r["skill"]].sort_order, r["name"]))
     return {"skills": [{"skill": s.skill_id, "name": s.name, "learners": _hide(practised.get(s.skill_id, 0))}
                        for s in names.values()], "misconceptions": rows, "min_group": MIN_GROUP}
 
@@ -56,7 +56,7 @@ def misconception_detail(db: DB, code: str) -> Optional[dict]:
               for p in db.scalars(select(Problem).where(Problem.kind.in_(("practice", "check")), Problem.active.is_(True))
                                   .order_by(Problem.kind.desc(), Problem.sort_order)) if code in (p.expected or [])]
     enough = len(states) >= MIN_GROUP
-    return {"code": code, "name": m.name, "skill": m.skill_id, "description": m.description, "example": m.example,
+    return {"code": code, "course": for_skill(m.skill_id).course, "name": m.name, "skill": m.skill_id, "description": m.description, "example": m.example,
             "example_task": m.example_task, "problems": linked, "learners": len(states) if enough else None,
             "passed_check": _hide(len(passed)) if enough else None,
             "returned": _hide(len(returned)) if enough else None, "min_group": MIN_GROUP}
@@ -114,10 +114,10 @@ def inspect_decision(db: DB, decision_id: int) -> Optional[dict]:
     results = []
     if last is not None:
         for x in tests:
-            ok = course.check(last.pattern, [x])
+            ok = for_skill(prob.skill_id).check(last.pattern, [x])
             results.append({"text": x["text"], "should_match": x["match"], "as_expected": ok.is_correct})
     return {
-        "decision_id": d.decision_id, "previous": around[i - 1] if i else None,
+        "decision_id": d.decision_id, "course": for_skill(prob.skill_id).course, "previous": around[i - 1] if i else None,
         "next": around[i + 1] if i + 1 < len(around) else None, "position": i + 1, "of": len(around),
         "session": {"session_id": s.session_id, "participant_id": s.participant_id, "condition": s.condition,
                     "skill": s.skill_id, "at": aware(t.created_at).isoformat()},

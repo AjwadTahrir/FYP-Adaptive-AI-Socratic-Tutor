@@ -26,10 +26,10 @@ from fastapi.testclient import TestClient  # noqa: E402
 from app.db import SessionLocal  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import Participant, Problem  # noqa: E402
-from app.course.registry import DEFAULT as course  # noqa: E402
+from app.course.registry import STUDY_COURSE, for_skill, get  # noqa: E402
 
 rng = random.Random(2027)
-SKILLS = [s.code for s in course.skills]
+SKILLS = [s.code for s in get(STUDY_COURSE).skills]
 clock = 1_000_000
 
 
@@ -38,7 +38,7 @@ def main() -> None:
         with SessionLocal() as db:
             info = {}
             for p in db.query(Problem).filter(Problem.kind.in_(("practice", "check"))):
-                wrong = list({r["code"]: r["pattern"] for r in course.coverage(p.reference_solution, p.answer_key["tests"])
+                wrong = list({r["code"]: r["pattern"] for r in for_skill(p.skill_id).coverage(p.reference_solution, p.answer_key["tests"])
                               if r["rejected"]}.values())      # one wrong pattern for each kind of mistake
                 info[p.problem_id] = (p.reference_solution, wrong or ["x"])
 

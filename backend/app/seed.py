@@ -19,7 +19,8 @@ from app import content
 from app.checker import matches_of
 from app.auth import hash_password, verify_password
 from app.config import settings
-from app.course.regex import REGEX
+from app.course.base import CourseModule
+from app.course.registry import COURSES
 from app.learner.bkt import BktParams
 from app.models import MisconceptionRow, PolicyVersion, Problem, Skill, User, now
 from app.policy import engine as pe
@@ -115,8 +116,7 @@ def seed_users(db: DB) -> list[str]:
 SKILL_OF_TOPIC = {"character classes": "classes", "quantifiers": "quantifiers", "anchors": "anchors", "groups": "groups"}
 
 
-def seed_klass(db: DB, course=REGEX) -> dict:
-    """Skills, misconceptions, practice problems, check questions and the default Klass policy version."""
+def _seed_course(db: DB, course: CourseModule) -> int:
     added = 0
     for s in course.skills:                                 # lesson text is teaching content: kept in step with the code
         row = db.get(Skill, s.code) or Skill(skill_id=s.code)
@@ -147,6 +147,12 @@ def seed_klass(db: DB, course=REGEX) -> dict:
     for p in have.values():
         if p.kind == "test" and p.skill_id is None:
             p.skill_id = SKILL_OF_TOPIC.get(p.topic)
+    return added
+
+
+def seed_klass(db: DB) -> dict:
+    """Skills, misconceptions, practice problems and check questions of every course, and the default Klass policy."""
+    added = sum(_seed_course(db, c) for c in COURSES.values())
     policy = db.scalars(select(PolicyVersion).where(PolicyVersion.design == "klass")).first()
     if policy is None:
         cfg = klass.Config()

@@ -123,6 +123,7 @@ class RatingIn(BaseModel):
 # ---------------------------------------------------------------- Klass staff
 
 class CoverageIn(BaseModel):
+    skill: Optional[str] = Field(default=None, max_length=16)       # decides the course; empty = the study's course
     reference_solution: str = Field(min_length=1, max_length=256)
     tests: list[TestString] = Field(max_length=60)
 

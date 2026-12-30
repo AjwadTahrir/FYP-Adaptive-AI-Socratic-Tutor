@@ -294,7 +294,7 @@ def test_screens_know_the_codes_in_the_logs():
     (Until the Klass redesign this test compared the action texts with the tutor screen, which is gone.)"""
     import re
     from pathlib import Path
-    from app.course.registry import DEFAULT as course
+    from app.course.regex import REGEX as course
     from app.policy import klass as k
     src = Path(__file__).resolve().parents[2] / "frontend" / "src"
     js = (src / "admin" / "labels.js").read_text(encoding="utf-8")

@@ -9,6 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as DB
 
+from app.course.registry import STUDY_COURSE, for_skill, get
 from app.learner.bkt import BktParams
 from app.models import (LessonProgress, MisconceptionState, Participant, Problem, Session, Skill, SkillState, Turn, now)
 from app.policy import klass as k
@@ -20,8 +21,9 @@ _rng = random.SystemRandom()
 LESSONS_OPEN = ("lesson", "session", "survey", "done", "open")        # closed around the tests and in the waiting week
 
 
-def skills(db: DB) -> list[Skill]:
-    return list(db.scalars(select(Skill).order_by(Skill.sort_order)))
+def skills(db: DB, course: str = STUDY_COURSE) -> list[Skill]:
+    """The skills of one course. The study follows its own course, however many others there are."""
+    return list(db.scalars(select(Skill).where(Skill.course == course).order_by(Skill.sort_order)))
 
 
 def lessons_done(db: DB, p: Participant) -> set[str]:
@@ -68,7 +70,7 @@ def complete_lesson(db: DB, p: Participant, skill: str) -> None:
             db.commit()
         except IntegrityError:                    # a double click
             db.rollback()
-    if p.lesson_completed_at is None and {s.skill_id for s in skills(db)} <= lessons_done(db, p):
+    if p.lesson_completed_at is None and {s.skill_id for s in skills(db, for_skill(skill).course)} <= lessons_done(db, p):
         p.lesson_completed_at = now()
         db.commit()
 
@@ -138,14 +140,14 @@ def _outcomes(db: DB, p: Participant) -> dict[int, dict]:
     return out
 
 
-def skill_map(db: DB, p: Participant) -> dict:
+def skill_map(db: DB, p: Participant, course: str = STUDY_COURSE) -> dict:
     """Labels come from the learner model. The estimate itself is never sent to the learner."""
     st = stage(db, p)
     lessons, sess = lessons_done(db, p), sessions(db, p)
     ready = BktParams.of(klass_tutor.active_policy(db).bkt).ready
     outcomes = _outcomes(db, p)
     rows = []
-    for s in skills(db):
+    for s in skills(db, course):
         state = db.get(SkillState, (p.participant_id, s.skill_id))
         mine = [x for x in sess if x.skill_id == s.skill_id]
         solved = [o for o in outcomes.values() if o["skill"] == s.skill_id and o["solved"]]
@@ -155,7 +157,7 @@ def skill_map(db: DB, p: Participant) -> dict:
                      "practice": "open" if mine and mine[-1].ended_at is None else "done" if mine else "none",
                      "solved": len(solved), "solved_alone": sum(not o["helped"] or o["check"] is True for o in solved),
                      "problems": len(klass_tutor.practice_problems(db, s.skill_id))})
-    return {"stage": st, "mode": p.mode, "skills": rows, "next": _next_step(db, p, st, rows)}
+    return {"stage": st, "mode": p.mode, "course": {"course": course, "title": get(course).title}, "skills": rows, "next": _next_step(db, p, st, rows)}
 
 
 def _next_step(db: DB, p: Participant, st: str, rows: list[dict]) -> Optional[dict]:
@@ -183,23 +185,23 @@ def _next_step(db: DB, p: Participant, st: str, rows: list[dict]) -> Optional[di
     return None
 
 
-def progress(db: DB, p: Participant) -> dict:
+def progress(db: DB, p: Participant, course: str = STUDY_COURSE) -> dict:
     """Facts about finished work. In the study the list of ideas is left out: it comes from the diagnosis,
     and showing it would give diagnostic information to a learner in the struggle-only version."""
-    from app.course.registry import DEFAULT as course
-    out = {"skills": [], "ideas": None}
+    out = {"course": course, "skills": [], "ideas": None}
     outcomes = _outcomes(db, p)
     titles = {x.problem_id: x.title for x in db.scalars(select(Problem).where(Problem.kind == "practice"))}
-    for r in skill_map(db, p)["skills"]:
+    for r in skill_map(db, p, course)["skills"]:
         items = [{"title": titles.get(pid), "solved": o["solved"],
                   "alone": o["solved"] and (not o["helped"] or o["check"] is True), "after_help": o["helped"]}
                  for pid, o in outcomes.items() if o["skill"] == r["skill"]]
         out["skills"].append({**r, "items": items})
     if p.mode == "open":
-        out["ideas"] = [{"skill": course.misconception(m.misconception_id).skill,
-                         "idea": course.misconception(m.misconception_id).idea, "settled": m.status == "resolved"}
+        known = {m.code: m for m in get(course).misconceptions}
+        out["ideas"] = [{"skill": known[m.misconception_id].skill, "idea": known[m.misconception_id].idea,
+                         "settled": m.status == "resolved"}
                         for m in db.scalars(select(MisconceptionState).where(
-                            MisconceptionState.participant_id == p.participant_id))]
+                            MisconceptionState.participant_id == p.participant_id)) if m.misconception_id in known]
     return out
 
 

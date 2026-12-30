@@ -14,7 +14,7 @@ from app.auth import current_participant
 from app.config import settings
 from app.db import get_db
 from app.models import Participant, Problem, Session, Skill, SurveyResponse, TestAttempt, Turn, WebcamWindow, now
-from app.checker import matches_of
+from app.course.registry import DEFAULT as course
 from app.schemas import CheckIn, CodeIn, JoinIn, SkillIn, SurveyIn, TestIn, TurnBody, WebcamIn
 from app.services import klass_study, klass_tutor, study, tutor
 
@@ -192,7 +192,7 @@ def get_lesson(skill: str, p: Participant = Depends(current_participant), db: DB
     ex = row.lesson["exercise"]
     return {"skill": row.skill_id, "name": row.name, "number": order.index(skill) + 1, "of": len(order),
             "done": skill in klass_study.lessons_done(db, p),
-            **row.lesson, "exercise": {**ex, "key": matches_of(ex["pattern"], ex["options"])}}
+            **row.lesson, "exercise": {**ex, "key": course.matches(ex["pattern"], ex["options"])}}
 
 
 @router.get("/progress")

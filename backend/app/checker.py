@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import multiprocessing as mp
 import re
-from dataclasses import dataclass, field
-from typing import Optional
+
+from app.course.base import CheckResult
 
 MAX_PATTERN_LEN = 200
 TIMEOUT_S = 0.5
@@ -19,34 +19,6 @@ try:  # preferred: per-call timeout, no extra process
     import regex as _rx  # type: ignore
 except ImportError:  # pragma: no cover - depends on environment
     _rx = None
-
-
-@dataclass
-class CheckResult:
-    valid: bool
-    error: Optional[str] = None
-    passed: int = 0
-    total: int = 0
-    failing: list = field(default_factory=list)   # [(text, expected_match)]
-    timed_out: bool = False
-
-    @property
-    def is_correct(self) -> bool:
-        return self.valid and self.total > 0 and self.passed == self.total
-
-    @property
-    def correctness_level(self) -> int:
-        """Rubric Table 3.3, correctness row (4 = fully correct ... 1 = incorrect)."""
-        if not self.valid or self.total == 0:
-            return 1
-        ratio = self.passed / self.total
-        if ratio == 1:
-            return 4
-        if ratio >= 0.75:
-            return 3
-        if ratio >= 0.4:
-            return 2
-        return 1
 
 
 def clean_pattern(p: str) -> str:

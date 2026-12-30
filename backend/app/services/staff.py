@@ -6,7 +6,7 @@ from typing import Optional
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session as DB
 
-from app.checker import check_pattern
+from app.course.registry import DEFAULT as course
 from app.models import (Decision, DiagnosisRow, LearnerEvent, MisconceptionRow, MisconceptionState, PolicyVersion,
                         Problem, Session, Signal, Skill, SkillState, Turn)
 from app.services.study import aware
@@ -114,7 +114,7 @@ def inspect_decision(db: DB, decision_id: int) -> Optional[dict]:
     results = []
     if last is not None:
         for x in tests:
-            ok = check_pattern(last.pattern, [x])
+            ok = course.check(last.pattern, [x])
             results.append({"text": x["text"], "should_match": x["match"], "as_expected": ok.is_correct})
     return {
         "decision_id": d.decision_id, "previous": around[i - 1] if i else None,

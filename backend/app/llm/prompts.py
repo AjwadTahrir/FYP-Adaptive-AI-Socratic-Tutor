@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import json
 
+from app.course.regex import REGEX
+
 PERSONA = (
     "You are a patient, encouraging programming tutor who acts as a mentor to university students "
     "learning regular expressions. You give short advice and, now and then, link the task to values "
@@ -95,22 +97,6 @@ def tutor_messages(*, problem: dict, profile: dict, transcript: list[dict], acti
     return system, msgs
 
 
-RUBRIC = """Reasoning (Table 3.3):
-Level 4 (8-10): explains why the answer works, clearly and in own words, using the right concepts.
-Level 3 (5-7): explains partly; the key idea is present but some steps are missing.
-Level 2 (3-4): restates the code or gives a vague reason.
-Level 1 (0-2): no reasoning, or reasoning that contradicts the answer.
-Concept use:
-Level 4: uses the construct that fits the task, such as the right quantifier.
-Level 3: uses the right construct, but awkwardly.
-Level 2: uses an unsuitable construct that still partly works.
-Level 1: does not use the relevant concept."""
-
-
 def scoring_messages(*, problem: dict, pattern: str | None, explanation: str) -> tuple[str, list[dict]]:
-    system = ("You score a learner's reasoning about a regular expression against a fixed rubric. "
-              "Use only the rubric descriptors and the reference solution. Reply with JSON only.")
-    user = (f"Problem: {problem['prompt']}\nReference solution: {problem['reference']}\n"
-            f"Learner's pattern: {pattern or '(none)'}\nLearner's explanation: {explanation}\n\n{RUBRIC}\n\n"
-            'Return exactly: {"reasoning_level": 1-4, "reasoning_score": 0-10, "concept_level": 1-4}')
-    return system, [{"role": "user", "content": user}]
+    """The scoring prompt belongs to the course now. The earlier design only ever taught this one."""
+    return REGEX.scoring_messages(problem=problem, answer=pattern, explanation=explanation)

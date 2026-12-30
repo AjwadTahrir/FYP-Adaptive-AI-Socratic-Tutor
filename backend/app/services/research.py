@@ -11,6 +11,7 @@ from typing import Optional
 from sqlalchemy import Integer, cast, func, select
 from sqlalchemy.orm import Session as DB
 
+from app.course.base import UNKNOWN
 from app.course.registry import DEFAULT as course
 from app.llm import client as llm
 from app.models import (Decision, DiagnosisItem, DiagnosisLabel, DiagnosisRow, LearnerEvent, Participant, PolicyReply,
@@ -21,7 +22,6 @@ from app.services.admin import ATTRITION_GRACE_DAYS
 from app.services.tutor import problem_dict
 from app.stats import classification_report, cohens_kappa, weighted_kappa
 
-UNKNOWN = "unknown"
 PATH = (k.CHECK_QUESTION, k.NEXT_PROBLEM, k.ASK_WHY)
 RATING_VALUE = {"appropriate": 2, "partly_appropriate": 1, "not_appropriate": 0}
 
@@ -180,17 +180,13 @@ def set_agreed(db: DB, item_id: int, label: str) -> bool:
 async def llm_labels(db: DB, limit: int = 50) -> dict:
     """The LLM-only baseline: the model names the misconception from the same information as a rater."""
     todo = list(db.scalars(select(DiagnosisItem).where(DiagnosisItem.llm_label.is_(None)).limit(limit)))
-    menu = "\n".join(f"{m.code}: {m.description} Example: {m.example} for {m.example_task}." for m in course.misconceptions)
     failed = 0
     for item in todo:
         t = db.get(Turn, item.turn_id)
         p = db.get(Problem, t.problem_id)
         try:
-            res = await llm.complete(
-                "Name the misconception behind a wrong regular expression. Answer with one code from the list, or "
-                f"'{UNKNOWN}' if none fits or several fit equally well. Answer with the code only.\n\n{menu}",
-                [{"role": "user", "content": f"Problem: {p.prompt}\nReference solution: {p.reference_solution}\n"
-                                             f"Learner's pattern: {t.pattern}\nDIAGNOSE"}])
+            res = await llm.complete(*course.labelling_messages(prompt=p.prompt, reference=p.reference_solution,
+                                                                answer=t.pattern))
         except llm.LLMError:
             failed += 1
             continue
@@ -259,7 +255,7 @@ async def make_pairs(db: DB, n: int, seed: Optional[int] = None) -> dict:
             focus = t.pattern[slice(*dx.focus)] if target and dx.focus else ""
             gen, _ = await klass_tutor.generate(
                 prob, klass_tutor._transcript(before, prob.problem_id), c, t.pattern,
-                f"{res.passed} of {res.total} test strings behave as the task asks", target, focus,
+                course.result_text(res), target, focus,
                 (prob.hints or course.general_hints)[0], tuple({x.pattern for x in before if x.pattern}))
             db.add(PolicyReply(turn_id=t.turn_id, condition=cond, policy_version_id=pv.version_id, level=c.level,
                                action=c.action, target=c.target, message=gen.text, status=gen.status))

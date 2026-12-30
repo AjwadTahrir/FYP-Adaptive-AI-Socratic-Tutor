@@ -170,10 +170,11 @@ def heuristic_reasoning(text: str) -> int:
     return 1 if words < 3 else 2 if words < 8 else 3 if words < 20 else 4
 
 
-async def score_reasoning(pdict: dict, pattern: Optional[str], text: str) -> tuple[int, str]:
-    """Reasoning level 1-4 (Table 3.3) and its source: llm or heuristic."""
+async def score_reasoning(pdict: dict, pattern: Optional[str], text: str, course=None) -> tuple[int, str]:
+    """Reasoning level 1-4 (Table 3.3) and its source: llm or heuristic. Klass passes the course of the problem."""
     if settings.score_reasoning_with_llm:
-        system, msgs = prompts.scoring_messages(problem=pdict, pattern=pattern, explanation=text)
+        system, msgs = (course.scoring_messages(problem=pdict, answer=pattern, explanation=text) if course else
+                        prompts.scoring_messages(problem=pdict, pattern=pattern, explanation=text))
         try:
             res = await llm.complete(system, msgs)   # thinking models need the full budget
             parsed = verify.parse_score(res.text)

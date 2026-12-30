@@ -16,9 +16,8 @@ from typing import Optional
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session as DB
 
-from app.checker import CheckResult
 from app.config import settings
-from app.course.base import Diagnosis, Misconception
+from app.course.base import CheckResult, Diagnosis, Misconception
 from app.course.registry import DEFAULT as course
 from app.learner.bkt import BktParams
 from app.llm import client as llm
@@ -107,12 +106,8 @@ def close_if_time_up(db: DB, sess: Optional[Session], p: Participant) -> None:
 
 def feedback(problem: Problem, pattern: str, chk: CheckResult) -> dict:
     """Factual result, the same in both versions. Hidden strings are counted but never named."""
-    invalid = not chk.valid and not chk.timed_out
-    text = ("That pattern cannot run yet: " + (chk.error or "").replace("not a valid pattern: ", "") if invalid
-            else "That pattern takes too long to run." if chk.timed_out
-            else "Every test string behaves as the task asks." if chk.is_correct
-            else f"{chk.passed} of {chk.total} test strings behave as the task asks.")
-    return {"valid": not invalid, "correct": chk.is_correct, "passed": chk.passed, "total": chk.total, "text": text,
+    return {"valid": chk.valid or chk.timed_out, "correct": chk.is_correct, "passed": chk.passed, "total": chk.total,
+            "text": course.feedback_text(chk),
             "examples": course.example_results(pattern, problem.examples or []) if chk.valid else []}
 
 
@@ -139,7 +134,7 @@ def view(db: DB, sess: Session, p: Participant) -> dict:
     end = deadline(sess, p)
     return {"session_id": sess.session_id, "skill": sess.skill_id, "phase": sess.phase,
             "session_over": sess.ended_at is not None, "problem": public_problem(db, problem), "items": items,
-            "solved": problem.problem_id in solved, "problems_solved": len(solved), "opening": kp.OPENING,
+            "solved": problem.problem_id in solved, "problems_solved": len(solved), "opening": kp.say(course, kp.OPENING),
             "checkin_due": checkin_due(sess, turns, problem.problem_id in solved),
             "ends_at": end.isoformat() if end else None}
 
@@ -197,7 +192,7 @@ async def generate(problem: Problem, transcript: list[dict], c: k.Choice, patter
                    allowed: tuple) -> tuple[Generation, list[dict]]:
     """Word the chosen action. Two drafts at most, then a fixed general text."""
     pdict = problem_dict(problem)
-    system, msgs = kp.messages(problem=pdict, transcript=transcript, action=c.action, level=c.level, pattern=pattern,
+    system, msgs = kp.messages(course=course, problem=pdict, transcript=transcript, action=c.action, level=c.level, pattern=pattern,
                                result=result, target=target, focus=focus, hint=hint)
     gen = Generation("", "fallback", model=settings.llm_model, tokens_in=0, tokens_out=0, latency_ms=0)
     drafts, tries = [], msgs
@@ -211,14 +206,14 @@ async def generate(problem: Problem, transcript: list[dict], c: k.Choice, patter
         gen.tokens_in += res.tokens_in or 0
         gen.tokens_out += res.tokens_out or 0
         gen.latency_ms += res.latency_ms or 0
-        issues = verify.problems_with_klass(res.text, pdict, allowed, kp.MAX_WORDS)
+        issues = verify.problems_with_klass(res.text, course, pdict, allowed, kp.MAX_WORDS)
         drafts.append({"text": res.text, "issues": issues})
         if not issues:
             gen.text, gen.status = res.text.strip(), "ok" if i == 0 else "regenerated"
             return gen, drafts
         note = "\n\nYour previous draft was refused because it " + "; ".join(issues) + ". Write it again and keep every rule."
         tries = msgs[:-1] + [{"role": "user", "content": msgs[-1]["content"] + note}]
-    gen.text = kp.FALLBACK[c.mode]
+    gen.text = kp.fallback(course, c.mode)
     gen.issues = [f"draft {i + 1}: " + ", ".join(d["issues"]) for i, d in enumerate(drafts)]
     return gen, drafts
 
@@ -230,7 +225,7 @@ def _transcript(turns: list[Turn], problem_id: int) -> list[dict]:
             continue
         text = t.message
         if t.kind == "attempt":
-            text = f"My pattern: `{t.pattern}`" + (f"\nMy reasoning: {t.message}" if t.message else "")
+            text = f"My {course.wording.answer}: `{t.pattern}`" + (f"\nMy reasoning: {t.message}" if t.message else "")
         elif t.kind == "hint":
             text = "Can I have a hint?"
         elif t.kind == "stuck":
@@ -247,7 +242,7 @@ async def handle_turn(db: DB, sess: Session, p: Participant, tin: TurnIn) -> dic
     if sess.phase == "check":
         raise TurnError(409, "answer the check question first")
     if kind == "attempt" and not (tin.pattern or "").strip():
-        raise TurnError(422, "write a pattern first")
+        raise TurnError(422, kp.say(course, kp.EMPTY))
     if kind == "reply" and not (tin.message or "").strip():
         raise TurnError(422, "write a message first")
     if tin.checkin == "fine":                       # the answer to the question after every three turns; no reply needed
@@ -298,7 +293,7 @@ async def handle_turn(db: DB, sess: Session, p: Participant, tin: TurnIn) -> dic
     reasoning = source = None
     if turn.message and (chk and chk.is_correct or kind == "reply" and solved):
         shown = pattern or next(t.pattern for t in reversed(learner_turns) if t.problem_id == pid and t.is_correct)
-        reasoning, source = await score_reasoning(problem_dict(problem), shown, turn.message)
+        reasoning, source = await score_reasoning(problem_dict(problem), shown, turn.message, course)
         turn.reasoning_level = reasoning
 
     # ---- 3. diagnosis and learner model
@@ -335,7 +330,7 @@ async def handle_turn(db: DB, sess: Session, p: Participant, tin: TurnIn) -> dic
     nxt = next_problem(db, problem) if action == k.NEXT_PROBLEM else None
     annotation, drafts = None, None
     if action in (k.CHECK_QUESTION, k.NEXT_PROBLEM, k.ASK_WHY):
-        message = {k.CHECK_QUESTION: kp.CHECK_INTRO, k.ASK_WHY: kp.ASK_WHY,
+        message = {k.CHECK_QUESTION: kp.CHECK_INTRO, k.ASK_WHY: kp.say(course, kp.ASK_WHY),
                    k.NEXT_PROBLEM: kp.NO_CHECK if helped else kp.NEXT_AFTER_WHY if asked_why else kp.NEXT}[action]
         if action == k.NEXT_PROBLEM and nxt is None:
             message = kp.DONE
@@ -348,7 +343,7 @@ async def handle_turn(db: DB, sess: Session, p: Participant, tin: TurnIn) -> dic
         n_hints = sum(1 for t in turns if t.problem_id == pid and (d := decisions.get(t.turn_id)) and d.action == k.GENERAL_HINT)
         hints = problem.hints or course.general_hints
         res = course.check(attempt.pattern, tests) if attempt else None
-        summary = f"{res.passed} of {res.total} test strings behave as the task asks" if res else None
+        summary = course.result_text(res) if res else None
         allowed = tuple({t.pattern for t in learner_turns + [turn] if t.pattern})
         # Save the answer and what followed from it before waiting for the language model. An open write would keep
         # SQLite locked for every other learner until the reply arrives. If the server stops while it waits, the
@@ -421,7 +416,7 @@ def submit_check(db: DB, sess: Session, p: Participant, tin: TurnIn) -> dict:
     check = check_for(db, source)
     pattern, tests = course.clean(tin.pattern or ""), problem_dict(check)["tests"]
     if not pattern:
-        raise TurnError(422, "write a pattern first")
+        raise TurnError(422, kp.say(course, kp.EMPTY))
     chk = course.check(pattern, tests)
     fb = feedback(check, pattern, chk)
     if not fb["valid"]:

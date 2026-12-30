@@ -9,7 +9,6 @@ from sqlalchemy.orm import Session as DB
 
 from app import content
 from app.auth import lecturer, researcher, reviewer
-from app.checker import check_pattern, matches_of
 from app.config import settings
 from app.db import get_db
 from app.course.registry import DEFAULT as course
@@ -98,7 +97,7 @@ def _apply(p: Problem, body: ProblemIn, db: DB) -> None:
         if len(body.options) < 2:
             raise HTTPException(422, "predict items need at least two options")
         try:
-            key = matches_of(body.reference_solution, body.options)
+            key = course.matches(body.reference_solution, body.options)
         except Exception as exc:  # noqa: BLE001
             raise HTTPException(422, f"pattern does not compile: {exc}")
         answer_key = {"pattern": body.reference_solution, "options": body.options, "key": key}
@@ -108,7 +107,7 @@ def _apply(p: Problem, body: ProblemIn, db: DB) -> None:
             raise HTTPException(422, "at least one test string is needed")
         if not any(t["match"] for t in tests) or all(t["match"] for t in tests):
             raise HTTPException(422, "include test strings that should match and ones that should not")
-        chk = check_pattern(body.reference_solution, tests)
+        chk = course.check(body.reference_solution, tests)
         if not chk.is_correct:
             why = chk.error or ", ".join(f"{t!r} (should {'match' if m else 'not match'})" for t, m in chk.failing)
             raise HTTPException(422, f"the reference solution fails its tests: {why}")

@@ -37,9 +37,11 @@ def hints_norm(history: list[PastTurn]) -> float:
     return min(CAP, n) / CAP
 
 
-def rt_norm(response_ms: Optional[int], previous_ms: Iterable[Optional[int]]) -> Optional[float]:
+def rt_norm(response_ms: Optional[int], previous_ms: Iterable[Optional[int]],
+            min_prior: int = MIN_TIMES_FOR_MEDIAN) -> Optional[float]:
+    """Klass uses min_prior=1: Table 4.47, step 2, compares with a single earlier time."""
     prior = [m for m in previous_ms if m and m > 0]
-    if response_ms is None or response_ms <= 0 or len(prior) < MIN_TIMES_FOR_MEDIAN:
+    if response_ms is None or response_ms <= 0 or len(prior) < min_prior:
         return None
     r = response_ms / median(prior)
     return round(min(1.0, max(0.0, (r - 1) / 2)), 4)

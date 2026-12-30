@@ -13,31 +13,43 @@ from app import auth
 from app.auth import current_participant
 from app.config import settings
 from app.db import get_db
-from app.models import Participant, Problem, Session, SurveyResponse, TestAttempt, Turn, WebcamWindow, now
-from app.schemas import CodeIn, JoinIn, SurveyIn, TestIn, TurnBody, WebcamIn
-from app.services import study, tutor
+from app.models import Participant, Problem, Session, Skill, SurveyResponse, TestAttempt, Turn, WebcamWindow, now
+from app.checker import matches_of
+from app.schemas import CheckIn, CodeIn, JoinIn, SkillIn, SurveyIn, TestIn, TurnBody, WebcamIn
+from app.services import klass_study, klass_tutor, study, tutor
 
 router = APIRouter()
 
 MAX_WINDOW_MS = 60_000
 
 
-def _check_code(code: str) -> None:
-    if code.strip().upper() != settings.study_code.upper():
-        raise HTTPException(403, "that study code is not valid")
+def _check_code(code: str) -> str:
+    """The study code joins the study, the class code joins ordinary use of the platform."""
+    given = code.strip().upper()
+    if given == settings.study_code.upper():
+        return "study"
+    if settings.class_code and settings.study_design == "klass" and given == settings.class_code.upper():
+        return "open"
+    raise HTTPException(403, "that study code is not valid")
+
+
+def _run(fn, *args):
+    try:
+        return fn(*args)
+    except tutor.TurnError as exc:
+        raise HTTPException(exc.status, exc.detail)
 
 
 # ---------------------------------------------------------------- participants
 
 @router.post("/participants/check-code")
 def check_code(body: CodeIn):
-    _check_code(body.study_code)
-    return {"ok": True}
+    return {"ok": True, "mode": _check_code(body.study_code)}
 
 
 @router.post("/participants", status_code=201)
 def join(body: JoinIn, db: DB = Depends(get_db)):
-    _check_code(body.study_code)
+    mode = _check_code(body.study_code)
     if not body.consent:
         raise HTTPException(422, "consent is required to take part")
     # Two people joining at the same moment can read the same next seq; seq is unique,
@@ -46,8 +58,9 @@ def join(body: JoinIn, db: DB = Depends(get_db)):
         seq = study.next_seq(db)
         p = Participant(participant_id=study.new_code(db), seq=seq, form_order=study.form_order_for(seq),
                         year_of_study=body.year_of_study, prior_experience=body.prior_experience.strip(),
-                        learning_preference=body.learning_preference.strip(), webcam_consent=body.webcam_consent,
-                        consented_at=now())
+                        learning_preference=body.learning_preference.strip(), webcam_consent=body.webcam_consent and settings.study_design != "klass",
+                        consented_at=now(),
+                        design=settings.study_design, mode=mode)
         db.add(p)
         try:
             db.commit()
@@ -64,6 +77,7 @@ def me(p: Participant = Depends(current_participant), db: DB = Depends(get_db)):
     sess = study.latest_session(db, p)
     opens = study.delayed_opens_at(p)
     return {"participant_id": p.participant_id, "stage": st, "webcam_consent": p.webcam_consent,
+            "design": p.design, "mode": p.mode,
             "session_id": sess.session_id if sess and sess.ended_at is None else None,
             "delayed_opens_at": opens.isoformat() if opens else None}
 
@@ -122,19 +136,78 @@ def submit_test(test_type: str, body: TestIn, p: Participant = Depends(current_p
     score, scored = study.score_test(items, body.answers)
     db.add(TestAttempt(participant_id=p.participant_id, test_type=test_type, form=form, score=score,
                        max_score=float(len(items)), answers=scored, submitted_at=now()))
-    if test_type == "pre":
+    if test_type == "pre" and p.design == "klass":
+        klass_study.allocate(db, p)              # the score plays no part in it
+        for _ in range(8):
+            try:
+                db.commit()
+                break
+            except IntegrityError:               # another learner took this place, or sent the same test twice
+                db.rollback()
+                if "pre" in study.attempts(db, p):
+                    raise HTTPException(409, "this test has already been submitted")
+                db.add(TestAttempt(participant_id=p.participant_id, test_type=test_type, form=form, score=score,
+                                   max_score=float(len(items)), answers=scored, submitted_at=now()))
+                klass_study.allocate(db, p)
+        else:
+            raise HTTPException(503, "please send the test again")
+    elif test_type == "pre":
         study.assign_condition(db, p, score)
     db.commit()
     # neither the score nor the condition is shown to the learner
     return {"submitted": True, "stage": study.stage(db, p)}
 
 
-# ---------------------------------------------------------------- lesson
+# ---------------------------------------------------------------- skills, lessons and progress
+
+def _klass(p: Participant) -> None:
+    if p.design != "klass":
+        raise HTTPException(409, "this code belongs to the earlier version of the study")
+
+
+def _lesson_open(db: DB, p: Participant, skill: str | None) -> Skill:
+    _klass(p)
+    row = db.get(Skill, skill) if skill else None
+    if row is None:
+        raise HTTPException(404, "unknown skill")
+    if study.stage(db, p) not in klass_study.LESSONS_OPEN:
+        raise HTTPException(409, "the lessons are closed at this point of the study")
+    if p.mode == "study" and study.stage(db, p) == "lesson":          # FR2-6: a fixed order during the study
+        order = [s.skill_id for s in klass_study.skills(db)]
+        if not set(order[:order.index(skill)]) <= klass_study.lessons_done(db, p):
+            raise HTTPException(409, "read the lessons in order: finish the one before this first")
+    return row
+
+
+@router.get("/skills")
+def list_skills(p: Participant = Depends(current_participant), db: DB = Depends(get_db)):
+    _klass(p)
+    return _run(klass_study.skill_map, db, p)
+
+
+@router.get("/skills/{skill}/lesson")
+def get_lesson(skill: str, p: Participant = Depends(current_participant), db: DB = Depends(get_db)):
+    row = _lesson_open(db, p, skill)
+    order = [s.skill_id for s in klass_study.skills(db)]
+    ex = row.lesson["exercise"]
+    return {"skill": row.skill_id, "name": row.name, "number": order.index(skill) + 1, "of": len(order),
+            "done": skill in klass_study.lessons_done(db, p),
+            **row.lesson, "exercise": {**ex, "key": matches_of(ex["pattern"], ex["options"])}}
+
+
+@router.get("/progress")
+def get_progress(p: Participant = Depends(current_participant), db: DB = Depends(get_db)):
+    _klass(p)
+    return _run(klass_study.progress, db, p)
+
 
 @router.post("/lesson/complete")
-def complete_lesson(p: Participant = Depends(current_participant), db: DB = Depends(get_db)):
+def complete_lesson(body: SkillIn = SkillIn(), p: Participant = Depends(current_participant), db: DB = Depends(get_db)):
     """The fixed lesson before the pre-test, identical for everyone (no condition is assigned yet)."""
-    if study.stage(db, p) == "lesson":
+    if p.design == "klass":
+        _lesson_open(db, p, body.skill)
+        klass_study.complete_lesson(db, p, body.skill)
+    elif study.stage(db, p) == "lesson":
         study.complete_lesson(db, p)
     return {"stage": study.stage(db, p)}
 
@@ -161,7 +234,13 @@ def _session_view(db: DB, sess: Session) -> dict:
 
 
 @router.post("/sessions", status_code=201)
-def start_session(p: Participant = Depends(current_participant), db: DB = Depends(get_db)):
+def start_session(body: SkillIn = SkillIn(), p: Participant = Depends(current_participant),
+                  db: DB = Depends(get_db)):
+    if p.design == "klass":
+        if not body.skill:
+            raise HTTPException(422, "choose a skill")
+        sess = _run(klass_study.start_or_resume, db, p, body.skill)
+        return klass_tutor.view(db, sess, p)
     st = study.stage(db, p)
     if st == "lesson":
         raise HTTPException(409, "complete the lesson first")
@@ -189,9 +268,34 @@ async def post_turn(session_id: int, body: TurnBody, p: Participant = Depends(cu
     async with lock:
         db.refresh(sess)                            # another request may have changed it meanwhile
         try:
+            if sess.skill_id:
+                klass_tutor.close_if_time_up(db, sess, p)
+                return await klass_tutor.handle_turn(db, sess, p, tutor.TurnIn(**body.model_dump()))
             return await tutor.handle_turn(db, sess, p, tutor.TurnIn(**body.model_dump()))
         except tutor.TurnError as exc:
             raise HTTPException(exc.status, exc.detail)
+
+
+def _klass_session(db: DB, p: Participant, session_id: int) -> Session:
+    sess = _own_session(db, p, session_id)
+    if not sess.skill_id:
+        raise HTTPException(409, "this session has no check questions")
+    klass_tutor.close_if_time_up(db, sess, p)
+    return sess
+
+
+@router.get("/sessions/{session_id}/check")
+def get_check(session_id: int, p: Participant = Depends(current_participant), db: DB = Depends(get_db)):
+    return _run(klass_tutor.get_check, db, _klass_session(db, p, session_id))
+
+
+@router.post("/sessions/{session_id}/check")
+async def post_check(session_id: int, body: CheckIn, p: Participant = Depends(current_participant),
+                     db: DB = Depends(get_db)):
+    sess = _klass_session(db, p, session_id)
+    async with tutor.session_lock(session_id):       # a double click waits, then finds the question answered
+        db.refresh(sess)
+        return _run(klass_tutor.submit_check, db, sess, p, tutor.TurnIn(kind="check", **body.model_dump()))
 
 
 @router.post("/sessions/{session_id}/webcam", status_code=201)
@@ -231,7 +335,7 @@ def end_session(session_id: int, p: Participant = Depends(current_participant), 
 
 @router.get("/surveys/items")
 def get_survey_items():
-    return study.survey_items()
+    return study.survey_items(settings.study_design)
 
 
 @router.post("/surveys", status_code=201)
@@ -240,7 +344,7 @@ def submit_survey(body: SurveyIn, p: Participant = Depends(current_participant),
     if st != "survey":
         raise HTTPException(409, f"not available (current stage: {st})")
     rows = [(r.instrument, r.item_no, r.value.strip()) for r in body.responses]
-    err = study.validate_survey(rows)
+    err = study.validate_survey(rows, p.design)
     if err:
         raise HTTPException(422, err)
     for inst, no, val in rows:

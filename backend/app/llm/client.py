@@ -125,6 +125,16 @@ _MOCK = {
 }
 
 
+def _mock_klass(action: str, last: str) -> str:
+    """Canned replies for development: the teaching material word for word, or a general text."""
+    from app.llm.klass_prompts import MOCK_GENERAL
+    if (m := re.search(r"^MATERIAL: (.*)$", last, re.M)):
+        return m.group(1)
+    if (h := re.search(r"^GENERAL HINT: (.*)$", last, re.M)):
+        return h.group(1) + " What would you change?"
+    return MOCK_GENERAL[action]
+
+
 def _mock(system: str, messages: list[dict]) -> LLMResult:
     last = messages[-1]["content"] if messages else ""
     if "reasoning_level" in last:                       # scoring request
@@ -132,6 +142,9 @@ def _mock(system: str, messages: list[dict]) -> LLMResult:
         words = len((expl.group(1) if expl else "").split())
         lvl = 1 if words < 3 else 2 if words < 8 else 3 if words < 20 else 4
         return LLMResult(f'{{"reasoning_level": {lvl}, "reasoning_score": {lvl * 2 + 1}, "concept_level": {lvl}}}', "mock")
+    if (kl := re.search(r"KLASS ACTION (\w+): ", last)):
+        text = _mock_klass(kl.group(1), last)
+        return LLMResult(text, "mock", len(system.split()), len(text.split()))
     action = re.search(r"ACTION: (.*)", last)
     key = next((k for k, v in _ACTION_TEXT.items() if action and action.group(1).startswith(v[:40])), "guiding_question")
     ref = re.search(r"Reference solution \(never show it in ask mode\): (.*)", system)

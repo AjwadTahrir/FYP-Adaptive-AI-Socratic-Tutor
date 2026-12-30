@@ -25,7 +25,7 @@ function fold(line) {
 export function delayedTestIcs({ opensAt, code, url, now = new Date(), uid }) {
   const start = new Date(opensAt);
   const end = new Date(start.getTime() + 30 * 60 * 1000);
-  const description = `The second short test of the regular expressions tutor study is open from now.\n` +
+  const description = `The last short test of the Klass study is open from now.\n` +
     `Go to ${url} and choose "Enter your participant code".\nYour participant code: ${code}\n` +
     `Please do not practise regular expressions on purpose before it.`;
   const lines = [
@@ -33,10 +33,10 @@ export function delayedTestIcs({ opensAt, code, url, now = new Date(), uid }) {
     "METHOD:PUBLISH", "BEGIN:VEVENT",
     `UID:${uid || `${code}-delayed-test@regex-tutor`}`,
     `DTSTAMP:${icsTime(now)}`, `DTSTART:${icsTime(start)}`, `DTEND:${icsTime(end)}`,
-    `SUMMARY:${icsText("Regex tutor study: second short test")}`,
+    `SUMMARY:${icsText("Klass study: last short test")}`,
     `DESCRIPTION:${icsText(description)}`,
     `URL:${url}`,
-    "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsText("Regex tutor study: second short test")}`, "TRIGGER:PT0M", "END:VALARM",
+    "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsText("Klass study: last short test")}`, "TRIGGER:PT0M", "END:VALARM",
     "END:VEVENT", "END:VCALENDAR",
   ];
   return lines.map(fold).join("\r\n") + "\r\n";

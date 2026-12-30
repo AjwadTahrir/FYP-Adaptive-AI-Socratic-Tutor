@@ -1,12 +1,13 @@
 // Pre-, post- and delayed test. Items come without answer keys; no score is shown.
 import { useEffect, useRef, useState } from "react";
 import { store } from "../lib/store.js";
+import { PatternEditor } from "../regex-ui.jsx";
 import { Button, ErrorBox, Loading, Notice, Option, PageHead, useAction } from "../ui.jsx";
 
 const INTRO = {
-  pre: { step: "Test 1 of 3", title: "First test", text: "Before the tutoring session, please answer these 8 questions as well as you can. It is fine not to know the answers: just give your best guess. You will not see your score." },
-  post: { step: "Test 2 of 3", title: "Second test", text: "The tutoring session is over. Please answer these 8 questions. Work on your own, without the tutor or other help." },
-  delayed: { step: "Test 3 of 3", title: "Final test", text: "Welcome back! Please answer these 8 questions on your own, without looking anything up." },
+  pre: { title: "First test", text: "Eight questions about the four lessons. If you are not sure, give your best guess. There is no tutor here and you will not see a score." },
+  post: { title: "Second test", text: "Practice is over. Eight new questions, on your own and without looking anything up." },
+  delayed: { title: "Last test", text: "Welcome back. Eight questions, on your own and without looking anything up. This is the final part." },
 };
 
 export default function TestPage({ api, type, onDone }) {
@@ -59,7 +60,7 @@ export default function TestPage({ api, type, onDone }) {
       )}
       <div className="page"><div className="measure" style={{ maxWidth: 820 }}>
         <div className="assess-intro">
-          <PageHead overline={intro.step} title={intro.title} lead={intro.text} />
+          <PageHead title={intro.title} lead={intro.text} />
           <Notice tone="neutral" className="assess-note">
             Patterns use Python <code>re</code> syntax and are checked with <code>re.search</code>, so a pattern can match
             anywhere in the string unless you use <code>^</code> and <code>$</code>.
@@ -83,9 +84,8 @@ export default function TestPage({ api, type, onDone }) {
                       </p>
                       {it.item_type === "write" ? (
                         <>
-                          <input type="text" className="input code" placeholder="Your pattern" aria-labelledby={`q-${it.item_no}-prompt`}
-                                 value={answers[it.item_no] || ""} onChange={(e) => setAnswer(it.item_no, e.target.value)}
-                                 autoComplete="off" autoCapitalize="off" spellCheck={false} style={{ maxWidth: 480 }} />
+                          <PatternEditor large={false} label="Your pattern" describedBy={`q-${it.item_no}-prompt`}
+                                         value={answers[it.item_no] || ""} onChange={(v) => setAnswer(it.item_no, v)} />
                         </>
                       ) : (
                         <>
@@ -109,7 +109,7 @@ export default function TestPage({ api, type, onDone }) {
               {warned && unanswered > 0 && (
                 <div ref={warnRef} tabIndex={-1}>
                   <Notice tone="warning" role="alert">
-                    {unanswered} question(s) have no answer. Press Submit again to submit anyway.
+                    {unanswered === 1 ? "One question has" : `${unanswered} questions have`} no answer. Submit again to send the test as it is.
                   </Notice>
                 </div>
               )}

@@ -5,12 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "predev": "node scripts/setup-mediapipe.mjs",
     "build": "vite build",
-    "prebuild": "node scripts/setup-mediapipe.mjs --model",
     "preview": "vite preview",
-    "test": "node --test src/webcam/features.test.mjs src/lib/calendar.test.mjs",
-    "setup:mediapipe": "node scripts/setup-mediapipe.mjs --model"
+    "test": "node --test src/webcam/features.test.mjs src/lib/calendar.test.mjs src/lib/regex.test.mjs src/lib/reply.test.mjs",
+    "setup:mediapipe": "node scripts/setup-mediapipe.mjs --model",
+    "lint": "eslint . --report-unused-disable-directives"
   },
   "dependencies": {
     "@fontsource-variable/geist": "5.3.0",
@@ -22,7 +21,12 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
     "vite": "^8.4.1"
   }
 }

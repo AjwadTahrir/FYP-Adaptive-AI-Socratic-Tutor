@@ -289,10 +289,24 @@ def test_resume_keeps_a_due_checkin(client):
     assert client.post("/sessions", headers=H(code)).json()["checkin_due"] is False
 
 
-def test_tutor_screen_knows_the_action_texts():
-    """The tutor screen shows hint/skip/check-in turns as quiet notes by matching these texts."""
+def test_screens_know_the_codes_in_the_logs():
+    """The staff screens turn codes into names. A code without a name would show an empty cell.
+    (Until the Klass redesign this test compared the action texts with the tutor screen, which is gone.)"""
     import re
     from pathlib import Path
-    jsx = (Path(__file__).resolve().parents[2] / "frontend" / "src" / "learner" / "Tutor.jsx").read_text(encoding="utf-8")
-    line = next(l for l in jsx.splitlines() if l.startswith("const ACTION_TEXTS"))
-    assert set(re.findall(r'"([^"]+)"', line)) == set(tutor.ACTION_TEXT.values())
+    from app.course.registry import DEFAULT as course
+    from app.policy import klass as k
+    src = Path(__file__).resolve().parents[2] / "frontend" / "src"
+    js = (src / "admin" / "labels.js").read_text(encoding="utf-8")
+
+    def keys(name):
+        return set(re.findall(r"(\w+): \"", re.search(rf"const {name} = \{{(.*?)\}};", js, re.S).group(1)))
+    assert keys("ACTIONS") == {*k.TARGETED, k.GUIDING_QUESTION, k.GENERAL_HINT, k.GENERAL_EXPLANATION, k.ASK_WHY,
+                               k.CHECK_QUESTION, k.NEXT_PROBLEM}
+    assert keys("CONDITIONS") == set(k.CONDITIONS)
+    assert keys("LEVELS") == {k.INDEPENDENT, k.GUIDED, k.EXPLAIN}
+    assert keys("SKILLS") == {s.code for s in course.skills}
+    assert keys("STATUSES") == {"ok", "regenerated", "fallback", "fixed"}
+    assert keys("KINDS") >= {"attempt", "hint", "stuck", "reply", "skip", "check"}
+    practice = (src / "learner" / "Practice.jsx").read_text(encoding="utf-8")
+    assert "hint:" in practice and "stuck:" in practice            # shown as quiet notes under "Earlier"

@@ -136,7 +136,8 @@ def time_up(sess: Session) -> bool:
 
 
 def active_policy(db: DB) -> pe.PolicyConfig:
-    pv = db.scalars(select(PolicyVersion).where(PolicyVersion.active.is_(True))
+    pv = db.scalars(select(PolicyVersion).where(PolicyVersion.design == "three_condition",
+                                                   PolicyVersion.active.is_(True))
                     .order_by(PolicyVersion.version_id.desc())).first()
     if pv is None:
         return pe.PolicyConfig()

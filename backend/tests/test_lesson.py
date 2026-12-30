@@ -13,7 +13,7 @@ from app.policy.engine import CONDITIONS
 from app.services import study
 from tests.test_api_learner import H, answers, finish_lesson, join, stage
 
-EXAMPLES = json.loads((Path(__file__).resolve().parents[2] / "frontend" / "src" / "learner" / "lessonExamples.json")
+EXAMPLES = json.loads((Path(__file__).resolve().parent / "data" / "three_condition_lesson.json")
                       .read_text(encoding="utf-8"))
 ROWS = [row for rows in EXAMPLES.values() for row in rows]
 

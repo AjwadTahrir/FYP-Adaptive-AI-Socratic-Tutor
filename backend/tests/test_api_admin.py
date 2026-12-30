@@ -52,7 +52,8 @@ def test_participant_list_and_researcher_withdrawal(client, tokens):
     rows = client.get("/admin/participants", headers=tokens["r"]).json()
     assert [r["participant_id"] for r in rows] == [b, a]                 # newest first
     assert rows[0]["stage"] == "lesson" and rows[0]["condition"] is None and rows[0]["joined_at"]
-    assert set(rows[0]) == {"participant_id", "condition", "stage", "joined_at", "delayed_opens_at"}
+    assert set(rows[0]) == {"participant_id", "condition", "stage", "joined_at", "delayed_opens_at",
+                            "design", "mode", "skill_allocation"}
     assert client.delete(f"/participants/{a}", headers=tokens["r"]).json() == {"withdrawn": True}
     assert [r["participant_id"] for r in client.get("/admin/participants", headers=tokens["r"]).json()] == [b]
 

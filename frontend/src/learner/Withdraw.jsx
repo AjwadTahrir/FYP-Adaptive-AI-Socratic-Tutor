@@ -5,10 +5,10 @@ import { learnerApi } from "../lib/api.js";
 import { store } from "../lib/store.js";
 import { Button, Check, ErrorBox, Field, PageHead, useAction } from "../ui.jsx";
 
-const DELETED = ["Your test answers", "Your tutoring session and messages", "Your questionnaire answers", "Your webcam estimates"];
+const DELETED = ["Your test answers", "Your patterns and messages", "Your questionnaire answers", "What the system recorded about your progress"];
 
 export default function Withdraw() {
-  const [code, setCode] = useState(store.getCode() || "");
+  const [code, setCode] = useState(store.get("join-draft") ? "" : store.getCode() || "");   // while someone joins, a stored code may belong to another person
   const [sure, setSure] = useState(false);
   const [done, setDone] = useState(false);
   const { busy, error, run } = useAction();
@@ -34,7 +34,7 @@ export default function Withdraw() {
   }
   return (
     <div className="page"><div className="measure" style={{ maxWidth: 620 }}>
-      <PageHead title="Withdraw from the study"
+      <PageHead title="Withdraw and delete your data"
                 lead="You can withdraw at any time without giving a reason." />
       <form className="panel" onSubmit={submit}>
         <div className="panel-body stack-lg">

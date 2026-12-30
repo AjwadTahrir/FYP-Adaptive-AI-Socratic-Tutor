@@ -57,6 +57,12 @@ def reviewer(user: User = Depends(current_user)) -> User:
     return user
 
 
+def lecturer(user: User = Depends(current_user)) -> User:
+    if user.role not in ("researcher", "lecturer"):
+        raise HTTPException(403, "lecturer only")
+    return user
+
+
 def current_participant(x_participant: str = Header(default=""), db: DB = Depends(get_db)) -> Participant:
     p = db.get(Participant, x_participant.strip().upper()) if x_participant else None
     if not p:

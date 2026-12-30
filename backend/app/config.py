@@ -45,6 +45,11 @@ class Settings:
     llm_timeout_s: float = float(os.getenv("LLM_TIMEOUT_S", "30"))
     score_reasoning_with_llm: bool = os.getenv("SCORE_REASONING_WITH_LLM", "1") == "1"
 
+    # klass: two tutor versions compared within each learner (revised FYP1 report).
+    # three_condition: the earlier between-learner design, kept so that its records stay usable.
+    study_design: str = os.getenv("STUDY_DESIGN", "klass")
+    class_code: str | None = _s("CLASS_CODE")                       # joins outside the study (no tests, diagnosis on)
+    skill_minutes: int = int(os.getenv("SKILL_MINUTES", "10"))      # practice time for one skill in the study
     session_minutes: int = int(os.getenv("SESSION_MINUTES", "25"))
     checkin_every: int = int(os.getenv("CHECKIN_EVERY", "3"))
     delayed_days: int = int(os.getenv("DELAYED_DAYS", "7"))
@@ -55,6 +60,8 @@ class Settings:
     researcher_password: str | None = _s("RESEARCHER_PASSWORD")
     collaborator_email: str | None = _s("COLLABORATOR_EMAIL")
     collaborator_password: str | None = _s("COLLABORATOR_PASSWORD")
+    lecturer_email: str | None = _s("LECTURER_EMAIL")
+    lecturer_password: str | None = _s("LECTURER_PASSWORD")
     seed_on_startup: bool = os.getenv("SEED_ON_STARTUP", "1") == "1"
 
 

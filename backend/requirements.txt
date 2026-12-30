@@ -2,6 +2,7 @@
 fastapi>=0.136,<1
 uvicorn[standard]>=0.47
 sqlalchemy>=2.0,<3
+alembic>=1.14,<2             # database migrations
 psycopg[binary]>=3.2,<4      # PostgreSQL (Neon); not needed for SQLite
 httpx>=0.28,<1                # LLM provider calls
 bcrypt>=4.2

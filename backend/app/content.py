@@ -192,7 +192,7 @@ TRUST_PRIVACY_ITEMS = [
     "I trusted the tutor's explanations to be correct.",
     "The tutor's questions helped me think for myself.",
     "I felt comfortable with how my data was used in this study.",
-    "I felt in control of the webcam setting.",
+    "I felt in control of the webcam setting.",           # last, so that Klass can leave it out
 ]
 
 OPEN_QUESTIONS = [

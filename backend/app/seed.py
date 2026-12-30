@@ -10,6 +10,8 @@
 """
 from __future__ import annotations
 
+from dataclasses import asdict
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session as DB
 
@@ -17,8 +19,11 @@ from app import content
 from app.checker import matches_of
 from app.auth import hash_password, verify_password
 from app.config import settings
-from app.models import PolicyVersion, Problem, User, now
+from app.course.regex import REGEX
+from app.learner.bkt import BktParams
+from app.models import MisconceptionRow, PolicyVersion, Problem, Skill, User, now
 from app.policy import engine as pe
+from app.policy import klass
 
 
 def seed_content(db: DB) -> int:
@@ -75,7 +80,7 @@ def update_tests(db: DB) -> list[str]:
 
 def seed_policy(db: DB) -> PolicyVersion | None:
     """Create the default policy (report Section 3.3) as a frozen, active version 1 if none exists."""
-    if db.scalars(select(PolicyVersion)).first() is not None:
+    if db.scalars(select(PolicyVersion).where(PolicyVersion.design == "three_condition")).first() is not None:
         return None
     pv = PolicyVersion(weights=dict(pe.DEFAULT_WEIGHTS), lower_threshold=pe.DEFAULT_LOWER,
                        upper_threshold=pe.DEFAULT_UPPER, frozen=True, active=True, created_at=now(),
@@ -89,7 +94,8 @@ def seed_users(db: DB) -> list[str]:
     """Create the two logins from env vars; if one exists, its password is updated to the env value."""
     done = []
     for role, email, pw in (("researcher", settings.researcher_email, settings.researcher_password),
-                            ("collaborator", settings.collaborator_email, settings.collaborator_password)):
+                            ("collaborator", settings.collaborator_email, settings.collaborator_password),
+                            ("lecturer", settings.lecturer_email, settings.lecturer_password)):
         if not email or not pw:
             continue
         email = email.strip().lower()
@@ -104,6 +110,55 @@ def seed_users(db: DB) -> list[str]:
     return done
 
 
+# ---------------------------------------------------------------- Klass
+
+SKILL_OF_TOPIC = {"character classes": "classes", "quantifiers": "quantifiers", "anchors": "anchors", "groups": "groups"}
+
+
+def seed_klass(db: DB, course=REGEX) -> dict:
+    """Skills, misconceptions, practice problems, check questions and the default Klass policy version."""
+    added = 0
+    for s in course.skills:                                 # lesson text is teaching content: kept in step with the code
+        row = db.get(Skill, s.code) or Skill(skill_id=s.code)
+        row.course, row.letter, row.name = course.course, s.letter, s.name
+        row.summary, row.lesson, row.sort_order = s.summary, course.lessons[s.code], s.sort_order
+        db.add(row)
+    db.flush()
+    for m in course.misconceptions:
+        row = db.get(MisconceptionRow, m.code) or MisconceptionRow(misconception_id=m.code, active=True)
+        row.skill_id, row.name, row.description = m.skill, m.name, m.description
+        row.example, row.example_task = m.example, m.example_task
+        db.add(row)
+    have = {p.key: p for p in db.scalars(select(Problem))}
+    names = {s.code: s.name for s in course.skills}
+    for kind, group in (("practice", course.practice), ("check", course.checks)):
+        for i, p in enumerate(group):
+            if p["key"] in have:
+                continue
+            row = Problem(key=p["key"], kind=kind, skill_id=p["skill"], topic=names[p["skill"]], title=p["title"],
+                          prompt=p["prompt"], answer_key={"tests": p["tests"]}, reference_solution=p["reference"],
+                          hints=p["hints"], examples=p["examples"], expected=p["misconceptions"],
+                          difficulty=i % 3 + 1, sort_order=i + 1,
+                          check_for_id=have[p["source"]].problem_id if p["source"] else None)
+            db.add(row)
+            db.flush()
+            have[p["key"]] = row
+            added += 1
+    for p in have.values():
+        if p.kind == "test" and p.skill_id is None:
+            p.skill_id = SKILL_OF_TOPIC.get(p.topic)
+    policy = db.scalars(select(PolicyVersion).where(PolicyVersion.design == "klass")).first()
+    if policy is None:
+        cfg = klass.Config()
+        db.add(PolicyVersion(design="klass", weights={"e": 1, "h": 1, "t": 1}, lower_threshold=cfg.lower,
+                             upper_threshold=cfg.upper, uses_diagnosis=True, bkt=asdict(BktParams()), frozen=True,
+                             active=True, created_at=now(),
+                             notes="Default from report Sections 3.4 and 3.5. The learner model values are research "
+                                   "assumptions, not estimates from data."))
+    db.commit()
+    return {"klass_problems_added": added, "klass_policy_created": policy is None}
+
+
 def seed_all(db: DB) -> dict:
     return {"content_added": seed_content(db), "policy_created": seed_policy(db) is not None,
             "users": seed_users(db)}
@@ -111,10 +166,11 @@ def seed_all(db: DB) -> dict:
 
 if __name__ == "__main__":  # pragma: no cover
     from app import models  # noqa: F401
-    from app.db import Base, SessionLocal, engine
-    Base.metadata.create_all(engine)
+    from app.db import SessionLocal, engine
+    from app.migrate import upgrade
+    upgrade(engine)
     import sys
     with SessionLocal() as s:
-        print(seed_all(s))
+        print(seed_all(s), seed_klass(s))
         if "--update-tests" in sys.argv[1:]:
             print({"tests_updated": update_tests(s)})

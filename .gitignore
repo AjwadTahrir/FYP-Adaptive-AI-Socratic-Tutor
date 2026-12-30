@@ -9,3 +9,4 @@ node_modules/
 dist/
 frontend/public/mediapipe/
 ml/data/
+*.db.before-*.bak

@@ -14,9 +14,12 @@ from sqlalchemy.orm import Session as DB
 from app import content
 from app.checker import check_pattern, score_predict
 from app.config import settings
-from app.models import (Decision, DecisionRating, Participant, Problem, Session, Signal, SurveyResponse,
+from app.models import (Decision, DecisionRating, DiagnosisItem, DiagnosisLabel, DiagnosisRow, LearnerEvent,
+                        LessonProgress, MisconceptionState, Participant, PolicyReply, PolicyReplyRating, Problem, Session,
+                        Signal, SkillState, SurveyResponse,
                         TestAttempt, Turn, WebcamWindow, now)
 from app.policy.engine import CONDITIONS
+from app.services import klass_study
 from app.services.tutor import aware, time_up
 from app.stats import balanced_choice, stratum
 
@@ -70,6 +73,8 @@ def stage(db: DB, p: Participant) -> str:
     """lesson -> pretest -> session -> posttest -> survey -> waiting -> delayed -> done
 
     A participant who has taken the pre-test or has a session is never sent back to the lesson."""
+    if p.design == "klass":
+        return klass_study.stage(db, p)
     done = attempts(db, p)
     sess = latest_session(db, p)
     if p.lesson_completed_at is None and "pre" not in done and sess is None:
@@ -102,7 +107,8 @@ TEST_STAGE = {"pre": "pretest", "post": "posttest", "delayed": "delayed"}
 
 
 def test_items(db: DB, form: str) -> list[Problem]:
-    return list(db.scalars(select(Problem).where(Problem.kind == "test", Problem.form == form)
+    return list(db.scalars(select(Problem).where(Problem.kind == "test", Problem.form == form,
+                                                 Problem.active.is_(True))
                            .order_by(Problem.item_no)))
 
 
@@ -142,6 +148,17 @@ def withdraw(db: DB, participant_id: str) -> None:
     turn_ids = select(Turn.turn_id).where(Turn.session_id.in_(sess_ids))
     dec_ids = select(Decision.decision_id).where(Decision.turn_id.in_(turn_ids))
     for stmt in (
+        delete(DiagnosisLabel).where(DiagnosisLabel.item_id.in_(
+            select(DiagnosisItem.item_id).where(DiagnosisItem.turn_id.in_(turn_ids)))),
+        delete(DiagnosisItem).where(DiagnosisItem.turn_id.in_(turn_ids)),
+        delete(PolicyReplyRating).where(PolicyReplyRating.reply_id.in_(
+            select(PolicyReply.reply_id).where(PolicyReply.turn_id.in_(turn_ids)))),
+        delete(PolicyReply).where(PolicyReply.turn_id.in_(turn_ids)),
+        delete(LearnerEvent).where(LearnerEvent.turn_id.in_(turn_ids)),
+        delete(DiagnosisRow).where(DiagnosisRow.turn_id.in_(turn_ids)),
+        delete(MisconceptionState).where(MisconceptionState.participant_id == participant_id),
+        delete(SkillState).where(SkillState.participant_id == participant_id),
+        delete(LessonProgress).where(LessonProgress.participant_id == participant_id),
         delete(DecisionRating).where(DecisionRating.decision_id.in_(dec_ids)),
         delete(Decision).where(Decision.turn_id.in_(turn_ids)),
         delete(Signal).where(Signal.turn_id.in_(turn_ids)),
@@ -161,25 +178,28 @@ def withdraw(db: DB, participant_id: str) -> None:
 LIKERT = {"SUS": len(content.SUS_ITEMS), "UES": len(content.UES_SF_ITEMS), "TRUST": len(content.TRUST_PRIVACY_ITEMS)}
 
 
-def survey_items() -> dict:
+def survey_items(design: str = "klass") -> dict:
+    """Klass has no webcam, so its last trust item is not asked. The other items keep their numbers."""
+    trust = content.TRUST_PRIVACY_ITEMS[:LIKERT["TRUST"] - (design == "klass")]
     return {
         "scale": {"min": 1, "max": 5, "labels": ["Strongly disagree", "Disagree", "Neutral", "Agree", "Strongly agree"]},
         "SUS": [{"item_no": i + 1, "text": t} for i, t in enumerate(content.SUS_ITEMS)],
         "UES": [{"item_no": i + 1, "subscale": it["subscale"], "text": it["text"]}
                 for i, it in enumerate(content.UES_SF_ITEMS)],
-        "TRUST": [{"item_no": i + 1, "text": t} for i, t in enumerate(content.TRUST_PRIVACY_ITEMS)],
+        "TRUST": [{"item_no": i + 1, "text": t} for i, t in enumerate(trust)],
         "OPEN": [{"item_no": i + 1, "text": t} for i, t in enumerate(content.OPEN_QUESTIONS)],
     }
 
 
-def validate_survey(responses: list[tuple[str, int, str]]) -> Optional[str]:
+def validate_survey(responses: list[tuple[str, int, str]], design: str = "klass") -> Optional[str]:
+    expected = {**LIKERT, "TRUST": LIKERT["TRUST"] - (design == "klass")}
     seen = set()
     for inst, no, val in responses:
         if (inst, no) in seen:
             return f"{inst} item {no} answered twice"
         seen.add((inst, no))
         if inst in LIKERT:
-            if not 1 <= no <= LIKERT[inst]:
+            if not 1 <= no <= expected[inst]:
                 return f"unknown {inst} item {no}"
             if val not in {"1", "2", "3", "4", "5"}:
                 return f"{inst} item {no} needs a value from 1 to 5"
@@ -188,7 +208,7 @@ def validate_survey(responses: list[tuple[str, int, str]]) -> Optional[str]:
                 return f"unknown open question {no}"
         else:
             return f"unknown instrument {inst}"
-    for inst, n in LIKERT.items():
+    for inst, n in expected.items():
         missing = [i for i in range(1, n + 1) if (inst, i) not in seen]
         if missing:
             return f"{inst} items missing: {missing}"

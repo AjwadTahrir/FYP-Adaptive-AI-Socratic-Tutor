@@ -3,8 +3,8 @@
 html { -webkit-text-size-adjust: 100%; }
 html, body { margin: 0; }
 body {
-  background: var(--linen);
-  color: var(--ink);
+  background: var(--canvas);
+  color: var(--text);
   font-family: var(--font-ui);
   font-size: var(--text-md);
   line-height: 1.55;
@@ -14,7 +14,7 @@ body {
 }
 #root { min-height: 100vh; display: flex; flex-direction: column; }
 
-h1, h2, h3, h4 { margin: 0; color: var(--ink); text-wrap: balance; }
+h1, h2, h3, h4 { margin: 0; color: var(--text); text-wrap: balance; }
 h1 { font-family: var(--font-display); font-weight: 500; font-size: var(--text-2xl); line-height: 1.15;
      letter-spacing: -0.012em; font-optical-sizing: auto; }
 h2 { font-size: var(--text-md); font-weight: 600; line-height: 1.35; letter-spacing: -0.005em; }
@@ -27,25 +27,25 @@ small, .small { font-size: var(--text-sm); }
 .muted { color: var(--text-2); }
 strong { font-weight: 600; }
 
-a { color: var(--sage-deep); text-decoration: underline; text-decoration-thickness: 1px;
+a { color: var(--primary); text-decoration: underline; text-decoration-thickness: 1px;
     text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
-a:hover { color: var(--sage-ink); text-decoration-color: currentColor; }
+a:hover { color: var(--primary-deep); text-decoration-color: currentColor; }
 
 code, kbd, .mono { font-family: var(--font-code); font-size: 0.9em; font-variant-ligatures: none; }
-code { background: var(--linen); border: 1px solid var(--rule); border-radius: var(--r-sm);
+code { background: var(--canvas); border: 1px solid var(--border); border-radius: var(--r-sm);
        padding: 0.05em 0.35em; overflow-wrap: anywhere; }
-kbd { border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 5px; padding: 0 0.35em;
-      font-size: 0.82em; background: var(--surface); color: var(--text-2); }
+kbd { border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; padding: 0 0.35em;
+      font-size: 0.75rem; background: var(--surface); color: var(--text-2); }
 
 :focus { outline: none; }
 :focus-visible { outline: none; box-shadow: var(--focus); border-radius: var(--r-sm); }
 
-::selection { background: var(--sage-pale); color: var(--ink); }
+::selection { background: var(--primary-soft); color: var(--text); }
 
 .sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
            white-space: nowrap; margin: -1px; padding: 0; border: 0; }
 .skip-link { position: absolute; left: var(--s-4); top: -100px; z-index: 100; background: var(--surface);
-             padding: var(--s-2) var(--s-4); border-radius: var(--r-md); border: 1px solid var(--rule); }
+             padding: var(--s-2) var(--s-4); border-radius: var(--r-md); border: 1px solid var(--border); }
 .skip-link:focus { top: var(--s-2); }
 
 /* layout primitives */

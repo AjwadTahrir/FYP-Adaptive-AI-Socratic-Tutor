@@ -1,3 +1,5 @@
+> Historical: the build prompt of the first, three-condition version. For the current state read `README.md` and `DEVELOPMENT_PROGRESS.md`.
+
 # Handoff prompt for Claude Code
 
 Paste everything below the line into Claude Code, from inside the unzipped `socratic-tutor/` folder.

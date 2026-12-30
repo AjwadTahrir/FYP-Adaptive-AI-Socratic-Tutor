@@ -89,6 +89,24 @@ def problems_with(text: str, mode: str, problem: dict, allowed: tuple = ()) -> l
     return issues
 
 
+_CATEGORY_RX = re.compile(r"\bmisconceptions?\b|\bdiagnos\w+", re.I)
+
+
+def problems_with_klass(text: str, problem: dict, allowed: tuple, max_words: int) -> list[str]:
+    """Checks for both Klass policies (Table 4.48). Stricter than the report on one point: explanations may not
+    show a passing pattern either, so no reply hands over the answer. Quoting the learner's own pattern is fine."""
+    if not text or not text.strip():
+        return ["empty"]
+    issues = []
+    if leaks_answer(text, problem, allowed):
+        issues.append("reveals a pattern that solves the problem")
+    if labels_learner(text) or _CATEGORY_RX.search(text):
+        issues.append("labels the learner")
+    if len(text.split()) > max_words * 1.5:
+        issues.append("is too long")
+    return issues
+
+
 def for_display(text: str) -> str:
     return _SOLUTION_RX.sub(lambda m: "`" + m.group(1).strip().strip("`") + "`", text).strip()
 

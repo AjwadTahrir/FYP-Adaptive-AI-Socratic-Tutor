@@ -9,6 +9,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app import models  # noqa: F401  (registers the tables)
+from app.api import auth_routes
 from app.config import settings
 from app.db import Base, get_db
 from app.models import Participant
@@ -21,6 +22,8 @@ def _settings(monkeypatch):
     monkeypatch.setattr(settings, "llm_model", "mock")
     monkeypatch.setattr(settings, "score_reasoning_with_llm", True)
     monkeypatch.setattr(settings, "session_minutes", 25)
+    monkeypatch.setattr(settings, "study_design", "three_condition")   # Klass tests use the klass fixture
+    auth_routes._failed.clear()
     monkeypatch.setattr(settings, "checkin_every", 3)
     monkeypatch.setattr(settings, "delayed_days", 7)
     monkeypatch.setattr(settings, "pretest_cut", 4)
@@ -71,3 +74,15 @@ def make_participant(db):
         db.commit()
         return p
     return make
+
+
+@pytest.fixture
+def klass(client, factory, monkeypatch):
+    """The revised design with its own content, and helpers to move a synthetic learner through it."""
+    from app.seed import seed_klass
+    from tests.klass_helpers import Klass
+    monkeypatch.setattr(settings, "study_design", "klass")
+    monkeypatch.setattr(settings, "class_code", "CLASS1")
+    with factory() as s:
+        seed_klass(s)
+    return Klass(client, factory)

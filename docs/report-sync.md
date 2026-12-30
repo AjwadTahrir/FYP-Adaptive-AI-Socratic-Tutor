@@ -180,3 +180,77 @@ A short fixed lesson before the pre-test, because the learners have not studied 
 - **Wording for review:** the text is in `frontend/src/learner/lessonText.js` and the examples in `lessonExamples.json`. The examples avoid the shapes of the test items, because the pre-test follows directly. A test checks every example with `re.search`, and that no pattern or string is reused from the tutoring problems or test forms.
 - **Participant-facing wording that changed:** the entry page outline starts with "Read a short lesson (About 5 minutes)", the participant code page button is "Start with a short lesson", and "What is this study about?" in the information sheet puts the lesson first. Update the ethics text to match.
 - **Researcher screens:** "Lesson" is the first stage in the overview chart and the participant list.
+
+## Klass: the revised design (report of Academic Project 1, final version)
+
+Everything above describes the earlier three-condition design. Its code, tests and records are kept.
+
+### Where the report leaves room, and what the code does
+
+| Report | Question | Decision in the code |
+|---|---|---|
+| Algorithm 4.2 and Table 4.47 | The algorithm uses guess 0.60 whenever help was used, but the worked example (0.146 to 0.119) needs 0.20 for a wrong answer | 0.60 applies to correct answers only, which is also the reason given in Section 3.4. **Correct the algorithm in the report** |
+| Section 3.4 | From which estimate is a skill "ready"? | 0.80, stored with the policy version |
+| Table 3.2 | What counts as targeted help, so that a repeated misconception becomes a returned one? | A specific hint, a targeted explanation or a worked example. A targeted question does not count, otherwise "repeated" could never occur |
+| Table 4.47, step 2 | Response time needs earlier turns to compare with | One earlier turn is enough in Klass (two in the old design) |
+| FR4-1 | Is a pattern that cannot run a wrong answer? | No. It is reported, and it changes neither score nor learner model. A pattern that runs too long is wrong (FR4-3) |
+| FR8-4 | May an explanation show a working pattern? | Never, stricter than the report. Every reply is checked against the test strings |
+| Section 3.6.3 | Diagnosis in the struggle-only version | Computed and stored for the analysis, then dropped before the policy chooses. No prompt, reply or mark can contain it |
+| FR9-1 | What happens after a failed check question? | The result is stored, mastery falls, the misconception stays open and the next problem follows |
+| Study plan | Length of practice | `SKILL_MINUTES=10` for each skill, plus 5 minutes to finish an open check question. **An assumption to confirm in the pilot** |
+| FR14-1 | How are the six allocations balanced? | Complete random blocks of six, given out when the first test is submitted. A withdrawal frees its place |
+| FR2-6 | What may the progress page show in the study? | No suggestions and no list of ideas, because both would reveal the diagnosis |
+| FR3-4 | "I'm fine" after the question every three turns | Recorded, no reply, not used as a signal |
+| Trust items | The item about the webcam setting | Not asked in Klass. The other items keep their numbers |
+
+### Corrections the report itself needs
+
+- Table 4.51 links use cases to requirement numbers of an earlier numbering. For example UC-6 Diagnose Answer points to
+  Module 3 and 4, while diagnosis is Module 5.
+- The status columns of Tables 4.1 to 4.17 are out of date. `chapter5-status.md` has the current ones.
+
+### Engineering choices
+
+- The answer and everything that follows from it are saved before the language model is called. Before this change one
+  slow reply locked SQLite for every learner. If the server stops during a reply, only the reply is missing.
+- Failed logins: five in 15 minutes lock the address for that time. The count is in memory, so it suits one server process.
+- Export: a fixed list of columns. Cells that start like a formula get a leading `'`.
+- Study 1: an engine answer of "unknown" on a labelled answer counts as a miss. Study 2: kappa has linear weights.
+
+### Consistency review, 30 December 2026
+
+Changed, because the report is explicit:
+
+- **Lesson order (FR2-6).** The server accepted a later lesson before an earlier one was finished, although the page did not
+  offer it. In study mode it now answers 409. Class use is unchanged. Test:
+  `test_lessons_follow_the_fixed_order_in_the_study_only`.
+- **Participant code.** While someone registers, the code of an earlier learner in the same browser is not shown anywhere,
+  and it is no longer filled in on the withdrawal page.
+
+**Not changed. Each needs a decision by the author:**
+
+| # | Report | Software | Decision needed |
+|---|---|---|---|
+| 1 | Section 3.6.2: each turn is replayed twice, "the replay stops at the decision", and reviewers rate the two *decisions* | The replay goes on to the language model. Reviewers read and rate the *reply text*, next to a correct answer. They never see the action, level or target. The page is called "Rate interventions" | Rate decisions, replies, or both? Rating replies also measures the wording of the model. Either the report or the screen has to change before Study 2 |
+| 2 | Table 3.4: about 100 turns across learners and skills, with unknown diagnoses among them | A plain random sample | Stratify the sample? |
+| 3 | Section 3.6.2: results for each reviewer | The report page averages the reviewers | Report them separately? |
+| 4 | Section 3.6.3: both versions share a **hint limit** | There is no hint limit in either version, so the versions are equal in this | Set a number, or remove the words from the report |
+| 5 | Not stated | "End practice" closes a skill for good in the study, also after one minute or during a check question | Keep, or ask for a minimum? State how such skills are analysed |
+| 6 | Not stated | A skipped problem is recorded, but does not appear in the learner's progress and is not an attempt | State how skips are analysed |
+| 7 | Class view for lecturers | Counts and the Study 1 and 2 samples mix study participants and class learners | Should the class view leave out study participants? |
+| 8 | Reviewers are blind | Rating screens hide version, engine result and learner. A *researcher* account can also open the decision inspector | Let only collaborators rate, or state the limitation |
+
+Checked and in order: 207 recorded decisions of the struggle-only version contained no targeted action, target or mark.
+Nothing sent to a learner names the version. Study progress has no list of ideas. Practice, tests and lessons open only at
+their stage. Hints are refused during a check question. Lecturers and collaborators get 403 for participants, decisions,
+export and study reports.
+
+### Design choices that touch the study
+
+- The tutor panel names a reply "A question", "A hint" or "An explanation". The name comes from the visible words and the
+  learner's own request only. A worked example is called "An explanation", because its own name would show the version.
+- The four lessons have new controls ("Change it and watch"). They are the same for everybody and come before allocation.
+  They do make the lesson richer than the one described in the report: mention them, and pilot the lesson time.
+- The public entry page explains no symbol and has no pattern to try, so nobody is taught before the first lesson.
+- The consent statement says "information above". On wide screens the information is now beside it. The wording was left
+  for the author, because it is ethics text.

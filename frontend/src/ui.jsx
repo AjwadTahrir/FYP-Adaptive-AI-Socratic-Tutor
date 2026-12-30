@@ -1,6 +1,6 @@
 // Klass shared components. Screens compose these; styling lives in src/styles/.
-import { useEffect, useId, useState } from "react";
-import { AlertCircle, Check as CheckMark, CheckCircle2, Copy, Info, TriangleAlert } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { AlertCircle, Check as CheckMark, CheckCircle2, Copy, Eye, EyeOff, Info, TriangleAlert } from "lucide-react";
 import { go } from "./lib/router.js";
 
 // ------------------------------------------------------------------ async helper
@@ -64,8 +64,8 @@ export function ErrorBox({ error, title }) {
   return <Notice tone="error" role="alert" title={title}>{error.message || String(error)}</Notice>;
 }
 
-export function Loading({ text = "Loading..." }) {
-  return <div className="loading" role="status"><Spinner />{text}</div>;
+export function Loading({ text = "Loading" }) {
+  return <div className="loading" role="status"><Dots />{text}</div>;
 }
 
 export function Tag({ tone, icon: Icon, children }) {
@@ -145,10 +145,15 @@ export function PageHead({ overline, title, lead, children }) {
   );
 }
 
+/** Three dots while something loads. */
+export function Dots() {
+  return <span className="dots" aria-hidden="true"><i /><i /><i /></span>;
+}
+
 export function Wordmark({ href, sub }) {
   return (
     <a className="wordmark" href={href} aria-label={sub ? `Klass, ${sub}` : "Klass home"}>
-      Klass<span className="wordmark-dot" aria-hidden="true" />
+      <img src="/klass.svg" alt="" width="94" height="28" />
       {sub && <span className="wordmark-sub" aria-hidden="true">{sub}</span>}
     </a>
   );
@@ -167,18 +172,56 @@ export function Ticks({ passed, total }) {
   );
 }
 
-export function CodeDisplay({ code }) {
+function useCopy(text) {
   const [copied, setCopied] = useState(false);
   useEffect(() => { if (!copied) return undefined; const t = setTimeout(() => setCopied(false), 2000); return () => clearTimeout(t); }, [copied]);
-  async function copy() {
-    try { await navigator.clipboard.writeText(code); setCopied(true); } catch { /* clipboard blocked: the code is on screen */ }
-  }
+  const copy = async () => { try { await navigator.clipboard.writeText(text); setCopied(true); } catch { /* clipboard blocked: the code can be shown */ } };
+  return [copied, copy];
+}
+
+export function CodeDisplay({ code }) {
+  const [copied, copy] = useCopy(code);
   return (
     <div className="code-display">
       <span className="code" aria-label={`Participant code ${code.split("").join(" ")}`}>{code}</span>
       <Button size="sm" variant="ghost" icon={copied ? CheckMark : Copy} onClick={copy} aria-live="polite">
         {copied ? "Copied" : "Copy"}
       </Button>
+    </div>
+  );
+}
+
+/** The participant code, hidden until the learner asks: it opens their work, so it should not sit on a shared screen. */
+export function MaskedCode({ code }) {
+  const [shown, setShown] = useState(false);
+  const [copied, copy] = useCopy(code);
+  return (
+    <div className="masked">
+      <span className="masked-code" aria-live="polite">{shown ? code : <><span aria-hidden="true">{"\u2022".repeat(code.length)}</span><span className="sr-only">hidden</span></>}</span>
+      <Button size="sm" icon={shown ? EyeOff : Eye} onClick={() => setShown(!shown)}>{shown ? "Hide code" : "Show code"}</Button>
+      <Button size="sm" icon={copied ? CheckMark : Copy} onClick={copy}>{copied ? "Copied" : "Copy code"}</Button>
+    </div>
+  );
+}
+
+/** A button that opens a small panel. Escape, a click elsewhere or following a link closes it. */
+export function Menu({ label, icon: Icon, children }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef(null), btn = useRef(null);
+  const id = useId();
+  useEffect(() => {
+    if (!open) return undefined;
+    const away = (e) => { if (!box.current?.contains(e.target)) setOpen(false); };
+    const esc = (e) => { if (e.key === "Escape") { setOpen(false); btn.current?.focus(); } };
+    const left = () => setOpen(false);
+    document.addEventListener("pointerdown", away); document.addEventListener("keydown", esc); window.addEventListener("hashchange", left);
+    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", esc); window.removeEventListener("hashchange", left); };
+  }, [open]);
+  return (
+    <div className="menu" ref={box}>
+      <button type="button" ref={btn} className="btn btn-ghost btn-sm" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+        {Icon && <Icon aria-hidden="true" />}{label}</button>
+      {open && <div className="menu-panel" id={id} role="group" aria-label={label}>{children}</div>}
     </div>
   );
 }

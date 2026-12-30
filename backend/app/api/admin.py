@@ -4,15 +4,17 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session as DB
 
 from app import content
-from app.auth import researcher, reviewer
+from app.auth import lecturer, researcher, reviewer
 from app.checker import check_pattern, matches_of
 from app.config import settings
 from app.db import get_db
-from app.models import Decision, DecisionRating, PolicyVersion, Problem, User, now
+from app.course.registry import DEFAULT as course
+from app.models import (Decision, DecisionRating, PolicyVersion, Problem, ProblemRevision, Skill, Turn, User,
+                        now)
 from app.policy import engine as pe
 from app.schemas import PolicyIn, ProblemIn, RatingIn, ReplayIn, SampleIn
 from app.services import admin as svc
@@ -39,10 +41,55 @@ def _problem_out(p: Problem) -> dict:
             "item_type": p.item_type, "topic": p.topic, "title": p.title, "prompt": p.prompt,
             "reference_solution": p.reference_solution, "tests": ak.get("tests", []),
             "options": ak.get("options", []), "key_matches": ak.get("key"), "hints": p.hints or [],
-            "difficulty": p.difficulty, "sort_order": p.sort_order, "active": p.active}
+            "difficulty": p.difficulty, "sort_order": p.sort_order, "active": p.active, "skill": p.skill_id, "expected": p.expected or [],
+            "examples": [e["text"] for e in p.examples or []], "check_for_id": p.check_for_id, "revision": p.revision}
 
 
-def _apply(p: Problem, body: ProblemIn) -> None:
+CLASS_KINDS = ("practice", "check")
+
+
+def _may_edit(user: User, *kinds: str) -> None:
+    """Lecturers manage practice problems and check questions. The test forms belong to the study."""
+    if user.role != "researcher" and any(k not in CLASS_KINDS for k in kinds):
+        raise HTTPException(403, "researcher only")
+
+
+def _apply_klass(p: Problem, body: ProblemIn, tests: list[dict], db: DB) -> None:
+    skill = db.get(Skill, body.skill) if body.skill else None
+    if skill is None:
+        raise HTTPException(422, "choose a skill")
+    known = {m.code for m in course.misconceptions}
+    if set(body.expected) - known:
+        raise HTTPException(422, "unknown misconception")
+    match = {t["text"]: t["match"] for t in tests}
+    if not body.examples or set(body.examples) - set(match):
+        raise HTTPException(422, "choose at least one test string as a visible example")
+    if len(set(body.examples)) == len(match):
+        raise HTTPException(422, "keep at least one test string hidden")
+    for r in course.coverage(body.reference_solution, tests):
+        if r["code"] in body.expected and not r["rejected"]:
+            fix = r["suggestion"]
+            raise HTTPException(422, f"the wrong pattern {r['pattern']} passes every test string "
+                                     f"({course.misconception(r['code']).name}). Add '{fix['text']}', which should "
+                                     f"{'match' if fix['match'] else 'not match'}.")
+    if body.kind == "check":
+        source = db.get(Problem, body.check_for_id) if body.check_for_id else None
+        if source is None or source.kind != "practice" or source.skill_id != body.skill:
+            raise HTTPException(422, "a check question follows a practice problem of the same skill")
+    p.skill_id, p.expected = body.skill, list(body.expected)
+    p.examples = [{"text": x, "match": match[x]} for x in body.examples]
+    p.check_for_id = body.check_for_id if body.kind == "check" else None
+
+
+def _keep_revision(db: DB, p: Problem, user: User) -> None:
+    """A problem that learners have answered keeps its earlier content (FR13-5)."""
+    if db.scalar(select(func.count()).select_from(Turn).where(Turn.problem_id == p.problem_id)) or p.kind == "test":
+        db.add(ProblemRevision(problem_id=p.problem_id, revision=p.revision or 1, content=_problem_out(p),
+                               changed_by=user.user_id))
+        p.revision = (p.revision or 1) + 1
+
+
+def _apply(p: Problem, body: ProblemIn, db: DB) -> None:
     """Validate the item and copy it onto the row. A reference must pass its own tests."""
     is_predict = body.kind == "test" and body.item_type == "predict"
     if body.kind == "test" and (not body.form or not body.item_no or not body.item_type):
@@ -66,6 +113,8 @@ def _apply(p: Problem, body: ProblemIn) -> None:
             why = chk.error or ", ".join(f"{t!r} (should {'match' if m else 'not match'})" for t, m in chk.failing)
             raise HTTPException(422, f"the reference solution fails its tests: {why}")
         answer_key = {"tests": tests}
+        if body.kind in CLASS_KINDS:
+            _apply_klass(p, body, tests, db)
     for f in ("key", "kind", "form", "item_no", "item_type", "topic", "title", "prompt", "reference_solution",
               "hints", "difficulty", "sort_order", "active"):
         setattr(p, f, getattr(body, f))
@@ -73,43 +122,51 @@ def _apply(p: Problem, body: ProblemIn) -> None:
 
 
 @router.get("/problems")
-def list_problems(kind: str | None = None, _: User = Depends(researcher), db: DB = Depends(get_db)):
+def list_problems(kind: str | None = None, user: User = Depends(lecturer), db: DB = Depends(get_db)):
     q = select(Problem).order_by(Problem.kind.desc(), Problem.form, Problem.sort_order, Problem.problem_id)
     if kind:
         q = q.where(Problem.kind == kind)
+    if user.role != "researcher":
+        q = q.where(Problem.kind.in_(CLASS_KINDS))
     return [_problem_out(p) for p in db.scalars(q)]
 
 
 @router.post("/problems", status_code=201)
-def create_problem(body: ProblemIn, _: User = Depends(researcher), db: DB = Depends(get_db)):
+def create_problem(body: ProblemIn, user: User = Depends(lecturer), db: DB = Depends(get_db)):
+    _may_edit(user, body.kind)
     if db.scalars(select(Problem).where(Problem.key == body.key)).first():
         raise HTTPException(409, "a problem with this key exists")
-    p = Problem()
-    _apply(p, body)
+    p = Problem(revision=1)
+    _apply(p, body, db)
     db.add(p)
     db.commit()
     return _problem_out(p)
 
 
 @router.put("/problems/{problem_id}")
-def update_problem(problem_id: int, body: ProblemIn, _: User = Depends(researcher), db: DB = Depends(get_db)):
+def update_problem(problem_id: int, body: ProblemIn, user: User = Depends(lecturer), db: DB = Depends(get_db)):
     p = db.get(Problem, problem_id)
     if p is None:
         raise HTTPException(404, "unknown problem")
+    _may_edit(user, p.kind, body.kind)
+    if p.kind != body.kind:
+        raise HTTPException(422, "the kind of a problem cannot change")
     clash = db.scalars(select(Problem).where(Problem.key == body.key, Problem.problem_id != problem_id)).first()
     if clash:
         raise HTTPException(409, "a problem with this key exists")
-    _apply(p, body)
+    _keep_revision(db, p, user)
+    _apply(p, body, db)
     db.commit()
     return _problem_out(p)
 
 
 @router.delete("/problems/{problem_id}")
-def deactivate_problem(problem_id: int, _: User = Depends(researcher), db: DB = Depends(get_db)):
+def deactivate_problem(problem_id: int, user: User = Depends(lecturer), db: DB = Depends(get_db)):
     """Soft delete: logged turns keep pointing at the problem."""
     p = db.get(Problem, problem_id)
     if p is None:
         raise HTTPException(404, "unknown problem")
+    _may_edit(user, p.kind)
     p.active = False
     db.commit()
     return _problem_out(p)
@@ -159,7 +216,8 @@ def activate_policy(version_id: int, _: User = Depends(researcher), db: DB = Dep
     pv = _policy(db, version_id)
     if not pv.frozen:
         raise HTTPException(409, "freeze the version before activating it")
-    for other in db.scalars(select(PolicyVersion).where(PolicyVersion.active.is_(True))):
+    for other in db.scalars(select(PolicyVersion).where(PolicyVersion.active.is_(True),
+                                                         PolicyVersion.design == pv.design)):
         other.active = False
     pv.active = True
     db.commit()
@@ -169,6 +227,8 @@ def activate_policy(version_id: int, _: User = Depends(researcher), db: DB = Dep
 @router.post("/policies/{version_id}/replay")
 def replay_policy(version_id: int, body: ReplayIn = ReplayIn(), _: User = Depends(researcher),
                   db: DB = Depends(get_db)):
+    if _policy(db, version_id).design == "klass":
+        raise HTTPException(409, "use /admin/klass/policies for this version")
     return svc.replay(db, _policy(db, version_id), drop_webcam=body.drop_webcam, conditions=tuple(body.conditions))
 
 

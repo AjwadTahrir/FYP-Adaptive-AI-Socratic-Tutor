@@ -10,7 +10,7 @@ import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/components.css";
 import "./styles/learner.css";
-import "./styles/workspace.css";
+import "./styles/studio.css";
 import "./styles/admin.css";
 
 createRoot(document.getElementById("root")).render(

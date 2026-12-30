@@ -15,7 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session as DB
 
 from app.db import Base
-from app.models import (Decision, DecisionRating, Participant, PolicyVersion, Problem, Session, Signal,
+from app.models import (Decision, DecisionRating, Participant, PolicyVersion, Problem, Session, Signal, Skill,
                         TestAttempt, Turn, User, now)
 from app.policy import engine as pe
 from app.services import study
@@ -33,6 +33,7 @@ def participants(db: DB) -> list[dict]:
     for p in db.scalars(select(Participant).order_by(Participant.seq.desc())):
         opens = study.delayed_opens_at(p)
         out.append({"participant_id": p.participant_id, "condition": p.condition, "stage": study.stage(db, p),
+                    "design": p.design, "mode": p.mode, "skill_allocation": p.skill_allocation,
                     "joined_at": study.aware(p.consented_at).isoformat() if p.consented_at else None,
                     "delayed_opens_at": opens.isoformat() if opens else None})
     return out
@@ -86,7 +87,8 @@ def policy_config(pv: PolicyVersion) -> pe.PolicyConfig:
 def policy_out(pv: PolicyVersion) -> dict:
     return {"version_id": pv.version_id, "weights": pv.weights, "lower": pv.lower_threshold,
             "upper": pv.upper_threshold, "frozen": pv.frozen, "active": pv.active, "notes": pv.notes,
-            "created_at": pv.created_at.isoformat() if pv.created_at else None}
+            "created_at": pv.created_at.isoformat() if pv.created_at else None,
+            "design": pv.design, "uses_diagnosis": pv.uses_diagnosis, "bkt": pv.bkt}
 
 
 def logged_turns(db: DB, conditions: tuple) -> dict[int, list[tuple[Signal, Decision]]]:
@@ -230,7 +232,23 @@ def _agreement(a: list, b: list) -> dict:
 
 # ---------------------------------------------------------------- export
 
-EXCLUDED_TABLES = ("users",)          # logins (emails, password hashes) never leave the database
+# An allowlist: a table added later is not exported until someone decides that it may be.
+# Left out on purpose: users (emails, password hashes).
+EXPORTED_TABLES = (
+    "participants", "problems", "problem_revisions", "policy_versions", "sessions", "turns", "signals", "decisions",
+    "webcam_windows", "test_attempts", "survey_responses", "decision_ratings", "skills", "misconceptions",
+    "lesson_progress", "diagnoses", "skill_state", "misconception_state", "learner_events", "diagnosis_items",
+    "diagnosis_labels", "policy_replies", "policy_reply_ratings")
+README = """Research export. Participants appear only as pseudonymous codes.
+
+One CSV file per database table, plus
+  scores.csv        total test scores, one row per participant
+  skill_scores.csv  one row per participant and skill: version of the tutor and correct answers in each test
+
+A text cell that starts with = + - @ or a tab has a single quote put in front of it, so that a spreadsheet does
+not run it as a formula. Remove that quote before analysing patterns.
+Learner model values depend on hand-set parameters (policy_versions.csv, column bkt), not on calibration.
+"""
 
 
 def export_zip(db: DB) -> bytes:
@@ -239,16 +257,18 @@ def export_zip(db: DB) -> bytes:
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         for table in Base.metadata.sorted_tables:
-            if table.name in EXCLUDED_TABLES:
+            if table.name not in EXPORTED_TABLES:
                 continue
             cols = [c.name for c in table.columns]
             rows = db.execute(select(table)).all()
-            if table.name == "decision_ratings":           # rater as role#n, not a user account
+            if "rater_id" in cols:                         # rater as role#n, not a user account
                 cols = [("rater" if c == "rater_id" else c) for c in cols]
                 rows = [tuple(f"{roles.get(v)}#{v}" if c == "rater_id" else v
                               for c, v in zip([c.name for c in table.columns], r)) for r in rows]
             z.writestr(f"{table.name}.csv", _csv(cols, rows))
         z.writestr("scores.csv", _csv(*_scores(db)))
+        z.writestr("skill_scores.csv", _csv(*_skill_scores(db)))
+        z.writestr("README.txt", README)
     return buf.getvalue()
 
 
@@ -263,6 +283,30 @@ def _scores(db: DB) -> tuple[list, list]:
         rows.append([p.participant_id, p.condition, p.stratum, p.form_order, get("pre", "score"),
                      get("post", "score"), get("delayed", "score"), mx, get("pre", "submitted_at"),
                      get("post", "submitted_at"), get("delayed", "submitted_at")])
+    return cols, rows
+
+
+def _skill_scores(db: DB) -> tuple[list, list]:
+    """Study 3: the outcome for each learner and skill. A missed test stays empty, a blank answer counts as wrong."""
+    cols = ["participant_id", "allocation_block", "skill", "condition", "practised", "pre", "post", "delayed", "items",
+            "days_between"]
+    items = {(p.form, str(p.item_no)): p.skill_id for p in db.scalars(select(Problem).where(Problem.kind == "test"))}
+    names = {s.skill_id: s.letter for s in db.scalars(select(Skill).order_by(Skill.sort_order))}
+    rows = []
+    for p in db.scalars(select(Participant).where(Participant.design == "klass", Participant.mode == "study",
+                                                  Participant.skill_allocation.is_not(None)).order_by(Participant.seq)):
+        tests = study.attempts(db, p)
+        practised = set(db.scalars(select(Session.skill_id).where(Session.participant_id == p.participant_id)))
+        gap = (study.aware(tests["delayed"].submitted_at) - study.aware(p.session1_completed_at)).total_seconds() / 86400 \
+            if "delayed" in tests and p.session1_completed_at else None
+        for skill, letter in names.items():
+            got, n = {}, None
+            for kind, a in tests.items():
+                mine = [v["correct"] for no, v in a.answers.items() if items.get((a.form, no)) == skill]
+                got[kind], n = sum(mine), len(mine)
+            rows.append([p.participant_id, p.allocation_block, skill,
+                         "diagnosis" if letter in p.skill_allocation else "struggle", skill in practised,
+                         got.get("pre"), got.get("post"), got.get("delayed"), n, round(gap, 2) if gap is not None else None])
     return cols, rows
 
 
@@ -282,4 +326,6 @@ def _cell(v):
         return json.dumps(v, ensure_ascii=False)
     if isinstance(v, (datetime, date)):
         return v.isoformat()
+    if isinstance(v, str) and v[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + v
     return v

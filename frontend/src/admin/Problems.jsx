@@ -3,16 +3,26 @@
 // computed from the pattern. Deleting is a soft delete (the problem turns inactive).
 import { useEffect, useState } from "react";
 import { ArrowLeft, Plus, Trash2 } from "lucide-react";
+import { Pattern } from "../regex-ui.jsx";
+import { SKILLS } from "./labels.js";
 import { Button, Check, Confirm, Empty, ErrorBox, Field, Loading, Notice, PageHead, Tag, useAction } from "../ui.jsx";
 
 const EMPTY = {
   key: "", kind: "tutor", form: null, item_no: null, item_type: null, topic: "", title: "", prompt: "",
   reference_solution: "", tests: [{ text: "", match: true }, { text: "", match: false }], options: [], hints: [],
-  difficulty: 1, sort_order: 0, active: true,
+  difficulty: 1, sort_order: 0, active: true, skill: "classes", expected: [], examples: [], check_for_id: null,
+};
+const KINDS = { practice: "Practice", check: "Check questions", test: "Test items", tutor: "Earlier design" };
+const TOPIC = { classes: "character classes", quantifiers: "quantifiers", anchors: "anchors", groups: "groups" };
+const LEADS = {
+  practice: "Each skill has its own problems, given in this order. An edit saves a new version; answers already recorded keep theirs.",
+  check: "One follows a practice problem that was solved with help. Learners get a single try and no tutor.",
+  test: "Forms A, B and C take turns as first, second and last test. Keep them equally hard, and do not edit them once the study has started.",
+  tutor: "Problems of the earlier three-condition design. They are kept for its records and are not given to anyone now.",
 };
 
-export default function Problems({ api }) {
-  const [kind, setKind] = useState("tutor");
+export default function Problems({ api, role, id }) {
+  const [kind, setKind] = useState("practice");
   const [list, setList] = useState(null);
   const [editing, setEditing] = useState(null);   // null | problem (problem_id undefined = new)
   const load = useAction();
@@ -21,23 +31,28 @@ export default function Problems({ api }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { setList(null); refresh(); }, [api, kind]);
 
+  // #/admin/problems/12 opens that problem (linked from the class view)
+  useEffect(() => { if (id) load.run(async () => {
+    const p = (await api.problems()).find((x) => String(x.problem_id) === id);
+    if (p) { setKind(p.kind); setEditing(p); }
+  }); /* eslint-disable-line react-hooks/exhaustive-deps */ }, [api, id]);
+
   if (editing) {
     return <Editor api={api} initial={editing}
-                   onClose={(changed) => { setEditing(null); if (changed) refresh(); }} />;
+                   onClose={(changed) => { setEditing(null); if (id) window.location.hash = "/admin/problems"; if (changed) refresh(); }} />;
   }
 
+  const klass = kind === "practice" || kind === "check";
   const newItem = () => setEditing({ ...EMPTY, kind, ...(kind === "test" ? { form: "A", item_no: 1, item_type: "write" } : {}) });
   return (
     <>
-      <PageHead title="Problems" lead={kind === "tutor"
-        ? "Tutoring problems are given in sort order, the same order in all three conditions. Editing them during data collection changes the study: freeze the set before the first participant."
-        : "Test forms A, B and C are rotated across pre-, post- and delayed tests. Keep the forms parallel."}>
-        <div className="segmented" role="group" aria-label="Problem kind">
-          <button type="button" aria-pressed={kind === "tutor"} onClick={() => setKind("tutor")}>Tutoring</button>
-          <button type="button" aria-pressed={kind === "test"} onClick={() => setKind("test")}>Test items</button>
-        </div>
-        <Button variant="primary" icon={Plus} onClick={newItem}>{kind === "tutor" ? "New problem" : "New test item"}</Button>
+      <PageHead title="Problem bank" lead={LEADS[kind]}>
+        {kind !== "tutor" && <Button variant="primary" icon={Plus} onClick={newItem}>{{ practice: "New problem", check: "New check question", test: "New test item" }[kind]}</Button>}
       </PageHead>
+      <div className="segmented" role="group" aria-label="Kind">
+        {Object.entries(KINDS).filter(([k]) => role === "researcher" || k === "practice" || k === "check").map(([k, l]) => (
+          <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)}>{l}</button>))}
+      </div>
       <ErrorBox error={load.error} />
       <section className="panel">
         {!list && !load.error && <div className="panel-body"><Loading /></div>}
@@ -47,24 +62,20 @@ export default function Problems({ api }) {
             <table className="table">
               <thead>
                 <tr>
-                  {kind === "test" ? <><th scope="col">Form</th><th scope="col" className="num">No.</th><th scope="col">Type</th></>
-                    : <th scope="col" className="num">Order</th>}
-                  <th scope="col">Key</th><th scope="col">Title / prompt</th><th scope="col">Topic</th>
-                  <th scope="col" className="num">Difficulty</th><th scope="col">Status</th><th scope="col"><span className="sr-only">Edit</span></th>
+                  {kind === "test" ? <><th scope="col">Form</th><th scope="col" className="num">No.</th><th scope="col">Type</th></> : <th scope="col">{klass ? "Skill" : "Topic"}</th>}
+                  <th scope="col">Key</th><th scope="col">{kind === "test" ? "Question" : "Title"}</th>
+                  <th scope="col">Reference solution</th><th scope="col" className="num">Difficulty</th><th scope="col">Status</th>
                 </tr>
               </thead>
               <tbody>
                 {list.map((p) => (
                   <tr key={p.problem_id} className={`is-clickable ${p.active ? "" : "is-muted"}`} onClick={() => setEditing(p)}>
-                    {kind === "test" ? <><td>{p.form}</td><td className="num">{p.item_no}</td><td>{p.item_type}</td></>
-                      : <td className="num">{p.sort_order}</td>}
+                    {kind === "test" ? <><td>{p.form}</td><td className="num">{p.item_no}</td><td>{p.item_type}</td></> : <td>{klass ? SKILLS[p.skill] : p.topic}</td>}
                     <td><span className="mono">{p.key}</span></td>
-                    <td className="clip" title={p.title || p.prompt}>{p.title || p.prompt}</td>
-                    <td>{p.topic}</td>
+                    <td className="clip" title={p.prompt}><button type="button" className="link-btn" onClick={(e) => { e.stopPropagation(); setEditing(p); }}>{p.title || p.prompt}</button></td>
+                    <td className="clip"><code className="rx is-bare"><Pattern value={p.reference_solution} /></code></td>
                     <td className="num">{p.difficulty}</td>
-                    <td>{p.active ? <Tag tone="success">Active</Tag> : <Tag>Inactive</Tag>}</td>
-                    <td className="num"><button type="button" className="link-btn" onClick={(e) => { e.stopPropagation(); setEditing(p); }}
-                                                aria-label={`Edit ${p.key}`}>Edit</button></td>
+                    <td>{p.active ? "Active" : <Tag>Inactive</Tag>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -86,6 +97,15 @@ function Editor({ api, initial, onClose }) {
   const [savedMsg, setSavedMsg] = useState("");
   const [confirmOff, setConfirmOff] = useState(false);
   const save = useAction();
+  const klass = p.kind === "practice" || p.kind === "check";
+  const [codes, setCodes] = useState([]);
+  const [parents, setParents] = useState([]);
+  const extra = useAction();
+  useEffect(() => { if (klass) extra.run(async () => {
+    setCodes((await api.classView()).misconceptions);
+    if (p.kind === "check") setParents(await api.problems("practice"));
+  }); /* eslint-disable-line react-hooks/exhaustive-deps */ }, [api, klass, p.kind]);
+  const toggle = (k, v) => set(k, p[k].includes(v) ? p[k].filter((x) => x !== v) : [...p[k], v]);
 
   const set = (k, v) => setP((x) => ({ ...x, [k]: v }));
   const isTest = p.kind === "test";
@@ -100,11 +120,13 @@ function Editor({ api, initial, onClose }) {
     e.preventDefault();
     setSaved(null);
     const body = {
-      key: p.key.trim(), kind: p.kind, topic: p.topic.trim(), title: p.title.trim() || null, prompt: p.prompt,
+      key: p.key.trim(), kind: p.kind, topic: klass ? TOPIC[p.skill] : p.topic.trim(), title: p.title.trim() || null, prompt: p.prompt,
       reference_solution: p.reference_solution, hints: lines(hintsText),
       difficulty: Number(p.difficulty), sort_order: Number(p.sort_order), active: p.active,
       form: isTest ? p.form : null, item_no: isTest ? Number(p.item_no) : null, item_type: isTest ? p.item_type : null,
       tests: isPredict ? [] : p.tests.filter((t) => t.text !== ""),
+      ...(klass && { skill: p.skill, expected: p.expected, examples: p.examples.filter((x) => p.tests.some((t) => t.text === x)),
+                     check_for_id: p.kind === "check" ? Number(p.check_for_id) || null : null }),
       options: isPredict ? optionsText.split("\n").filter((s) => s !== "") : [],
     };
     const res = await save.run(() => (isNew ? api.createProblem(body) : api.updateProblem(id, body)));
@@ -135,9 +157,14 @@ function Editor({ api, initial, onClose }) {
             <Field label="Key" hint="Unique, for example P13.">
               {(a) => <input {...a} type="text" className="input code" value={p.key} onChange={(e) => set("key", e.target.value)} required maxLength={32} />}
             </Field>
-            <Field label="Topic">
-              {(a) => <input {...a} type="text" className="input" value={p.topic} onChange={(e) => set("topic", e.target.value)} required maxLength={64} />}
-            </Field>
+            {klass ? (
+              <Field label="Skill">{(a) => <select {...a} className="select" value={p.skill} onChange={(e) => set("skill", e.target.value)}>
+                {Object.entries(SKILLS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>}</Field>
+            ) : (
+              <Field label="Topic">
+                {(a) => <input {...a} type="text" className="input" value={p.topic} onChange={(e) => set("topic", e.target.value)} required maxLength={64} />}
+              </Field>
+            )}
           </div>
 
           {isTest ? (
@@ -160,7 +187,12 @@ function Editor({ api, initial, onClose }) {
             </Field>
           )}
 
-          <Field label="Prompt">
+          {p.kind === "check" && (
+            <Field label="Follows the practice problem">{(a) => <select {...a} className="select" value={p.check_for_id || ""} onChange={(e) => set("check_for_id", e.target.value)} required>
+              <option value="" disabled>Choose a problem</option>{parents.filter((x) => x.skill === p.skill).map((x) => <option key={x.problem_id} value={x.problem_id}>{x.title} ({x.key})</option>)}</select>}</Field>
+          )}
+
+          <Field label="Task">
             {(a) => <textarea {...a} className="textarea" rows={3} value={p.prompt} onChange={(e) => set("prompt", e.target.value)} required maxLength={2000} />}
           </Field>
 
@@ -189,6 +221,8 @@ function Editor({ api, initial, onClose }) {
                     <input type="text" className="input code input-sm" value={t.text} aria-label={`Test string ${i + 1}`}
                            onChange={(e) => setTest(i, "text", e.target.value)} spellCheck={false} autoComplete="off" />
                     <Check className="choice-inline" label="should match" checked={t.match} onChange={(e) => setTest(i, "match", e.target.checked)} />
+                    {klass && <Check className="choice-inline" label="shown as example" checked={p.examples.includes(t.text) && t.text !== ""} disabled={!t.text}
+                                     onChange={() => toggle("examples", t.text)} />}
                     <Button size="sm" variant="ghost" icon={Trash2} aria-label={`Remove test string ${i + 1}`}
                             onClick={() => setP((x) => ({ ...x, tests: x.tests.filter((_, j) => j !== i) }))} />
                   </div>
@@ -198,8 +232,18 @@ function Editor({ api, initial, onClose }) {
             </fieldset>
           )}
 
+          {klass && <Coverage api={api} reference={p.reference_solution} tests={p.tests}
+                              onAdd={(t) => setP((x) => ({ ...x, tests: [...x.tests.filter((y) => y.text !== ""), t] }))} />}
+          {klass && (
+            <fieldset className="group">
+              <legend>Mistakes this problem can bring out</legend>
+              <ErrorBox error={extra.error} />
+              <div className="check-columns">{codes.map((m) => <Check key={m.code} className="choice-inline" label={m.name} checked={p.expected.includes(m.code)} onChange={() => toggle("expected", m.code)} />)}</div>
+            </fieldset>
+          )}
+
           {!isTest && (
-            <Field label="Hints" hint="One per line, in order; given as context to the tutor.">
+            <Field label="Hints" hint="One per line. The first one is used when the language model gives no usable reply.">
               {(a) => <textarea {...a} className="textarea" rows={3} value={hintsText} onChange={(e) => setHintsText(e.target.value)} />}
             </Field>
           )}
@@ -227,5 +271,29 @@ function Editor({ api, initial, onClose }) {
         </div>
       </form>
     </>
+  );
+}
+
+/** Would these strings catch the usual wrong answers? Runs on the server and saves nothing. */
+function Coverage({ api, reference, tests, onAdd }) {
+  const [r, setR] = useState(null);
+  const run = useAction();
+  const filled = tests.filter((t) => t.text !== "");
+  const check = () => run.run(async () => setR(await api.checkStrings({ reference_solution: reference, tests: filled })));
+  const missed = (r?.patterns || []).filter((x) => !x.rejected);
+  return (
+    <div className="coverage">
+      <div className="row"><Button size="sm" busy={run.busy} busyText="Trying" disabled={!reference || !filled.length} onClick={check}>Try typical wrong answers</Button>
+        <span className="caption">Checks that the strings accept the reference solution and reject patterns that contain a known mistake.</span></div>
+      <ErrorBox error={run.error} />
+      {r && <div role="status" className="stack-sm">
+        {r.error && <p className="text-error">The reference solution cannot run: {r.error}</p>}
+        {!r.error && !r.reference_ok && <p className="text-error">The reference solution gets these strings wrong: {r.failing.map((f) => <code key={f.text}>{f.text || "(empty)"}</code>)}</p>}
+        {r.reference_ok && <p>{missed.length ? <strong>{missed.length} of {r.patterns.length} wrong patterns would be accepted.</strong> : `The strings reject all ${r.patterns.length} wrong patterns.`}</p>}
+        {r.patterns.length > 0 && <table className="table is-plain"><thead><tr><th scope="col">Wrong pattern</th><th scope="col">Mistake</th><th scope="col">Result</th></tr></thead>
+          <tbody>{[...missed, ...r.patterns.filter((x) => x.rejected)].map((x) => <tr key={x.code + x.pattern}><td><code className="rx is-bare"><Pattern value={x.pattern} /></code></td><td>{x.name}</td>
+            <td>{x.rejected ? "rejected" : <span className="row-tight"><strong>accepted</strong>{x.suggestion && <Button size="sm" onClick={() => { onAdd({ text: x.suggestion.text ?? x.suggestion, match: x.suggestion.match ?? false }); setR(null); }}>Add “{x.suggestion.text ?? x.suggestion}”</Button>}</span>}</td></tr>)}</tbody></table>}
+      </div>}
+    </div>
   );
 }

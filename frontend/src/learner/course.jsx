@@ -1,9 +1,8 @@
 // What the skill map says, in one place for Home, Learn and the end of a practice.
 import { Check } from "lucide-react";
+import { fact } from "../lib/status.js";
 import { count } from "../ui.jsx";
 import { SkillSign } from "./record.jsx";
-
-export const STATUS = { not_started: "Not started", practising: "Practising", ready: "Ready" };
 
 /** The next step: {title, text, href, action, skill, kind}. The server chooses it; this only words it. */
 export function nextStep(map) {
@@ -20,14 +19,6 @@ export function nextStep(map) {
              action: n.resume ? "Continue practising" : "Start practising", text: n.reason || s.summary };
   }
   return { title: "You have finished every part", text: "Thank you for taking part. The lessons stay open if you want to look something up." };
-}
-
-/** One line of fact about a skill, from its record. */
-export function fact(s) {
-  if (s.solved) return `${s.solved} of ${s.problems} problems solved`;
-  if (s.practice === "done") return "Practice finished, none solved";
-  if (s.practice !== "none") return "Practice started";
-  return s.lesson_done ? "Lesson read" : `Lesson, about ${s.minutes} minutes`;
 }
 
 /** The skills as stops on one line. */

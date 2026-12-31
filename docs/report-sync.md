@@ -251,6 +251,8 @@ export and study reports.
   learner's own request only. A worked example is called "An explanation", because its own name would show the version.
 - The four lessons have new controls ("Change it and watch"). They are the same for everybody and come before allocation.
   They do make the lesson richer than the one described in the report: mention them, and pilot the lesson time.
+- The skill map no longer shows "Not started" beside "Lesson read" or "Practice started", or "Practising" beside "Practice
+  finished, none solved". Only the label changed, in class and study mode, and it is the same for both versions of the tutor.
 - The public entry page explains no symbol and has no pattern to try, so nobody is taught before the first lesson.
 - The consent statement says "information above". On wide screens the information is now beside it. The wording was left
   for the author, because it is ethics text.

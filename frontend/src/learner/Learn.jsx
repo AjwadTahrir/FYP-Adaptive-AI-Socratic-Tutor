@@ -1,7 +1,8 @@
 // The complete skill map: every lesson and every practice, with what may be opened now.
 import { useEffect, useState } from "react";
 import { ErrorBox, Loading, count, useAction } from "../ui.jsx";
-import { STATUS, fact, nextStep } from "./course.jsx";
+import { fact, label } from "../lib/status.js";
+import { nextStep } from "./course.jsx";
 import { Preview, SkillSign } from "./record.jsx";
 
 export default function Learn({ api, me }) {
@@ -30,7 +31,7 @@ export default function Learn({ api, me }) {
               <div className="skill-about">
                 <h2><SkillSign skill={s.skill} status={isNext ? "now" : s.status}>{s.name}</SkillSign></h2>
                 <p>{s.summary}</p>
-                <p className="skill-facts"><strong className={`state is-${s.status}`}>{STATUS[s.status]}</strong><span>{fact(s)}</span></p>
+                <p className="skill-facts">{label(s) && <strong className={`state is-${s.status}`}>{label(s)}</strong>}<span>{fact(s)}</span></p>
                 <div className="skill-links">
                   {canPractise && <a className={`btn ${main === "practice" ? "btn-primary" : ""}`} href={`#/practice/${s.skill}`}>{main === "practice" ? next.action : "Practise"}<span className="sr-only">: {s.name}</span></a>}
                   {canRead ? <a className={`btn ${main === "lesson" ? "btn-primary" : ""}`} href={`#/lesson/${s.skill}`}>{s.lesson_done ? "Read again" : "Read the lesson"}<span className="sr-only">: {s.name}</span></a>

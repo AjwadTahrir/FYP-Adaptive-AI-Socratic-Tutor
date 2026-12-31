@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test src/webcam/features.test.mjs src/lib/calendar.test.mjs src/courses/regex/regex.test.mjs src/lib/reply.test.mjs",
+    "test": "node --test src/webcam/features.test.mjs src/lib/calendar.test.mjs src/courses/regex/regex.test.mjs src/lib/reply.test.mjs src/lib/status.test.mjs",
     "setup:mediapipe": "node scripts/setup-mediapipe.mjs --model",
     "lint": "eslint . --report-unused-disable-directives"
   },
